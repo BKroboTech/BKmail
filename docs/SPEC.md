@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.2 · 2026-12-12
+> **SPEC sürümü:** 1.3 · 2026-12-12
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -16,8 +16,8 @@
 4. Arayüz metinleri **Türkçe ve İngilizce** (i18n dosyalarından); kod, değişken ve commit mesajları **İngilizce**; yorumlar kısa ve İngilizce.
 5. Her anlamlı değişiklik bir git commit'idir (Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`). Sürümler **SemVer** (`v1.0.0`, `v1.1.0`…), `CHANGELOG.md` her sürümde güncellenir.
 6. **Kişisel ve gizli bilgi asla repoya girmez:** gerçek şifreler, anahtarlar, `config.php`, `.env`, FTP bilgisi, geliştiricinin alan adı, gerçek e-posta adresleri, hosting firması, gerçek mail içerikleri. Örneklerde yalnızca `ornek.com` / `example.com` ve uydurma kişiler kullanılır. `.gitignore` ve depo hijyeni taraması en baştan kurulur (Bölüm 17).
-8. "Herkese açıkmış gibi" çalış: depo şu an private olsa da her commit public olacakmış gibi yazılır.
-7. Sunucuda **Node, Composer veya SSH olduğunu varsayma.** Sunucu sadece PHP çalıştırır; bağımlılıklar yerelde kurulur ve `vendor/` ile birlikte yüklenir.
+7. "Herkese açıkmış gibi" çalış: depo şu an private olsa da her commit public olacakmış gibi yazılır.
+8. Sunucuda **Node, Composer veya SSH olduğunu varsayma.** Sunucu sadece PHP çalıştırır; bağımlılıklar yerelde kurulur ve `vendor/` ile birlikte yüklenir.
 
 ---
 
@@ -69,7 +69,7 @@ BKmail, kendi alan adındaki posta kutuları (ör. `info@ornek.com`) için **sı
   - `ezyang/htmlpurifier` — gelen mail HTML'ini temizleme
   - `minishlink/web-push` — v1.1 push bildirimleri
   - Geliştirme: `phpunit/phpunit`, `phpstan/phpstan` (seviye 6+)
-- Bağımlılık eklemeden önce lisansı ve PHP 8.3 uyumu kontrol edilir; gereksiz paket eklenmez.
+- Bağımlılık eklemeden önce lisansı ve PHP 8.2 uyumu kontrol edilir; gereksiz paket eklenmez.
 
 ### İstemci
 - **Build adımı olmayan** vanilla JavaScript (ES modules), sade CSS (CSS değişkenleri ile tema).
@@ -90,14 +90,18 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 │  │                             ComposeController, SettingsController, PushController
 │  ├─ Services/                  ImapService, SmtpService, Sanitizer, Crypto,
 │  │                             SessionManager, RateLimiter, Csrf, I18n, PushService
-│  ├─ Http/                      Router, Request, Response, Middleware/*
+│  ├─ Core/                      Paths, Config, Database, Migrator, SchemaUpdater, Logger,
+│  │                             I18n, View, Version, Kernel (istek yaşam döngüsü)
+│  ├─ Http/                      Router, Request, Response, Session, Csrf, SecurityHeaders, Middleware/*
+│  ├─ Setup/                     kurulum sihirbazı: SetupController, Requirements, ConfigWriter,
+│  │                             MailServerTester (sayfaları app/Views/setup/)
 │  ├─ Models/                    küçük repository sınıfları (PDO)
 │  ├─ Views/                     PHP şablonları (escape yardımcıları ile)
 │  └─ bootstrap.php
 ├─ config/
 │  ├─ config.example.php         repoda
 │  └─ config.php                 kurulumda oluşur, .gitignore'da
-├─ database/migrations/          001_init.sql, 002_push.sql …
+├─ database/migrations/          001_init.sql, 002_push.sql … (tablo adlarında `{prefix}` yer tutucusu)
 ├─ lang/                         tr.json, en.json
 ├─ cron/check-mail.php           v1.1
 ├─ storage/                      logs/, cache/, tmp/ (yazılabilir, web'den erişilemez)
@@ -185,6 +189,10 @@ Tablo öneki kurulumda seçilir (varsayılan `bkm_`). Tüm tablolar `utf8mb4`.
 - **v1.1:** `bkm_push_accounts` — `email`, `enc_password` (uygulama ana anahtarıyla şifreli), `enabled`, `last_uid`, `uidvalidity`, `show_preview`, `last_check_at`
 
 Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'lar otomatik uygulanır.
+
+- Dosya adı `NNN_ad.sql` (ör. `001_init.sql`); tablo adları `{prefix}` yer tutucusuyla yazılır (`{prefix}settings`), Migrator kurulumda seçilen önekle değiştirir.
+- `001_init.sql` yukarıdaki v1.0 tablolarının tamamını oluşturur; v1.1 tabloları `002_push.sql` ile gelir. Sonraki şema değişiklikleri her zaman yeni bir dosyadır, eski dosya değiştirilmez.
+- Güncellemede bekleyen migration'lar ilk istekte uygulanır; `storage/cache/schema.version` işaretçisi sayesinde normal istekte yalnızca klasör listelenir.
 
 ---
 
@@ -303,12 +311,20 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 
 `/setup/{n}` adresinde, adım adım (BKtiroid'de `/install/` adresi bazı hosting güvenlik duvarlarına takıldığı için):
 
-1. **Gereksinim kontrolü:** PHP ≥ 8.3, gerekli eklentiler, `storage/` ve `config/` yazma izinleri, HTTPS. Eksikler açıkça listelenir.
+1. **Gereksinim kontrolü:** PHP ≥ 8.2, gerekli eklentiler, `storage/` ve `config/` yazma izinleri, HTTPS. Eksikler açıkça listelenir.
 2. **Veritabanı:** sunucu, ad, kullanıcı, şifre, tablo öneki → bağlantı testi → migration'lar.
 3. **Mail sunucusu:** IMAP sunucu/port/şifreleme, SMTP sunucu/port/şifreleme, izin verilen alan adları (ör. yalnızca `@ornek.com` adresleri giriş yapabilir). Bir test hesabıyla **gerçek bağlantı testi**.
 4. **Uygulama:** site adı (varsayılan "BKmail"), varsayılan dil, saat dilimi (varsayılan `Europe/Istanbul`).
-5. **Anahtarlar:** uygulama ana anahtarı (+ v1.1'de VAPID) üretilir, `config/config.php` yazılır.
-6. **Kilit:** `storage/install.lock` oluşur; sihirbaz bir daha çalışmaz.
+5. **Anahtarlar:** özet gösterilir; uygulama ana anahtarı (32 bayt, `sodium_crypto_secretbox` anahtarı; + v1.1'de VAPID) üretilir, `config/config.php` geçici dosya + yeniden adlandırma ile yazılır.
+6. **Kilit:** `storage/install.lock` oluşur; sihirbaz bir daha çalışmaz (kurulumdan sonra `/setup` → 404).
+
+Sihirbaz ayrıntıları:
+- İlerleme oturumda tutulur; girilen şifreler (veritabanı, test hesabı) yalnızca bellekte/oturumda durur. Test hesabının şifresi **hiçbir yere yazılmaz.**
+- Her form CSRF korumalıdır; dil `?lang=tr|en` ile değişir (`bkm_lang` çerezi).
+- Şifreleme seçenekleri: IMAP/SMTP için `ssl` (doğrudan TLS) veya `starttls`. Şifresiz bağlantı seçeneği yoktur.
+- Mail bağlantı testi: test adresinin alan adı izin verilen alan adlarından biri olmalı; IMAP `LOGIN` ve SMTP `AUTH` ayrı ayrı denenir, hangisinin başarısız olduğu söylenir (ayrıntı yalnızca log'a).
+- Kendinden imzalı sertifika kutusu işaretlenirse sertifika doğrulaması kapatılır ve uyarı gösterilir.
+- Uygulama adresi (`app.url`) istekten algılanır; `config.php` içinden değiştirilebilir.
 
 ### Açık sürüm hazırlığı
 - Koda hiçbir alan adı, sunucu adı veya kişisel bilgi gömülmez.
@@ -322,7 +338,7 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 ## 12. Geliştirme ve dağıtım
 
 ### Yerel ortam (Windows)
-- PHP 8.3 + Composer kurulumu (Claude Code kontrol edip eksikse adım adım anlatır).
+- PHP 8.2+ (geliştirmede 8.3) + Composer kurulumu (Claude Code kontrol edip eksikse adım adım anlatır).
 - Yerel sunucu: `php -S localhost:8080 -t public_html`.
 - Yerel MySQL/MariaDB (ör. XAMPP veya MariaDB kurulumu) ya da test için SQLite yerine **gerçek MySQL** önerilir.
 - Entegrasyon testleri için ayrı bir **test posta kutusu** ve boş bir test veritabanı kullanılır; bilgileri ortam değişkenlerinden gelir (`BKM_TEST_IMAP_*`, `BKM_TEST_DB_*`) ve asla repoya yazılmaz. **Test veritabanındaki tablolar silinir.**
