@@ -1,0 +1,14 @@
+# gitleaks configuration (SPEC §17).
+# Uses the default rule set. Known false positives (sample keys from RFCs used in tests)
+# go into .gitleaksignore by fingerprint, never real secrets.
+
+title = "BKmail gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Sample-only paths"
+paths = [
+    '''config/config\.example\.php''',
+]
