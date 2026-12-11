@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>BKmail gelen kutusu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 56px 20px 0; display: flex; flex-direction: column; font-family: Poppins, system-ui, sans-serif; background: {{t.bg}}; color: {{t.ink}}; position: relative; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 14px">
+    <svg width="56" height="56" viewBox="0 0 96 96" style="flex: none" role="img" aria-label="BKmail">
+      <rect width="96" height="96" rx="24" fill="#0B72B9"></rect>
+      <rect x="20" y="22" width="56" height="40" rx="8" fill="#FFFFFF"></rect>
+      <path d="M22 26l26 19 26-19" fill="none" stroke="#0B72B9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="74" cy="24" r="10" fill="#F7821B" stroke="#0B72B9" stroke-width="3"></circle>
+      <text x="48" y="84" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="15"><tspan fill="#F7821B">BK</tspan><tspan fill="#FFFFFF">mail</tspan></text>
+    </svg>
+    <div style="flex: 1; min-width: 0">
+      <h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 800">Gelen kutusu</h1>
+      <p style="margin: 2px 0 0; font-size: 13px; color: {{t.muted}}">Cumartesi, 12 Aralık · <b style="color: {{t.primaryInk}}; font-weight: 700">3 yeni</b></p>
+    </div>
+    <button aria-label="Yenile" style="width: 48px; height: 48px; flex: none; border: 0; border-radius: 16px; background: {{t.surface}}; color: {{t.ink}}; box-shadow: {{t.shadow}}; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+    </button>
+  </div>
+
+  <label style="margin-top: 16px; height: 48px; border-radius: 16px; background: {{t.surface}}; box-shadow: {{t.shadow}}; display: flex; align-items: center; gap: 10px; padding: 0 16px; color: {{t.muted}}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <input placeholder="Maillerde ara" aria-label="Maillerde ara" style="flex: 1; border: 0; background: transparent; font: 400 15px Poppins, sans-serif; color: {{t.ink}}; outline: none">
+  </label>
+
+  <div style="margin-top: 16px; background: #F7821B; color: {{t.onAccent}}; border-radius: 24px; padding: 20px; display: flex; flex-direction: column">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 12px; font-weight: 800; letter-spacing: 1.5px">OKUNMAMIŞ</span>
+      <span style="background: {{t.navy}}; color: #FFC48A; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px">Son kontrol 00:52</span>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 6px">
+      <span style="font-size: 60px; line-height: 1; font-weight: 900; letter-spacing: -2px">3</span>
+      <span style="font-size: 18px; font-weight: 700">yeni mail</span>
+    </div>
+    <p style="margin: 8px 0 0; font-size: 13px; font-weight: 500">En son: Ayşe Yılmaz · Arduino kursu kaydı</p>
+    <div style="display: flex; gap: 10px; margin-top: 14px">
+      <button style="flex: 1; height: 46px; border: 0; border-radius: 16px; background: {{t.navy}}; color: #FFFFFF; font: 700 14px Poppins, sans-serif">Okunmamışlar</button>
+      <button style="flex: 1; height: 46px; border: 2px solid {{t.onAccent}}; border-radius: 16px; background: transparent; color: {{t.onAccent}}; font: 700 14px Poppins, sans-serif">Tümü okundu</button>
+    </div>
+  </div>
+
+  <div style="margin-top: 16px; background: {{t.surface}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 8px 0">
+    <div style="display: flex; justify-content: space-between; padding: 10px 20px 4px">
+      <span style="font-size: 15px; font-weight: 800">Bugün</span>
+      <span style="font-size: 13px; font-weight: 700; color: {{t.primaryInk}}">3 / 4 okunmadı</span>
+    </div>
+    <sc-for list="{{mails}}" as="m" hint-placeholder-count="4">
+      <a href="{{links.read}}" style="display: flex; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid {{m.border}}">
+        <span style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: {{m.avBg}}; color: {{m.avInk}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">{{m.initials}}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="display: flex; justify-content: space-between; gap: 8px">
+            <span style="font-size: 15px; font-weight: {{m.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.from}}</span>
+            <span style="font-size: 12px; color: {{m.timeInk}}; font-weight: 600; flex: none">{{m.time}}</span>
+          </span>
+          <span style="font-size: 14px; font-weight: {{m.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.subject}}</span>
+          <span style="font-size: 13px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.preview}}</span>
+        </span>
+        <span style="width: 10px; flex: none; display: flex; justify-content: center">
+          <sc-if value="{{m.unread}}" hint-placeholder-val="{{true}}"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{t.primary}}"></span></sc-if>
+        </span>
+      </a>
+    </sc-for>
+  </div>
+
+  <nav style="position: absolute; left: 16px; right: 16px; bottom: 16px; height: 76px; border-radius: 28px; background: {{t.surface}}; box-shadow: {{t.navShadow}}; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: {{t.primaryInk}}; font-size: 12px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"></path><path d="M5 5h14l2 8v6H3v-6z"></path></svg>Gelen</a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: {{t.muted}}; font-size: 12px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Klasörler</a>
+    <a href="{{links.compose}}" aria-label="Yeni mail" style="justify-self: center; width: 68px; height: 68px; margin-top: -40px; border-radius: 50%; background: #F7821B; color: {{t.onAccent}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(247,130,27,0.45)">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: {{t.muted}}; font-size: 12px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg>Yıldızlı</a>
+    <a href="{{links.settings}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: {{t.muted}}; font-size: 12px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V10a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Ayarlar</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = {bg:'#EEF5FB',surface:'#FFFFFF',ink:'#14233F',muted:'#4A5B78',primary:'#0B72B9',primaryInk:'#0B5E99',onAccent:'#14233F',line:'#E3EDF6',navy:'#14233F',chip:'#E1EEF9',warnBg:'#FFF1E4',warnInk:'#8A3D06',shadow:'0 4px 16px rgba(20,35,63,0.08)',navShadow:'0 8px 24px rgba(20,35,63,0.18)'};
+    const D = {bg:'#0A1628',surface:'#12233D',ink:'#EAF2FB',muted:'#9FB3CC',primary:'#1E8FE0',primaryInk:'#7CC0F5',onAccent:'#0A1628',line:'#1C3354',navy:'#0A1628',chip:'#1C3354',warnBg:'#3A2410',warnInk:'#FFC48A',shadow:'0 4px 16px rgba(0,0,0,0.35)',navShadow:'0 8px 24px rgba(0,0,0,0.5)'};
+    const dark = this.props.dark ?? false;
+    const t = dark ? D : L;
+    const raw = [
+      { initials: 'AY', from: 'Ayşe Yılmaz', time: '00:31', subject: 'Arduino kursu kaydı', preview: 'Merhaba Hocam, oğlum Can için kayıt…', unread: true, tone: 'blue' },
+      { initials: 'OK', from: 'Bilim Ortaokulu', time: '21:14', subject: 'Robotik atölye teklifi', preview: 'Bahar dönemi için 8 haftalık bir atölye…', unread: true, tone: 'orange' },
+      { initials: 'U', from: 'Udemy', time: '18:02', subject: 'Kursun yayında', preview: 'Scratch ile oyun tasarımı kursun onaylandı.', unread: true, tone: 'blue' },
+      { initials: 'HF', from: 'Hosting Firması', time: '09:40', subject: 'Hizmet bilgilendirmesi', preview: 'Planlı bakım çalışması hakkında bilgi…', unread: false, tone: 'orange' }
+    ];
+    const mails = raw.map((m, i) => ({
+      ...m,
+      weight: m.unread ? 700 : 400,
+      timeInk: m.unread ? t.primaryInk : t.muted,
+      avBg: m.tone === 'blue' ? t.chip : t.warnBg,
+      avInk: m.tone === 'blue' ? t.primaryInk : t.warnInk,
+      border: i === 0 ? 'transparent' : t.line
+    }));
+    return {
+      t, mails,
+      links: {
+        read: dark ? 'OkumaKoyu.dc.html' : 'Okuma.dc.html',
+        compose: dark ? 'YazKoyu.dc.html' : 'Yaz.dc.html',
+        settings: dark ? 'AyarlarKoyu.dc.html' : 'Ayarlar.dc.html'
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

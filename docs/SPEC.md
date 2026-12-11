@@ -1,0 +1,422 @@
+# BKmail — Teknik Şartname (SPEC)
+
+> **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
+> **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
+> **SPEC sürümü:** 1.2 · 2026-12-12
+>
+> Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
+
+---
+
+## 0. Claude Code için çalışma kuralları
+
+1. Bu dosya (`docs/SPEC.md`) projenin **tek doğruluk kaynağıdır**; kısa çalışma kuralları `CLAUDE.md`'de. Plan dışına çıkman gerekirse önce sor, onay al, sonra bu dosyayı güncelle.
+2. İşleri **Bölüm 14'teki sürüm sırasıyla** yap (v0.0.0 → v1.0.0 → v1.1.0). Her sürümün sonunda: çalışan kod, testler, CHANGELOG + `VERSION`, git etiketi, geliştiriciye özet ve elle test adımları. **Onay alınmadan sonraki sürüme geçilmez.**
+3. Beklenen kalite: **hatasız, eksiksiz, uçtan uca çalışan iş.** "Sonra düzeltiriz" diye yarım bırakılan güvenlik veya hata yönetimi kabul edilmez.
+4. Arayüz metinleri **Türkçe ve İngilizce** (i18n dosyalarından); kod, değişken ve commit mesajları **İngilizce**; yorumlar kısa ve İngilizce.
+5. Her anlamlı değişiklik bir git commit'idir (Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`). Sürümler **SemVer** (`v1.0.0`, `v1.1.0`…), `CHANGELOG.md` her sürümde güncellenir.
+6. **Kişisel ve gizli bilgi asla repoya girmez:** gerçek şifreler, anahtarlar, `config.php`, `.env`, FTP bilgisi, geliştiricinin alan adı, gerçek e-posta adresleri, hosting firması, gerçek mail içerikleri. Örneklerde yalnızca `ornek.com` / `example.com` ve uydurma kişiler kullanılır. `.gitignore` ve depo hijyeni taraması en baştan kurulur (Bölüm 17).
+8. "Herkese açıkmış gibi" çalış: depo şu an private olsa da her commit public olacakmış gibi yazılır.
+7. Sunucuda **Node, Composer veya SSH olduğunu varsayma.** Sunucu sadece PHP çalıştırır; bağımlılıklar yerelde kurulur ve `vendor/` ile birlikte yüklenir.
+
+---
+
+## 1. Proje özeti
+
+BKmail, kendi alan adındaki posta kutuları (ör. `info@ornek.com`) için **sıfırdan yazılmış, BK markalı, kendi sunucuna kurulan (self-hosted) bir webmail** uygulamasıdır. Hostinglerin hazır webmail'inin (Roundcube vb.) yerine kullanılır.
+
+- Giriş, kullanıcının mail şifresiyle **doğrudan IMAP sunucusuna** yapılır. Ayrı kullanıcı tablosu yoktur.
+- iPhone'da **ana ekrana eklenen web uygulaması (PWA)** olarak çalışır.
+- Hosting tarafındaki yönlendirme (forwarder) gibi ayarlara dokunmaz; sadece IMAP/SMTP ile çalışır.
+- BKtiroid gibi **herkesin kendi hostingine kurabileceği açık kaynak** bir projedir; merkezi hizmet yoktur. Sunucu adı, port ve veritabanı bilgileri koda gömülmez; **kurulum sihirbazından** gelir.
+- Amaç: hem günlük kullanılan güvenli bir araç hem de **CV/portfolyo** projesi.
+
+### Sürüm kapsamı
+
+| Faz | Sürümler | İçerik |
+|---|---|---|
+| **Faz 1** | v0.0.0 → **v1.0.0** | Güvenli giriş, klasörler, liste, okuma, yazma/cevap/iletme, ekler, arama, taslak, imza, açık/koyu tema, TR/EN, PWA, kurulum sihirbazı, belgeler. **Güvenlik önlemlerinin tamamı.** v1.0.0 ile depo herkese açılır. |
+| **Faz 2** | **v1.1.0** | iPhone anlık bildirimi (Web Push + zamanlanmış görev). |
+| **Sonra değerlendirilecek** | Etiketler + kart görünümü, hazır cevap şablonları, kişi rehberi, birden fazla hesap, iki adımlı doğrulama (TOTP), resim proxy'si. Kod bunlar eklenebilecek şekilde modüler kurulur ama **şimdi yapılmaz.** |
+
+---
+
+## 2. Hedef ortam
+
+| Konu | Değer |
+|---|---|
+| Hosting | Paylaşımlı hosting: **DirectAdmin** (birincil test ortamı), cPanel, Plesk. SSH, Composer, Node yok. |
+| PHP | **≥ 8.2** (8.3 ve 8.4+ ile test edilir) |
+| Veritabanı | MySQL / MariaDB (PDO) |
+| Etkin eklentiler | `openssl`, `sodium`, `mbstring`, `pdo_mysql`, `fileinfo`, `iconv`, `json`, `gmp` (push için), `intl` (varsa) |
+| Adres | Ayrı bir alt alan önerilir (ör. `mail.ornek.com`), web kökü `public_html` |
+| SSL | HTTPS zorunlu (ör. Let's Encrypt, alt alan dahil) |
+| Zamanlanmış görev | Hosting panelinden cron (v1.1 için). Paylaşımlı hostinglerde en sık aralık genelde **5–15 dk**. |
+| IMAP / SMTP | Kurulumda girilir. Varsayılan öneri: IMAP `993` SSL/TLS, SMTP `465` SSL/TLS (veya `587` STARTTLS). Gerçek sunucu adı DirectAdmin → E-posta hesapları → bağlantı bilgilerinden doğrulanır. |
+
+**Önemli:** PHP'nin `ext-imap` eklentisi PHP 8.4'te çekirdekten çıkarıldı. **Kullanılmayacak.** IMAP için saf PHP kütüphanesi kullanılacak.
+
+---
+
+## 3. Teknoloji yığını
+
+### Sunucu (PHP)
+- **Framework yok**, küçük ve anlaşılır bir yapı: kendi router'ı, controller'lar, servis sınıfları. (Paylaşımlı hostingte hafif ve kolay taşınır.)
+- PSR-4 autoload (Composer), PSR-12 kod stili, `declare(strict_types=1);`
+- Composer bağımlılıkları:
+  - `webklex/php-imap` — IMAP (kendi socket protokolüyle, `ext-imap` gerektirmeyen modda kullanılacak)
+  - `phpmailer/phpmailer` — SMTP gönderimi
+  - `ezyang/htmlpurifier` — gelen mail HTML'ini temizleme
+  - `minishlink/web-push` — v1.1 push bildirimleri
+  - Geliştirme: `phpunit/phpunit`, `phpstan/phpstan` (seviye 6+)
+- Bağımlılık eklemeden önce lisansı ve PHP 8.3 uyumu kontrol edilir; gereksiz paket eklenmez.
+
+### İstemci
+- **Build adımı olmayan** vanilla JavaScript (ES modules), sade CSS (CSS değişkenleri ile tema).
+- İkonlar: BKtiroid ile aynı çizgi (stroke) ikon stili, yerel SVG.
+- Yazı tipi: Poppins (yerel barındırılır, BKtiroid ile aynı dosyalar).
+- Dış kaynaktan **hiçbir şey yüklenmez** (CSP sıkı tutulabilsin diye).
+
+---
+
+## 4. Klasör yapısı
+
+Uygulama kodu **web kökünün dışında** tutulur; `public_html` içinde sadece giriş dosyası ve statik dosyalar olur.
+
+```
+BKmail/                          (repo kökü = sunucuda alt alanın klasörü, web kökü public_html/)
+├─ app/
+│  ├─ Controllers/               AuthController, MailboxController, MessageController,
+│  │                             ComposeController, SettingsController, PushController
+│  ├─ Services/                  ImapService, SmtpService, Sanitizer, Crypto,
+│  │                             SessionManager, RateLimiter, Csrf, I18n, PushService
+│  ├─ Http/                      Router, Request, Response, Middleware/*
+│  ├─ Models/                    küçük repository sınıfları (PDO)
+│  ├─ Views/                     PHP şablonları (escape yardımcıları ile)
+│  └─ bootstrap.php
+├─ config/
+│  ├─ config.example.php         repoda
+│  └─ config.php                 kurulumda oluşur, .gitignore'da
+├─ database/migrations/          001_init.sql, 002_push.sql …
+├─ lang/                         tr.json, en.json
+├─ cron/check-mail.php           v1.1
+├─ storage/                      logs/, cache/, tmp/ (yazılabilir, web'den erişilemez)
+├─ public_html/
+│  ├─ index.php                  tek giriş noktası
+│  ├─ .htaccess                  yönlendirme + güvenlik başlıkları + dizin listeleme kapalı
+│  ├─ assets/css, js, fonts, icons, img
+│  ├─ manifest.webmanifest
+│  ├─ sw.js                      service worker
+│  (kurulum sihirbazı /setup/{n} adresinde; /install/ bazı hosting güvenlik duvarlarında 403 verir)
+├─ docs/design/                 onaylı ekran taslakları (referans, örnek veriyle)
+├─ tests/
+├─ vendor/                       repoda değil; dağıtım paketinde var
+├─ composer.json
+├─ docs/SPEC.md                  bu belge
+├─ docs/INSTALL*.md, USER_GUIDE*.md, screenshots/   (v1.0.0)
+├─ .github/workflows/            ci.yml, release.yml, deploy.yml
+├─ local/                        git'e girmez: geliştiricinin kendi kurulum notları (Bölüm 17)
+├─ CLAUDE.md  README.md  CHANGELOG.md  VERSION  LICENSE (MIT)
+├─ .gitignore  .gitattributes  .gitleaks.toml
+```
+
+`app/`, `config/`, `storage/`, `vendor/`, `cron/` klasörlerinin her birine ek güvence olarak `Deny from all` içeren `.htaccess` konur (yanlışlıkla web köküne taşınırsa diye).
+
+---
+
+## 5. Mimari ve oturum yönetimi
+
+### Giriş akışı
+1. Kullanıcı e-posta + şifre girer (CSRF korumalı form).
+2. RateLimiter kontrol edilir (Bölüm 6).
+3. `ImapService` sunucuya TLS ile bağlanıp `LOGIN` dener. Başarısızsa genel bir hata mesajı gösterilir ("E-posta veya şifre hatalı"), ayrıntı verilmez.
+4. Başarılıysa:
+   - `session_regenerate_id(true)`
+   - Rastgele 32 baytlık bir **oturum anahtarı** üretilir. Mail şifresi bu anahtarla `sodium_crypto_secretbox` ile şifrelenip **sunucu tarafı oturumda** saklanır. Anahtarın kendisi **ayrı bir HttpOnly çerezde** durur. Böylece sadece sunucudaki oturum dosyası ya da sadece çerez ele geçirilirse şifre çözülemez.
+   - Oturum çerezleri: `Secure`, `HttpOnly`, `SameSite=Strict`, `__Host-` öneki.
+5. Her istekte şifre çözülür, IMAP bağlantısı kurulur, iş bitince kapatılır. Bağlantı istek boyunca tek kez açılır.
+
+### Oturum kuralları
+- Hareketsizlik zaman aşımı: **30 dakika** (ayarlardan 15/30/60).
+- "Bu cihazda oturumu açık tut" seçeneği: en fazla **30 gün**, cihaz başına ayrı token (veritabanında hash'li), ayarlardan "tüm oturumları kapat".
+- Çıkışta oturum ve anahtar çerezi silinir.
+- Kullanıcı ayarları (imza, tema, dil, sayfa boyutu…) veritabanında **e-posta adresine bağlı** tutulur.
+
+### Hata yönetimi
+- Kullanıcıya her zaman anlaşılır, çevrili bir mesaj; teknik ayrıntı yalnızca `storage/logs/` altına.
+- IMAP/SMTP bağlantı hataları, zaman aşımları, kota dolması, büyük ek, bozuk MIME ayrı ayrı ele alınır.
+- `display_errors` üretimde kapalı.
+
+---
+
+## 6. Güvenlik (v1.0'ın ayrılmaz parçası)
+
+| Tehdit | Önlem |
+|---|---|
+| Kaba kuvvet giriş | IP + e-posta bazında sayaç: 15 dakikada 5 hatalı deneme → artan bekleme (1, 5, 15 dk). Kayıtlar `login_attempts` tablosunda. |
+| CSRF | Her form ve her durum değiştiren AJAX isteği için oturuma bağlı token; `SameSite=Strict` çerezler. |
+| Zararlı mail HTML'i (XSS) | Mail HTML'i **HTMLPurifier** ile temizlenir (script, form, iframe, olay öznitelikleri, `javascript:` bağlantıları silinir), sonra **sandbox'lı iframe** (`sandbox` özniteliği, script izni yok) içinde `srcdoc` ile gösterilir. |
+| Takip pikselleri / IP sızması | Dış resimler **varsayılan olarak engelli**. "Resimleri göster" düğmesi; "bu göndericiden her zaman göster" listesi. |
+| Bağlantılar | `target="_blank" rel="noopener noreferrer"`. |
+| Ekler | İndirme `Content-Disposition: attachment` + `X-Content-Type-Options: nosniff`. Dosya adları temizlenir. Önizleme yalnızca güvenli türlerde (resim, PDF) ve ayrı bir uç noktadan. |
+| Yüklemeler | Boyut sınırı (sunucunun `upload_max_filesize` değerine göre, ayarda gösterilir), geçici dosyalar `storage/tmp`'de ve gönderimden sonra silinir. |
+| Başlık enjeksiyonu | Alıcı, konu ve isim alanları doğrulanır; gönderim PHPMailer ile. |
+| SQL enjeksiyonu | Yalnızca PDO hazır ifadeler. |
+| Güvenlik başlıkları | Sıkı `Content-Security-Policy` (inline script yok, yalnızca `self`), `Strict-Transport-Security`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`. |
+| TLS | IMAP/SMTP sertifika doğrulaması **açık**. Kendinden imzalı sertifika ancak kurulumda açıkça seçilirse kabul edilir (uyarıyla). |
+| Gizli bilgiler | `config.php` web kökü dışında; uygulama ana anahtarı kurulumda üretilir. |
+| Denetim | Başarılı/başarısız girişler, oturum kapatmalar, ayar değişiklikleri `audit_log` tablosuna (IP, tarayıcı, zaman). Ayarlarda "son girişler" listesi. |
+
+Her güvenlik önlemi için en az bir otomatik test (Bölüm 13).
+
+---
+
+## 7. Veritabanı
+
+Tablo öneki kurulumda seçilir (varsayılan `bkm_`). Tüm tablolar `utf8mb4`.
+
+- `bkm_settings` — uygulama geneli ayarlar (anahtar/değer)
+- `bkm_user_prefs` — `email`, `lang`, `theme` (auto/light/dark), `signature_html`, `page_size`, `show_images_senders` (JSON), `created_at`, `updated_at`
+- `bkm_login_attempts` — `ip`, `email`, `attempted_at`, `success`
+- `bkm_remember_tokens` — `email`, `token_hash`, `device_label`, `expires_at`, `last_used_at`
+- `bkm_audit_log` — `email`, `event`, `ip`, `user_agent`, `created_at`
+- `bkm_schema_migrations` — uygulanmış migration'lar
+- **v1.1:** `bkm_push_subscriptions` — `email`, `endpoint`, `p256dh`, `auth`, `device_label`, `created_at`, `last_ok_at`
+- **v1.1:** `bkm_push_accounts` — `email`, `enc_password` (uygulama ana anahtarıyla şifreli), `enabled`, `last_uid`, `uidvalidity`, `show_preview`, `last_check_at`
+
+Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'lar otomatik uygulanır.
+
+---
+
+## 8. Ekranlar ve özellikler (v1.0)
+
+### 8.1 Giriş ekranı
+- Taslaktaki gibi: üstte TR/EN seçici ve tema düğmesi, ortada BKmail ikonu ve "Tekrar hoş geldin" başlığı, altında beyaz giriş kartı. Masaüstünde kart ortalanır.
+- Alanlar: e-posta, şifre (göster/gizle), "oturumu açık tut", Giriş yap. Dil seçici (TR/EN).
+- Bekleme durumu, hata mesajları, kilitlenme süresi geri sayımı.
+
+### 8.2 Ana ekran
+- **Masaüstü:** 3 bölme (klasörler | mail listesi | okuma alanı), bölme genişlikleri ayarlanabilir.
+- **Telefon:** tek bölme, kaydırmalı geçiş; alt gezinme çubuğu (Gelen, Ara, Yeni, Ayarlar).
+- Klasörler: IMAP'tan otomatik (Gelen, Giden, Taslak, Spam, Çöp + kullanıcı klasörleri), okunmamış sayıları. Özel klasörler IMAP `SPECIAL-USE` ile tanınır, yoksa ada göre eşleştirilir.
+- Liste: gönderen, konu, önizleme satırı, tarih (bugün saat / bu hafta gün / daha eski tarih), ek ikonu, yıldız, okunmamış vurgusu. Sayfa başına 50 (ayarlanabilir), sonsuz kaydırma.
+- Toplu seçim: okundu/okunmadı, yıldız, taşı, spam, sil.
+- Telefonda kaydırma hareketleri: sola kaydır = sil, sağa = okundu.
+- Yenile düğmesi + açıkken her 60 saniyede yeni mail kontrolü.
+
+### 8.3 Mail okuma
+- Başlık: gönderen (adı + adresi), alıcılar, CC, tarih, konu.
+- HTML / düz metin geçişi; `cid:` gömülü resimler gösterilir; dış resimler engelli (Bölüm 6).
+- Ekler listesi: ad, boyut, tür ikonu, indir, (güvenliyse) önizle.
+- İşlemler: Cevapla, Tümünü cevapla, İlet, Yıldız, Taşı, Spam, Sil, "Kaynağı göster", Yazdır.
+- Açılan mail otomatik okundu işaretlenir.
+
+### 8.4 Yeni mail / cevap / iletme
+- Alanlar: Kime, CC, BCC (gizlenebilir), Konu, gövde.
+- Alıcı alanında son yazışılan adreslerden otomatik tamamlama (gönderilmiş klasörden türetilir, ayrı rehber yok).
+- Basit zengin metin düzenleyici: kalın, italik, altı çizili, liste, bağlantı, alıntı. Gönderimde HTML + düz metin alternatifi birlikte gider.
+- Cevap/iletmede orijinal mail alıntılanır; iletmede ekler korunur.
+- İmza otomatik eklenir.
+- Ekler: sürükle-bırak + seçici, ilerleme çubuğu, boyut sınırı uyarısı.
+- **Gönderilen mail IMAP `APPEND` ile "Giden" klasörüne kaydedilir** (SMTP bunu kendisi yapmaz).
+- **Taslaklar:** 30 saniyede bir ve sayfadan çıkarken otomatik kayıt (Taslak klasörüne `APPEND`, eskisi silinir).
+- Gönder düğmesinden sonra 5 saniyelik "Geri al" penceresi.
+
+### 8.5 Arama
+- Etkin klasörde ya da tüm klasörlerde; gönderen, konu, gövde, tarih aralığı, ekli olanlar filtresi (IMAP `SEARCH`).
+
+### 8.6 Ayarlar
+- Dil (TR/EN), tema (otomatik/açık/koyu), sayfa boyutu, oturum zaman aşımı.
+- İmza düzenleyici.
+- "Resimlerini her zaman göster" gönderen listesi.
+- Güvenlik: son girişler, açık cihaz oturumları, tüm oturumları kapat.
+- Hakkında: sürüm numarası, GitHub bağlantısı (yayın sonrası).
+- v1.1: Bildirimler bölümü (Bölüm 9).
+
+### 8.7 PWA
+- `manifest.webmanifest`: ad "BKmail", ikonlar (180, 192, 512, maskable), `display: standalone`, tema renkleri.
+- iOS için `apple-touch-icon` ve durum çubuğu meta etiketleri.
+- Service worker: uygulama kabuğunu (CSS, JS, ikon, font) önbellekler; **mail içeriğini önbelleğe almaz** (gizlilik). Çevrimdışıyken "Bağlantı yok" ekranı.
+
+### 8.8 Klavye kısayolları (masaüstü)
+`c` yeni mail, `r` cevapla, `a` tümünü cevapla, `f` ilet, `e`/`Del` sil, `j`/`k` sonraki/önceki, `/` ara, `?` kısayol listesi.
+
+---
+
+## 9. v1.1 — iPhone anlık bildirimi
+
+### Nasıl çalışır
+1. Kullanıcı BKmail'i iPhone'da **ana ekrana ekler** (iOS 16.4+ ana ekran uygulamalarına Web Push izni verir). Uygulama bunu anlatan küçük bir rehber gösterir.
+2. Ayarlar → Bildirimler → "Bildirimleri aç" (izin isteği mutlaka kullanıcının dokunuşuyla tetiklenir).
+3. Kullanıcı bildirim için **şifresinin sunucuda saklanmasını açıkça onaylar.** Şifre, `config.php`'deki uygulama ana anahtarıyla şifrelenip `bkm_push_accounts` tablosuna yazılır (anahtar veritabanında değil).
+4. Abonelik (`endpoint`, `p256dh`, `auth`) `bkm_push_subscriptions` tablosuna kaydedilir. Birden fazla cihaz desteklenir.
+5. Hostingin zamanlanmış görevi `php <kurulum klasörü>/cron/check-mail.php` komutunu **izin verilen en kısa aralıkta** çalıştırır (hedef 5 dk; çoğu paylaşımlı hostingte en sık 15 dk).
+6. Betik:
+   - Kilit dosyasıyla aynı anda iki kez çalışmayı önler.
+   - Her etkin hesap için INBOX'ta `UIDVALIDITY` ve `last_uid`'den büyük okunmamış mailleri kontrol eder.
+   - Yeni mail varsa her aboneliğe push gönderir (VAPID; `minishlink/web-push`, `gmp` gerekir).
+   - `404/410` dönen abonelikleri siler; başarısız denemeleri loglar.
+7. Bildirim içeriği: varsayılan **gönderen + konu**; ayarlardan "sadece 'Yeni mail' yaz" (gizlilik modu). Bildirime dokununca BKmail o mail açık şekilde açılır.
+
+### Ayarlar
+- Bildirimleri aç/kapat, gizlilik modu, test bildirimi gönder, kayıtlı cihazlar listesi (tek tek sil).
+- "Bildirimleri kapat ve şifremi sunucudan sil" — tek dokunuşla siler ve doğrulama mesajı gösterir.
+- Mail şifresi değişirse betik giriş hatası alır → hesabı devre dışı bırakır ve kullanıcıya bir sonraki girişte "Bildirimler için şifreni yeniden onayla" uyarısı çıkar.
+
+### Bilinen sınır
+Paylaşımlı hostingte sürekli açık IMAP bağlantısı (IDLE) tutulamaz; bildirim, cron aralığına göre **birkaç dakika ile 15 dakika gecikmeli** gelir. Bu, README'de ve ayarlar ekranında yazılır.
+
+VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`'ye yazılır.
+
+---
+
+## 10. Tasarım dili
+
+**BKtiroid ile birebir aynı tema.** Renkler, yazı tipi, köşe yuvarlaklıkları ve gölgeler BKtiroid'in `public/assets/css/tokens.css` dosyasından alınır; BKmail'in `tokens.css` dosyası bunun kopyası olarak başlar. Açık ve koyu tema var: varsayılan "sistem temasını izle", kullanıcı ayarlardan sabitleyebilir (`<html data-theme="light|dark">`).
+
+**Onaylı ekran taslakları (2026-12-12):** `docs/design/` klasöründe (giriş, gelen kutusu, mail okuma, yeni mail, ayarlar, masaüstü 3 bölme; her biri açık + koyu renk tablosuyla). Önce `docs/design/README.md` okunur. Kod bu taslaklara birebir sadık kalır; farklılık gerekirse geliştiriciye sorulur.
+
+| Rol (token) | Açık | Koyu |
+|---|---|---|
+| `--bg` | `#EEF5FB` | `#0A1628` |
+| `--surface` | `#FFFFFF` | `#12233D` |
+| `--ink` | `#14233F` | `#EAF2FB` |
+| `--muted` | `#4A5B78` | `#9FB3CC` |
+| `--primary` | `#0B72B9` | `#1E8FE0` |
+| `--primary-ink` | `#0B5E99` | `#7CC0F5` |
+| `--accent` (turuncu) | `#F7821B` | `#F7821B` |
+| `--on-accent` (turuncu üstü metin, asla beyaz) | `#14233F` | `#0A1628` |
+| `--warn-bg` / `--warn-ink` | `#FFF1E4` / `#8A3D06` | `#3A2410` / `#FFC48A` |
+| `--miss` (hata, çıkış) | `#C2362F` | `#E5534B` |
+| `--line` | `#E3EDF6` | `#1C3354` |
+| `--nav` (lacivert düğme) | `#14233F` | `#0A1628` |
+| Ana düğme zemini | `#0B72B9` | `#0B5E99` (beyaz metin) |
+
+- **Yazı tipi:** Poppins (kendi sunucunda, Google Fonts yok), 400–900. Büyük başlıklar 800, sayılar 900.
+- **Şekil:** kartlar 24 px, düğmeler 16 px, çipler tam yuvarlak; dokunma hedefi en az 44 px. BKtiroid gölgeleri (`--shadow-card`, `--shadow-nav`).
+- **İmza öğeler (BKtiroid'den):** üstte uygulama ikonu + büyük başlık + alt satır; sağ üstte kare tema/yenile düğmesi; **turuncu ana kart** (gelen kutusunda "OKUNMAMIŞ 3 yeni mail"); beyaz/lacivert yuvarlak liste kartları; **yüzen alt menü** ve ortasında turuncu yuvarlak **+ (Yeni mail)** düğmesi.
+- **Telefon alt menüsü:** Gelen · Klasörler · (+) · Yıldızlı · Ayarlar.
+- **Logo:** mavi yuvarlak kare içinde beyaz zarf, turuncu bildirim noktası, altta "**BK**mail" (BK turuncu). Favicon, 180/192/512 ve maskable ikonlar bundan üretilir.
+- Kontrast WCAG AA (≥ 4.5:1); turuncu üzerinde beyaz metin kullanılmaz. `safe-area-inset`, `prefers-reduced-motion` desteklenir.
+
+## 11. Kurulum sihirbazı ve açık sürüm
+
+`/setup/{n}` adresinde, adım adım (BKtiroid'de `/install/` adresi bazı hosting güvenlik duvarlarına takıldığı için):
+
+1. **Gereksinim kontrolü:** PHP ≥ 8.3, gerekli eklentiler, `storage/` ve `config/` yazma izinleri, HTTPS. Eksikler açıkça listelenir.
+2. **Veritabanı:** sunucu, ad, kullanıcı, şifre, tablo öneki → bağlantı testi → migration'lar.
+3. **Mail sunucusu:** IMAP sunucu/port/şifreleme, SMTP sunucu/port/şifreleme, izin verilen alan adları (ör. yalnızca `@ornek.com` adresleri giriş yapabilir). Bir test hesabıyla **gerçek bağlantı testi**.
+4. **Uygulama:** site adı (varsayılan "BKmail"), varsayılan dil, saat dilimi (varsayılan `Europe/Istanbul`).
+5. **Anahtarlar:** uygulama ana anahtarı (+ v1.1'de VAPID) üretilir, `config/config.php` yazılır.
+6. **Kilit:** `storage/install.lock` oluşur; sihirbaz bir daha çalışmaz.
+
+### Açık sürüm hazırlığı
+- Koda hiçbir alan adı, sunucu adı veya kişisel bilgi gömülmez.
+- `README.md` (TR + EN): özellikler, gereksinimler, kurulum, güncelleme, zamanlanmış görev ayarı, SSS, ekran görüntüleri.
+- Güncelleme: yeni dosyalar yüklenir, ilk girişte bekleyen migration'lar uygulanır.
+- `LICENSE`: **MIT** © Bahadır KONDUR / BKroboTech (BKtiroid ile aynı).
+- `README.md` BKtiroid düzeninde: ikon, kısa tanıtım, örnek veriyle ekran görüntüleri, özellikler, kurulum, gizlilik, geliştirici, lisans.
+
+---
+
+## 12. Geliştirme ve dağıtım
+
+### Yerel ortam (Windows)
+- PHP 8.3 + Composer kurulumu (Claude Code kontrol edip eksikse adım adım anlatır).
+- Yerel sunucu: `php -S localhost:8080 -t public_html`.
+- Yerel MySQL/MariaDB (ör. XAMPP veya MariaDB kurulumu) ya da test için SQLite yerine **gerçek MySQL** önerilir.
+- Entegrasyon testleri için ayrı bir **test posta kutusu** ve boş bir test veritabanı kullanılır; bilgileri ortam değişkenlerinden gelir (`BKM_TEST_IMAP_*`, `BKM_TEST_DB_*`) ve asla repoya yazılmaz. **Test veritabanındaki tablolar silinir.**
+
+### Dağıtım
+1. `composer install --no-dev --optimize-autoloader`
+2. `build/` betiği ile dağıtım ZIP'i (`vendor/` dahil; `tests/`, `.git`, `config.php` hariç).
+3. ZIP hosting dosya yöneticisiyle alt alanın klasörüne yüklenip açılır (veya FTP).
+4. İlk kurulumda `/setup/`, sonraki sürümlerde sadece dosya değişimi.
+5. `release.yml`: `v*` etiketinde `vendor/` dahil kurulum ZIP'i, SHA-256 dosyası ve CHANGELOG'dan sürüm notlarıyla GitHub Release.
+6. `deploy.yml` (isteğe bağlı): FTP sırları GitHub Secrets'ta tanımlıysa FTPS ile yükleme; `config.php`, `install.lock` ve `storage/` asla yüklenmez.
+
+---
+
+## 13. Test ve kalite
+
+- **PHPUnit birim testleri:** Crypto (şifreleme/çözme, yanlış anahtar), RateLimiter, Csrf, Sanitizer (bilinen XSS örnekleri listesi), I18n, adres ayrıştırma, MIME/charset çözme (Türkçe karakterler, `ISO-8859-9`, `windows-1254`, `UTF-8`), tarih biçimlendirme.
+- **Entegrasyon testleri:** test posta kutusuna karşı giriş, listeleme, okuma, gönderme, Giden'e kayıt, taslak, taşıma, silme.
+- **PHPStan** seviye 6+ temiz.
+- **Elle test listesi** (her sürümde): iPhone Safari + ana ekran uygulaması, masaüstü Chrome/Edge/Firefox, açık/koyu tema, TR/EN, büyük ek, uzun konu, yüzlerce mail olan klasör, bozuk HTML mail, oturum zaman aşımı, kilitlenme.
+- Erişilebilirlik: klavyeyle tam gezinme, odak halkaları, ekran okuyucu etiketleri.
+- Performans hedefi: liste ilk görüntüleme < 1,5 sn (50 mail), JS + CSS toplamı < 200 KB.
+
+---
+
+## 14. Yol haritası — sürüm sürüm
+
+SemVer, **v0.0.0'dan başlar**. Sürüm tek yerde: kökteki `VERSION` dosyası (uygulama "Hakkında" ekranı da buradan okur). Her sürüm: `develop` dalında geliştirilir → testler yeşil → CHANGELOG + `VERSION` → `main`'e birleştirilir → `vX.Y.Z` etiketi → geliştiriciye özet + elle test adımları → **onay**. Hata düzeltmeleri yama sürümüdür (`v0.4.1`).
+
+### Faz 1 — v0.0.0 → v1.0.0
+
+| Sürüm | İçerik | Kabul |
+|---|---|---|
+| **v0.0.0** | Depo kurulumu: `git init`, klasör iskeleti, `CLAUDE.md`, `docs/SPEC.md`, `docs/design/`, README taslağı, MIT `LICENSE`, `VERSION`, `CHANGELOG.md`, `.gitignore` (`local/`, `config/config.php`, `storage/*`, `vendor/`), `.gitattributes`, `composer.json`, CI (`ci.yml`: PHPUnit, PHPStan, gitleaks, depo hijyeni testi). Private GitHub reposuna ilk push. Kökteki eski `BKmail-plan.md` silinir. | CI yeşil; hijyen taraması temiz. |
+| **v0.1.0** | Çekirdek: router, Request/Response, hata yönetimi, log (e-posta maskeleme), config, PDO, migration altyapısı, `.htaccess` dosyaları, **kurulum sihirbazı** (`/setup/{n}`). | Boş veritabanına baştan sona kurulum; `app/` web'den erişilemiyor. |
+| **v0.2.0** | Güvenlik çekirdeği + **giriş/çıkış**: Crypto, SessionManager, Csrf, RateLimiter, güvenlik başlıkları, audit_log, IMAP ile doğrulama, "oturumu açık tut", kilitlenme; giriş ekranı. | Doğru/yanlış şifre, kilitlenme, zaman aşımı senaryoları ve testleri. |
+| **v0.3.0** | Tasarım sistemi ve uygulama kabuğu: `tokens.css` (BKtiroid), Poppins, bileşenler, alt menü, açık/koyu/otomatik tema, i18n (TR/EN). | `docs/design/` ile görsel olarak birebir. |
+| **v0.4.0** | Klasörler + **gelen kutusu**: liste, sayfalama, okunmamış sayıları, turuncu özet kartı, toplu işlemler, kaydırma hareketleri. | Yüzlerce maillik klasörde akıcı. |
+| **v0.5.0** | **Mail okuma**: MIME ve charset çözme, HTMLPurifier + sandbox iframe, dış resim engeli, ekler, yazdır, kaynağı göster. | XSS test listesi temiz; Türkçe karakterler doğru. |
+| **v0.6.0** | **Yazma / cevap / iletme**: düzenleyici, ekler, SMTP, Giden'e `APPEND`, imza, 5 sn geri al. | Ekli mail alıcıya ulaşıyor, Giden'de görünüyor. |
+| **v0.7.0** | Taslaklar (otomatik kayıt) + arama. | Taslak kaldığı yerden açılıyor. |
+| **v0.8.0** | Ayarlar ekranı + masaüstü 3 bölmeli düzen + klavye kısayolları. | Tüm ayarlar kalıcı; masaüstü taslağa uygun. |
+| **v0.9.0** | PWA (manifest, ikonlar, service worker, çevrimdışı sayfası), erişilebilirlik, performans, güvenlik denetimi (securityheaders.com ≥ A). | Bölüm 15'teki maddeler. |
+| **v1.0.0** | Belgeler: `docs/INSTALL.md` + `.en.md` (DirectAdmin, cPanel, Plesk, SSL, güncelleme, sorun giderme), `docs/USER_GUIDE.md` + `.en.md`, README (TR/EN), örnek veriyle ekran görüntüleri, `release.yml`, `deploy.yml`. Geliştiricinin kendi hostinginde kurulum rehberiyle gerçek kurulum testi. **Son hijyen taraması (tüm git geçmişi dahil) → depo public.** | Bölüm 15 tamamı. |
+
+### Faz 2 — v1.1.0
+
+| Sürüm | İçerik |
+|---|---|
+| **v1.1.0** | iPhone anlık bildirimi: VAPID anahtarları, `bkm_push_*` migration'ları, abonelik uç noktaları, service worker push işleyicisi, `cron/check-mail.php`, bildirim ayarları, gizlilik modu, test bildirimi, şifreyi silme; INSTALL'a cron bölümü. iPhone'da gerçek test. |
+
+Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılmaz.
+
+## 15. Kabul kriterleri (v1.0.0 "bitti" tanımı)
+
+- [ ] Kendi posta kutusuyla iPhone ana ekran uygulamasından ve masaüstünden giriş yapılıyor.
+- [ ] Gelen/Giden/Taslak/Spam/Çöp ve kullanıcı klasörleri doğru, okunmamış sayıları doğru.
+- [ ] Türkçe karakterli mailler (konu, gönderen adı, gövde, ek adları) bozulmadan görünüyor.
+- [ ] HTML mailler güzel görünüyor, script çalışmıyor, dış resimler izin verilene kadar yüklenmiyor.
+- [ ] Ekli mail gönderiliyor, alıcıya düzgün ulaşıyor ve Giden'de görünüyor; Gmail'de spam'e düşmüyor.
+- [ ] Taslak otomatik kaydediliyor ve kaldığı yerden açılıyor.
+- [ ] 5 hatalı girişten sonra kilitlenme çalışıyor; CSRF tokensız istek reddediliyor.
+- [ ] Güvenlik başlıkları mevcut (securityheaders.com en az A).
+- [ ] Açık/koyu tema ve TR/EN her ekranda eksiksiz.
+- [ ] Kurulum sihirbazı başka bir alan adında sıfırdan çalışıyor (açık sürüm testi).
+- [ ] Depo hijyeni: tüm git geçmişinde kişisel bilgi, gerçek e-posta, sır yok.
+- [ ] Tüm testler ve PHPStan temiz; README ve CHANGELOG güncel.
+
+---
+
+## 16. Kapsam dışı (şimdilik)
+
+Etiketler ve kart görünümü · hazır cevap şablonları · kişi rehberi · birden fazla hesap arasında geçiş · iki adımlı doğrulama · resim proxy'si · takvim · PGP şifreleme · filtre/kural yönetimi (Sieve) · yapay zekâ özetleri. Bunlar için kod modüler bırakılır; eklenmeden önce bu plana yeni bir bölüm yazılır.
+
+---
+
+## 17. GitHub, yayın ve gizlilik
+
+### Depo
+- Uzak depo: `https://github.com/BKroboTech/BKmail.git`, **v1.0.0'a kadar private**. Dallar: `main` (yayındaki), `develop`, `feature/<konu>`.
+- Commit yazar e-postası olarak **GitHub'ın `noreply` adresi** kullanılır (`<id>+<kullanıcı>@users.noreply.github.com`); kişisel e-posta commit geçmişine girmez. Claude Code v0.0.0'da bunu `git config user.email` ile kontrol eder ve geliştiriciye sorar.
+- CHANGELOG: Keep a Changelog, Türkçe.
+
+### Depoda bulunabilecek kişisel bilgi
+- Yalnızca **geliştirici kimliği**: README, LICENSE ve "Hakkında" ekranında "Bahadır KONDUR / BKroboTech" ve BKroboTech logosu. Başka hiçbir kişisel bilgi yok.
+
+### Depoya asla girmeyecekler
+Geliştiricinin alan adı ve alt alanı, gerçek e-posta adresleri, hosting firması ve sunucu adları, FTP/IMAP/SMTP bilgileri, `config.php`, `.env`, anahtarlar (VAPID özel anahtarı dahil), gerçek mail içerikleri ve gerçek ekran görüntüleri, yerel bilgisayar yolları.
+
+### `local/` klasörü (git'e girmez)
+- `local/NOTES.md`: geliştiricinin kendi kurulumu (alan adı, hosting paneli, alt alan klasörü, IMAP/SMTP sunucusu). Claude Code gerektiğinde buradan okur, ama içeriğini asla repoya, CHANGELOG'a, commit mesajına veya koda kopyalamaz.
+- `local/hygiene-patterns.txt`: depo hijyeni testinin ek olarak aradığı kişisel ifadeler (satır başına bir tane; ör. geliştiricinin alan adı). Bu dosya yoksa test yalnızca genel kuralları uygular.
+
+### Depo hijyeni (CI + yerel)
+- **gitleaks** her push ve PR'da (`.gitleaks.toml`; testlerdeki RFC örnek anahtarları `.gitleaksignore` ile istisna).
+- **PHPUnit hijyen testi**: izlenen dosyalarda `ornek.com`, `example.com/.org/.net` ve `users.noreply.github.com` dışındaki e-posta adresleri, özel anahtar blokları, `config.php`/`.env`, `local/hygiene-patterns.txt` ifadeleri aranır; bulunursa test kırmızı.
+- Yayından önce (v1.0.0) **tüm git geçmişi** gitleaks ile ve hijyen desenleriyle taranır; bir şey çıkarsa geçmiş temizlenmeden depo public yapılmaz.

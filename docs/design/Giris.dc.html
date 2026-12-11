@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>BKmail giriş</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 56px 24px 24px; display: flex; flex-direction: column; font-family: Poppins, system-ui, sans-serif; background: {{t.bg}}; color: {{t.ink}}; position: relative; overflow: hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="display: flex; background: {{t.surface}}; border-radius: 999px; padding: 4px; box-shadow: {{t.shadow}}">
+      <button style="border: 0; height: 36px; padding: 0 16px; border-radius: 999px; background: {{t.navy}}; color: #FFFFFF; font: 600 13px Poppins, sans-serif">TR</button>
+      <button style="border: 0; height: 36px; padding: 0 16px; border-radius: 999px; background: transparent; color: {{t.muted}}; font: 600 13px Poppins, sans-serif">EN</button>
+    </div>
+    <button aria-label="Temayı değiştir" style="width: 48px; height: 48px; border: 0; border-radius: 16px; background: {{t.surface}}; color: {{t.ink}}; box-shadow: {{t.shadow}}; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+    </button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; margin-top: 24px">
+    <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="BKmail logosu">
+      <rect width="96" height="96" rx="24" fill="#0B72B9"></rect>
+      <rect x="20" y="22" width="56" height="40" rx="8" fill="#FFFFFF"></rect>
+      <path d="M22 26l26 19 26-19" fill="none" stroke="#0B72B9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="74" cy="24" r="10" fill="#F7821B" stroke="#0B72B9" stroke-width="3"></circle>
+      <text x="48" y="84" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="15"><tspan fill="#F7821B">BK</tspan><tspan fill="#FFFFFF">mail</tspan></text>
+    </svg>
+    <h1 style="margin: 16px 0 0; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -0.5px">Tekrar hoş geldin</h1>
+    <p style="margin: 4px 0 0; font-size: 14px; color: {{t.muted}}">ornek.com posta kutun</p>
+  </div>
+
+  <form style="margin-top: 28px; background: {{t.surface}}; border-radius: 24px; padding: 24px; box-shadow: {{t.shadow}}; display: flex; flex-direction: column">
+    <label for="eposta" style="font-size: 13px; font-weight: 600">E-posta</label>
+    <input id="eposta" type="email" value="info@ornek.com" style="margin-top: 8px; height: 52px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid {{t.line}}; background: {{t.field}}; color: {{t.ink}}; padding: 0 16px; font-size: 15px; font-weight: 500">
+    <label for="sifre" style="margin-top: 16px; font-size: 13px; font-weight: 600">Şifre</label>
+    <div style="margin-top: 8px; position: relative">
+      <input id="sifre" type="password" value="bkmail-demo" style="width: 100%; height: 52px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid {{t.primary}}; background: {{t.field}}; color: {{t.ink}}; padding: 0 52px 0 16px; font-size: 15px">
+      <button type="button" aria-label="Şifreyi göster" style="position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      </button>
+    </div>
+    <label style="margin-top: 16px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: {{t.muted}}">
+      <input type="checkbox" checked="checked" style="width: 22px; height: 22px; accent-color: {{t.primary}}; margin: 0">
+      Bu cihazda oturumu açık tut
+    </label>
+    <a href="{{links.inbox}}" style="margin-top: 20px; height: 56px; border-radius: 16px; background: {{t.btn}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 17px; font-weight: 700">
+      Giriş yap
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+  </form>
+
+  <div style="margin-top: 16px; display: flex; gap: 10px; align-items: flex-start; padding: 0 8px; color: {{t.muted}}; font-size: 12px; line-height: 1.5">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none; margin-top: 1px" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+    <span>Şifren mail sunucuna şifreli bağlantıyla gider, bu cihazda saklanmaz.</span>
+  </div>
+
+  <p style="margin: auto 0 0; text-align: center; font-size: 12px; color: {{t.muted}}">BKmail · by BKroboTech</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = {bg:'#EEF5FB',surface:'#FFFFFF',ink:'#14233F',muted:'#4A5B78',primary:'#0B72B9',primaryInk:'#0B5E99',line:'#E3EDF6',field:'#F3F8FD',btn:'#0B72B9',navy:'#14233F',shadow:'0 4px 16px rgba(20,35,63,0.08)'};
+    const D = {bg:'#0A1628',surface:'#12233D',ink:'#EAF2FB',muted:'#9FB3CC',primary:'#1E8FE0',primaryInk:'#7CC0F5',line:'#1C3354',field:'#0A1628',btn:'#0B5E99',navy:'#0A1628',shadow:'0 4px 16px rgba(0,0,0,0.35)'};
+    const dark = this.props.dark ?? false;
+    return { t: dark ? D : L, links: { inbox: dark ? 'GelenKutusuKoyu.dc.html' : 'GelenKutusu.dc.html' } };
+  }
+}
+</script>
+</body>
+</html>

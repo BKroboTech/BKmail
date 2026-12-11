@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>BKmail masaüstü</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none;color:inherit}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="box-sizing: border-box; min-height: 800px; padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; font-family: Poppins, system-ui, sans-serif; background: {{t.bg}}; color: {{t.ink}}">
+
+  <aside style="flex: 1 1 220px; max-width: 260px; min-width: 200px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 4px">
+      <svg width="48" height="48" viewBox="0 0 96 96" style="flex: none" role="img" aria-label="BKmail">
+        <rect width="96" height="96" rx="24" fill="#0B72B9"></rect>
+        <rect x="20" y="22" width="56" height="40" rx="8" fill="#FFFFFF"></rect>
+        <path d="M22 26l26 19 26-19" fill="none" stroke="#0B72B9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="74" cy="24" r="10" fill="#F7821B" stroke="#0B72B9" stroke-width="3"></circle>
+        <text x="48" y="84" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="15"><tspan fill="#F7821B">BK</tspan><tspan fill="#FFFFFF">mail</tspan></text>
+      </svg>
+      <div style="line-height: 1.25">
+        <div style="font-size: 20px; font-weight: 800">BKmail</div>
+        <div style="font-size: 12px; color: {{t.muted}}">info@ornek.com</div>
+      </div>
+    </div>
+    <a href="Yaz.dc.html" style="height: 52px; border-radius: 16px; background: #F7821B; color: {{t.onAccent}}; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 800">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Yeni mail</a>
+    <nav style="background: {{t.surface}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{folders}}" as="f" hint-placeholder-count="6">
+        <a href="#" style="height: 44px; border-radius: 14px; padding: 0 12px; display: flex; align-items: center; gap: 10px; background: {{f.bg}}; color: {{f.ink}}; font-size: 14px; font-weight: {{f.weight}}">
+          <span style="flex: 1">{{f.name}}</span>
+          <sc-if value="{{f.count}}" hint-placeholder-val="{{true}}"><span style="min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: {{f.badgeBg}}; color: {{f.badgeInk}}; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{f.count}}</span></sc-if>
+        </a>
+      </sc-for>
+    </nav>
+    <div style="margin-top: auto; background: {{t.surface}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 14px 16px; display: flex; align-items: center; gap: 10px">
+      <span style="width: 40px; height: 40px; border-radius: 50%; background: {{t.navy}}; color: #FFC48A; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800">AS</span>
+      <span style="flex: 1; display: flex; flex-direction: column; line-height: 1.3">
+        <span style="font-size: 14px; font-weight: 700">Ad Soyad</span>
+        <span style="font-size: 12px; color: {{t.muted}}">Kota: 412 MB / 3 GB</span>
+      </span>
+      <a href="Ayarlar.dc.html" aria-label="Ayarlar" style="width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: {{t.muted}}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a>
+    </div>
+  </aside>
+
+  <section style="flex: 1 1 340px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+    <label style="height: 48px; border-radius: 16px; background: {{t.surface}}; box-shadow: {{t.shadow}}; display: flex; align-items: center; gap: 10px; padding: 0 16px; color: {{t.muted}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input placeholder="Maillerde ara  ( / )" aria-label="Maillerde ara" style="flex: 1; border: 0; background: transparent; font-size: 14px; color: {{t.ink}}; outline: none">
+    </label>
+    <div style="background: #F7821B; color: {{t.onAccent}}; border-radius: 20px; padding: 14px 18px; display: flex; align-items: center; gap: 12px">
+      <span style="font-size: 40px; line-height: 1; font-weight: 900">3</span>
+      <span style="flex: 1; display: flex; flex-direction: column; line-height: 1.3">
+        <span style="font-size: 12px; font-weight: 800; letter-spacing: 1.5px">OKUNMAMIŞ</span>
+        <span style="font-size: 13px; font-weight: 500">Son kontrol 00:52</span>
+      </span>
+      <button style="height: 40px; padding: 0 14px; border: 0; border-radius: 14px; background: {{t.navy}}; color: #FFFFFF; font: 700 13px Poppins, sans-serif">Tümü okundu</button>
+    </div>
+    <div style="flex: 1; background: {{t.surface}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+      <sc-for list="{{mails}}" as="m" hint-placeholder-count="6">
+        <a href="#" style="display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 16px; background: {{m.bg}}">
+          <span style="width: 40px; height: 40px; flex: none; border-radius: 50%; background: {{m.avBg}}; color: {{m.avInk}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{m.initials}}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.4">
+            <span style="display: flex; justify-content: space-between; gap: 8px">
+              <span style="font-size: 14px; font-weight: {{m.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.from}}</span>
+              <span style="font-size: 12px; font-weight: 600; color: {{m.timeInk}}; flex: none">{{m.time}}</span>
+            </span>
+            <span style="font-size: 13px; font-weight: {{m.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.subject}}</span>
+            <span style="font-size: 12px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.preview}}</span>
+          </span>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <article style="flex: 999 1 480px; min-width: 0; background: {{t.surface}}; border-radius: 24px; box-shadow: {{t.shadow}}; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <h1 style="flex: 1 1 260px; margin: 0; font-size: 26px; line-height: 1.25; font-weight: 800">Arduino kursu kaydı</h1>
+      <button aria-label="Yıldızla" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: {{t.field}}; color: {{t.warnInk}}; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg></button>
+      <button aria-label="Taşı" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: {{t.field}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></button>
+      <button aria-label="Sil" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: {{t.field}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center">
+      <span style="width: 48px; height: 48px; flex: none; border-radius: 50%; background: {{t.chip}}; color: {{t.primaryInk}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700">AY</span>
+      <div style="flex: 1; min-width: 0; line-height: 1.4">
+        <div style="font-size: 15px; font-weight: 700">Ayşe Yılmaz <span style="font-weight: 400; color: {{t.muted}}; font-size: 13px">· ayse.yilmaz@ornek.com</span></div>
+        <div style="font-size: 13px; color: {{t.muted}}">Kime: info@ornek.com · Bugün 00:31</div>
+      </div>
+    </div>
+    <div style="background: {{t.warnBg}}; color: {{t.warnInk}}; border-radius: 14px; padding: 4px 4px 4px 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600">
+      <span style="flex: 1">Bu maildeki dış resimler gizliliğin için engellendi.</span>
+      <button style="height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: {{t.warnInk}}; font: 800 13px Poppins, sans-serif">Resimleri göster</button>
+    </div>
+    <div style="font-size: 15px; line-height: 1.7; max-width: 640px; display: flex; flex-direction: column; gap: 12px">
+      <p style="margin: 0">Merhaba Hocam,</p>
+      <p style="margin: 0">Oğlum Can 10 yaşında ve robotlara çok meraklı. Arduino kursunuzun hafta sonu grubunda yer var mı? Ücret ve ders saatleri hakkında bilgi alabilir miyim?</p>
+      <p style="margin: 0">Kayıt formunu ekte gönderiyorum.<br>Teşekkürler, Ayşe Yılmaz</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; border: 1.5px solid {{t.line}}; border-radius: 16px; padding: 10px; max-width: 360px">
+      <span style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: {{t.warnBg}}; color: {{t.warnInk}}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800">PDF</span>
+      <span style="flex: 1; display: flex; flex-direction: column; line-height: 1.35"><span style="font-size: 14px; font-weight: 600">Kayit_formu.pdf</span><span style="font-size: 12px; color: {{t.muted}}">248 KB</span></span>
+      <button aria-label="Eki indir" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: {{t.chip}}; color: {{t.primaryInk}}; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
+    </div>
+    <div style="margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap">
+      <a href="Yaz.dc.html" style="height: 48px; padding: 0 24px; border-radius: 16px; background: {{t.btn}}; color: #FFFFFF; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700">Cevapla <span style="font-size: 12px; font-weight: 500; opacity: 0.85">R</span></a>
+      <a href="Yaz.dc.html" style="height: 48px; padding: 0 20px; border-radius: 16px; border: 2px solid {{t.line}}; box-sizing: border-box; display: flex; align-items: center; font-size: 14px; font-weight: 700">Tümünü cevapla</a>
+      <a href="Yaz.dc.html" style="height: 48px; padding: 0 20px; border-radius: 16px; border: 2px solid {{t.line}}; box-sizing: border-box; display: flex; align-items: center; font-size: 14px; font-weight: 700">İlet</a>
+    </div>
+  </article>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = {bg:'#EEF5FB',surface:'#FFFFFF',ink:'#14233F',muted:'#4A5B78',primary:'#0B72B9',primaryInk:'#0B5E99',onAccent:'#14233F',line:'#E3EDF6',field:'#EEF5FB',btn:'#0B72B9',navy:'#14233F',chip:'#E1EEF9',warnBg:'#FFF1E4',warnInk:'#8A3D06',shadow:'0 4px 16px rgba(20,35,63,0.08)'};
+    const D = {bg:'#0A1628',surface:'#12233D',ink:'#EAF2FB',muted:'#9FB3CC',primary:'#1E8FE0',primaryInk:'#7CC0F5',onAccent:'#0A1628',line:'#1C3354',field:'#0A1628',btn:'#0B5E99',navy:'#0A1628',chip:'#1C3354',warnBg:'#3A2410',warnInk:'#FFC48A',shadow:'0 4px 16px rgba(0,0,0,0.35)'};
+    const dark = this.props.dark ?? false;
+    const t = dark ? D : L;
+    const folders = [['Gelen kutusu', 3], ['Yıldızlı', 0], ['Giden', 0], ['Taslaklar', 1], ['Spam', 0], ['Çöp', 0]].map(([name, count], i) => ({
+      name, count: count || '',
+      bg: i === 0 ? t.chip : 'transparent',
+      ink: i === 0 ? t.primaryInk : t.ink,
+      weight: i === 0 ? 700 : 500,
+      badgeBg: i === 0 ? t.primary : t.field,
+      badgeInk: i === 0 ? '#FFFFFF' : t.muted
+    }));
+    const raw = [
+      ['AY', 'Ayşe Yılmaz', '00:31', 'Arduino kursu kaydı', 'Merhaba Hocam, oğlum Can için kayıt…', true, 'blue'],
+      ['OK', 'Bilim Ortaokulu', '21:14', 'Robotik atölye teklifi', 'Bahar dönemi için 8 haftalık bir atölye…', true, 'orange'],
+      ['U', 'Udemy', '18:02', 'Kursun yayında', 'Scratch ile oyun tasarımı kursun onaylandı.', true, 'blue'],
+      ['HF', 'Hosting Firması', '09:40', 'Hizmet bilgilendirmesi', 'Planlı bakım çalışması hakkında bilgi…', false, 'orange'],
+      ['MD', 'Mehmet Demir', 'Dün', 'Scratch dersi saati', 'Salı yerine perşembe olabilir mi?', false, 'blue'],
+      ['ZK', 'Zoom', 'Per', 'Toplantı kaydın hazır', 'Cumartesi Arduino grubu kaydı…', false, 'orange']
+    ];
+    const mails = raw.map(([initials, from, time, subject, preview, unread, tone], i) => ({
+      initials, from, time, subject, preview,
+      weight: unread ? 700 : 400,
+      timeInk: unread ? t.primaryInk : t.muted,
+      bg: i === 0 ? t.field : 'transparent',
+      avBg: tone === 'blue' ? t.chip : t.warnBg,
+      avInk: tone === 'blue' ? t.primaryInk : t.warnInk
+    }));
+    return { t, folders, mails };
+  }
+}
+</script>
+</body>
+</html>
