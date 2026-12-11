@@ -13,11 +13,16 @@
         "ext-fileinfo": "*",
         "ext-iconv": "*",
         "ext-json": "*",
+        "ext-libxml": "*",
         "ext-mbstring": "*",
         "ext-openssl": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
-        "ext-sodium": "*"
+        "ext-session": "*",
+        "ext-sodium": "*",
+        "ext-zip": "*",
+        "phpmailer/phpmailer": "^7.5",
+        "webklex/php-imap": "^6.2"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1",
