@@ -1,0 +1,23 @@
+# Kişisel / yerel (asla depoya girmez)
+/local/
+/config/config.php
+.env
+.env.*
+!.env.example
+
+# Çalışma zamanı (yalnızca klasör iskeleti izlenir)
+/storage/**
+!/storage/**/
+!/storage/**/.gitkeep
+!/storage/.htaccess
+
+# Bağımlılıklar ve araçlar
+/vendor/
+/.phpunit.cache/
+/build/
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+/.claude/settings.local.json
