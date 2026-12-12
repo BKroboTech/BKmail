@@ -21,6 +21,7 @@
         "ext-session": "*",
         "ext-sodium": "*",
         "ext-zip": "*",
+        "ezyang/htmlpurifier": "^4.19",
         "phpmailer/phpmailer": "^7.5",
         "webklex/php-imap": "^6.2"
     },
