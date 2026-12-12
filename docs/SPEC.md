@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.5 · 2026-12-12
+> **SPEC sürümü:** 1.6 · 2026-12-12
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -89,13 +89,16 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 │  ├─ Controllers/               AuthController, MailboxController, MessageController,
 │  │                             ComposeController, SettingsController, PushController
 │  ├─ Services/                  ImapService, SmtpService, Sanitizer, Crypto, Authenticator,
-│  │                             SessionManager, RateLimiter, AuditLog, PushService
+│  │                             SessionManager, RateLimiter, AuditLog, PushService,
+│  │                             MailStore (arayüz) + ImapMailStore, MailHeader, MessagePreview,
+│  │                             FolderRoles
 │  ├─ Core/                      Paths, Config, Database, Migrator, SchemaUpdater, Logger,
 │  │                             I18n, View, Version, Clock, Kernel (istek yaşam döngüsü)
 │  ├─ Http/                      Router, Request, Response, Session, Cookies, Csrf, SecurityHeaders
 │  ├─ Setup/                     kurulum sihirbazı: SetupController, Requirements, ConfigWriter,
 │  │                             MailServerTester (sayfaları app/Views/setup/)
-│  ├─ Models/                    küçük repository sınıfları (PDO)
+│  ├─ Models/                    küçük repository sınıfları (PDO) ve veri nesneleri
+│  │                             (UserPrefs, Folder, MessageSummary, MessagePage)
 │  ├─ Views/                     PHP şablonları (escape yardımcıları ile)
 │  └─ bootstrap.php
 ├─ config/
@@ -214,6 +217,16 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 - Toplu seçim: okundu/okunmadı, yıldız, taşı, spam, sil.
 - Telefonda kaydırma hareketleri: sola kaydır = sil, sağa = okundu.
 - Yenile düğmesi + açıkken her 60 saniyede yeni mail kontrolü.
+- **v0.4.0 ayrıntıları:**
+  - Liste geliş sırasına göre (IMAP UID, yeniden eskiye) sıralanır; gruplar: Bugün, Dün, Bu hafta, Daha eski. Her grup başlığında "okunmamış / toplam".
+  - Gelen kutusunda okunmamış mail varsa turuncu özet kartı: sayı, son kontrol saati, en son okunmamış mailin göndereni ve konusu, "Okunmamışlar" (filtre) ve "Tümü okundu" düğmeleri.
+  - Önizleme satırı için mailin yalnızca başlıkları ve gövdenin ilk 2 KB'ı okunur (`BODY.PEEK`, okundu işareti değişmez). Ek ikonu `multipart/mixed` yapısına göre gösterilir.
+  - **Sil** mailleri Çöp klasörüne taşır; Çöp'teyken (veya Çöp klasörü yoksa) onay sorulur ve kalıcı silinir. **Spam** Spam klasörüne taşır; Spam'deyken düğme "Spam değil" olur ve Gelen'e taşır.
+  - **Yıldızlı** sekmesi Gelen kutusundaki yıldızlı mailleri gösterir.
+  - Klasör adları (içerik değil) oturumda 5 dakika saklanır; mail içeriği hiçbir yerde saklanmaz.
+  - Toplu seçim JavaScript'siz de çalışır ("Seç" bağlantısı onay kutularını gösterir). Kaydırma hareketleri ve sonsuz kaydırma JavaScript ile; JavaScript yoksa "Daha fazla" bağlantısı.
+  - Mail satırına dokunmak okuma ekranını açar (v0.5.0'a kadar "yakında" sayfası). Arama alanı v0.7.0 ile gelir.
+  - IMAP bağlantı hatasında liste yerine "posta sunucusuna ulaşılamadı" ekranı; şifre artık geçersizse oturum kapatılıp giriş ekranına dönülür.
 
 ### 8.3 Mail okuma
 - Başlık: gönderen (adı + adresi), alıcılar, CC, tarih, konu.
@@ -362,6 +375,7 @@ Sihirbaz ayrıntıları:
 
 - **PHPUnit birim testleri:** Crypto (şifreleme/çözme, yanlış anahtar), RateLimiter, Csrf, Sanitizer (bilinen XSS örnekleri listesi), I18n, adres ayrıştırma, MIME/charset çözme (Türkçe karakterler, `ISO-8859-9`, `windows-1254`, `UTF-8`), tarih biçimlendirme.
 - **Entegrasyon testleri:** test posta kutusuna karşı giriş, listeleme, okuma, gönderme, Giden'e kayıt, taslak, taşıma, silme.
+  - CI'da gerçek IMAP testleri GreenMail sunucusuyla (servis konteyneri) çalışır; yerelde `BKM_TEST_IMAP_*` tanımlı değilse atlanır. Ekran testleri sahte bir `MailStore` ile yapılır.
 - **PHPStan** seviye 6+ temiz.
 - **Elle test listesi** (her sürümde): iPhone Safari + ana ekran uygulaması, masaüstü Chrome/Edge/Firefox, açık/koyu tema, TR/EN, büyük ek, uzun konu, yüzlerce mail olan klasör, bozuk HTML mail, oturum zaman aşımı, kilitlenme.
 - Erişilebilirlik: klavyeyle tam gezinme, odak halkaları, ekran okuyucu etiketleri.
