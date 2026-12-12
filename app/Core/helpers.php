@@ -73,10 +73,36 @@ if (!function_exists('icon')) {
             'edit' => '<path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path>',
             'send' => '<path d="M21 3L10 14"></path><path d="M21 3l-7 18-4-7-7-4z"></path>',
             'archive' => '<rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10h14V9M10 13h4"></path>',
+            'more' => '<circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle>',
+            'reply' => '<path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 6 6v4"></path>',
+            'download' => '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path>',
+            'code' => '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"></path>',
+            'print' => '<path d="M6 9V3h12v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M6 14h12v7H6z"></path>',
+            'image-off' => '<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 15l5-5 4 4 3-3 6 6M4 4l16 16"></path>',
         ];
 
         return '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'
             . $stroke . '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
             . ($paths[$name] ?? '') . '</svg>';
+    }
+}
+
+if (!function_exists('format_bytes')) {
+    /** "248 KB", "1,2 MB" (decimal mark from the language file). */
+    function format_bytes(int $bytes): string
+    {
+        if ($bytes < 1024) {
+            return t('size.bytes', ['count' => $bytes]);
+        }
+        $units = ['size.kb', 'size.mb', 'size.gb'];
+        $value = $bytes / 1024;
+        $unit = 0;
+        while ($value >= 1024 && $unit < count($units) - 1) {
+            $value /= 1024;
+            $unit++;
+        }
+        $number = $value >= 10 ? (string) round($value) : number_format($value, 1, t('number.decimal'), '');
+
+        return t($units[$unit], ['count' => $number]);
     }
 }

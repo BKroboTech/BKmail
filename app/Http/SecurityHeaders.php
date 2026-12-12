@@ -33,7 +33,7 @@ final class SecurityHeaders
         }
         $response = $response
             ->withHeader('X-Content-Type-Options', 'nosniff')
-            ->withHeader('X-Frame-Options', 'DENY')
+            ->withHeader('X-Frame-Options', $response->header('X-Frame-Options') === 'SAMEORIGIN' ? 'SAMEORIGIN' : 'DENY')
             ->withHeader('Referrer-Policy', 'no-referrer')
             ->withHeader('Permissions-Policy', self::PERMISSIONS)
             ->withHeader('Cross-Origin-Opener-Policy', 'same-origin')

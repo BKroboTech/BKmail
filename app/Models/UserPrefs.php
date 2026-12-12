@@ -17,6 +17,7 @@ final class UserPrefs
 {
     public const THEMES = ['auto', 'light', 'dark'];
     public const PAGE_SIZE = 50;
+    public const MAX_IMAGE_SENDERS = 1000;
 
     public function __construct(private Database $db)
     {
@@ -45,6 +46,45 @@ final class UserPrefs
         $size = $row === null ? self::PAGE_SIZE : (int) $row['page_size'];
 
         return max(10, min(200, $size));
+    }
+
+    /**
+     * Senders whose external images are always shown (SPEC §6).
+     *
+     * @return list<string>
+     */
+    public function imageSenders(string $email): array
+    {
+        $row = $this->db->first('SELECT show_images_senders FROM ' . $this->db->table('user_prefs') . ' WHERE email = ?', [$email]);
+        $list = $row === null ? null : json_decode((string) $row['show_images_senders'], true);
+
+        return is_array($list) ? array_values(array_filter($list, 'is_string')) : [];
+    }
+
+    /** @param Prefs $defaults used when the mailbox has no row yet */
+    public function allowImagesFrom(string $email, string $sender, array $defaults): void
+    {
+        $sender = mb_strtolower(trim($sender));
+        if (filter_var($sender, FILTER_VALIDATE_EMAIL) === false) {
+            return;
+        }
+        $list = $this->imageSenders($email);
+        if (in_array($sender, $list, true)) {
+            return;
+        }
+        $list[] = $sender;
+        $json = (string) json_encode(array_slice($list, -self::MAX_IMAGE_SENDERS), JSON_UNESCAPED_UNICODE);
+        $table = $this->db->table('user_prefs');
+        $now = Clock::sql();
+        if ($this->get($email) === null) {
+            $this->db->execute(
+                "INSERT INTO {$table} (email, lang, theme, show_images_senders, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+                [$email, $defaults['lang'], $defaults['theme'], $json, $now, $now]
+            );
+
+            return;
+        }
+        $this->db->execute("UPDATE {$table} SET show_images_senders = ?, updated_at = ? WHERE email = ?", [$json, $now, $email]);
     }
 
     /**
