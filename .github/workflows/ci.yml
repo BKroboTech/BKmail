@@ -31,6 +31,17 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
+      imap:
+        # GreenMail: an in-memory IMAP/SMTP server for the real IMAP tests (SPEC §13).
+        image: greenmail/standalone:2.1.3
+        env:
+          GREENMAIL_OPTS: >-
+            -Dgreenmail.setup.test.all
+            -Dgreenmail.hostname=0.0.0.0
+            -Dgreenmail.users=test:test-secret@ornek.com
+            -Dgreenmail.users.login=email
+        ports:
+          - 3993:3993
 
     steps:
       - uses: actions/checkout@v4
@@ -68,8 +79,22 @@ jobs:
       - name: PHPStan (level 6)
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
 
-      - name: PHPUnit (unit, MySQL integration, repository hygiene)
+      - name: Wait for the IMAP test server
+        run: |
+          for i in $(seq 1 30); do
+            (echo > /dev/tcp/127.0.0.1/3993) 2>/dev/null && exit 0
+            sleep 2
+          done
+          echo "GreenMail did not start"; exit 1
+
+      - name: PHPUnit (unit, MySQL and IMAP integration, repository hygiene)
         env:
+          BKM_TEST_IMAP_HOST: 127.0.0.1
+          BKM_TEST_IMAP_PORT: "3993"
+          BKM_TEST_IMAP_ENCRYPTION: ssl
+          BKM_TEST_IMAP_VERIFY: "0"
+          BKM_TEST_IMAP_USER: test@ornek.com
+          BKM_TEST_IMAP_PASS: test-secret
           BKM_TEST_DB_HOST: 127.0.0.1
           BKM_TEST_DB_PORT: "3306"
           BKM_TEST_DB_NAME: bkmail_test
