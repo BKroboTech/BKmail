@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AuthController;
 use App\Controllers\HomeController;
 use App\Http\Router;
 
 /**
- * Route table. The setup wizard (/setup/{n}) is handled by the kernel before routing.
+ * Route table. Every route needs a signed-in user unless it says 'auth' => false.
+ * The setup wizard (/setup/{n}) is handled by the kernel before routing.
  */
 return static function (Router $r): void {
+    $r->get('/login', [AuthController::class, 'show'], ['auth' => false]);
+    $r->post('/login', [AuthController::class, 'login'], ['auth' => false]);
+    $r->post('/logout', [AuthController::class, 'logout']);
+
     $r->get('/', [HomeController::class, 'index']);
 };

@@ -26,6 +26,10 @@
   --ok-bg: #E6F4EA;
   --ok-ink: #1E6B34;
   --miss-bg: #FDECEA;
+  --field: #F3F8FD;             /* input background (design: login) */
+  --logo-bg: #0B72B9;           /* logo colors stay the same in both themes */
+  --logo-paper: #FFFFFF;
+  --logo-accent: #F7821B;
 
   /* --- On-color text --- */
   --on-primary: #FFFFFF;        /* text on the primary button */
@@ -96,6 +100,7 @@
     --ok-bg: #12331F;
     --ok-ink: #8FD9A8;
     --miss-bg: #3A1614;
+    --field: #0A1628;
     --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
     --shadow-nav: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
@@ -120,6 +125,7 @@
   --ok-bg: #12331F;
   --ok-ink: #8FD9A8;
   --miss-bg: #3A1614;
+  --field: #0A1628;
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
   --shadow-nav: 0 8px 24px rgba(0, 0, 0, 0.5);
 }

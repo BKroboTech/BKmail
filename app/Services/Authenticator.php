@@ -1,0 +1,233 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\App;
+use App\Core\Clock;
+use App\Core\Database;
+use App\Http\Cookies;
+use App\Http\Request;
+use App\Http\Session;
+use App\Setup\MailServerTester;
+use App\Setup\MailSettings;
+
+/**
+ * Sign-in, sign-out and "keep me signed in" (SPEC §5, §6). The mail server is the
+ * only judge of a password: BKmail has no accounts of its own.
+ *
+ * Remembered devices: the cookie holds a random 32-byte token; the database holds
+ * its SHA-256 hash and the mail password encrypted with a key derived from the
+ * token and the application key. The token is replaced on every use; the device
+ * stays remembered for at most 30 days from sign-in.
+ *
+ * @phpstan-type Result array{status: 'ok'|'missing'|'invalid'|'locked'|'unavailable', retry: int}
+ * @phpstan-import-type Server from MailServerTester
+ */
+final class Authenticator
+{
+    public const REMEMBER_COOKIE = 'bkm_remember';
+    public const REMEMBER_DAYS = 30;
+    public const MAX_PASSWORD = 1024;
+    public const NOTICE_FLASH = 'login_notice';
+
+    private bool $resolved = false;
+    private ?string $user = null;
+
+    public function __construct(private MailServerTester $tester, private ?Database $db = null)
+    {
+    }
+
+    /** The signed-in address for this request, restoring a remembered device if needed. */
+    public function user(Request $request): ?string
+    {
+        if ($this->resolved) {
+            return $this->user;
+        }
+        $this->resolved = true;
+        $email = SessionManager::email($request);
+        $timedOut = SessionManager::takeTimedOut();
+        if ($email === null && $timedOut !== null) {
+            $this->audit()->record(AuditLog::TIMEOUT, $timedOut, $request);
+            Session::flash(self::NOTICE_FLASH, 'timeout');
+        }
+        if ($email === null && $request->cookie(Cookies::name(self::REMEMBER_COOKIE, $request->isHttps())) !== null) {
+            $email = $this->resume($request);
+        }
+
+        return $this->user = $email;
+    }
+
+    /** @return Result */
+    public function attempt(Request $request, string $email, string $password, bool $remember): array
+    {
+        $email = mb_strtolower(trim($email));
+        if ($email === '' || $password === '') {
+            return ['status' => 'missing', 'retry' => 0];
+        }
+        $ip = $request->ip();
+        $limiter = new RateLimiter($this->db());
+        $wait = $limiter->retryAfter($ip, $email);
+        if ($wait > 0) {
+            $this->audit()->record(AuditLog::LOGIN_LOCKED, $email, $request);
+
+            return ['status' => 'locked', 'retry' => $wait];
+        }
+
+        $allowed = strlen($password) <= self::MAX_PASSWORD
+            && MailSettings::isAllowedAddress($email, $this->allowedDomains());
+        $result = $allowed ? $this->tester->imap($this->imapServer(), $email, $password) : 'auth';
+
+        if ($result === 'connect') {
+            return ['status' => 'unavailable', 'retry' => 0];
+        }
+        if ($result !== 'ok') {
+            $limiter->hit($ip, $email, false);
+            $this->audit()->record(AuditLog::LOGIN_FAILED, $email, $request);
+            $wait = $limiter->retryAfter($ip, $email);
+
+            return $wait > 0 ? ['status' => 'locked', 'retry' => $wait] : ['status' => 'invalid', 'retry' => 0];
+        }
+
+        $limiter->hit($ip, $email, true);
+        SessionManager::login($email, $password, $request->isHttps());
+        if ($remember) {
+            $this->remember($request, $email, $password);
+        }
+        $this->audit()->record(AuditLog::LOGIN_OK, $email, $request);
+        $this->resolved = true;
+        $this->user = $email;
+
+        return ['status' => 'ok', 'retry' => 0];
+    }
+
+    public function logout(Request $request): void
+    {
+        $email = SessionManager::email($request);
+        $token = $this->rememberToken($request);
+        if ($token !== null) {
+            $this->db()->execute(
+                'DELETE FROM ' . $this->db()->table('remember_tokens') . ' WHERE token_hash = ?',
+                [hash('sha256', $token)]
+            );
+            Cookies::forget(self::REMEMBER_COOKIE, $request->isHttps());
+        }
+        SessionManager::logout($request->isHttps());
+        if ($email !== null) {
+            $this->audit()->record(AuditLog::LOGOUT, $email, $request);
+        }
+        $this->user = null;
+        Session::flash(self::NOTICE_FLASH, 'logged_out');
+    }
+
+    /** Signs in from a remembered device; the mail server checks the stored password again. */
+    private function resume(Request $request): ?string
+    {
+        $https = $request->isHttps();
+        $token = $this->rememberToken($request);
+        $table = $this->db()->table('remember_tokens');
+        $row = $token === null ? null : $this->db()->first(
+            "SELECT id, email, secret, expires_at FROM {$table} WHERE token_hash = ?",
+            [hash('sha256', $token)]
+        );
+        $expires = is_string($row['expires_at'] ?? null) ? strtotime($row['expires_at'] . ' UTC') : false;
+        if ($token === null || $row === null || $expires === false || $expires <= Clock::now()) {
+            if ($row !== null) {
+                $this->db()->execute("DELETE FROM {$table} WHERE id = ?", [$row['id']]);
+            }
+            Cookies::forget(self::REMEMBER_COOKIE, $https);
+
+            return null;
+        }
+
+        $email = (string) $row['email'];
+        $password = is_string($row['secret']) ? Crypto::decrypt($row['secret'], self::rememberKey($token)) : null;
+        $result = $password === null || !MailSettings::isAllowedAddress($email, $this->allowedDomains())
+            ? 'auth'
+            : $this->tester->imap($this->imapServer(), $email, $password);
+        if ($result === 'connect') {
+            return null;
+        }
+        if ($result !== 'ok' || $password === null) {
+            $this->db()->execute("DELETE FROM {$table} WHERE id = ?", [$row['id']]);
+            Cookies::forget(self::REMEMBER_COOKIE, $https);
+            $this->audit()->record(AuditLog::LOGIN_FAILED, $email, $request);
+
+            return null;
+        }
+
+        SessionManager::login($email, $password, $https);
+        $this->remember($request, $email, $password, $expires, (int) $row['id']);
+        $this->audit()->record(AuditLog::LOGIN_REMEMBERED, $email, $request);
+
+        return $email;
+    }
+
+    /** Issues a new device token; replaces the token of an existing row when $id is given. */
+    private function remember(Request $request, string $email, string $password, ?int $expires = null, ?int $id = null): void
+    {
+        $token = random_bytes(32);
+        $hash = hash('sha256', $token);
+        $secret = Crypto::encrypt($password, self::rememberKey($token));
+        $now = Clock::now();
+        $expires ??= $now + self::REMEMBER_DAYS * 86400;
+        $table = $this->db()->table('remember_tokens');
+        if ($id !== null) {
+            $this->db()->execute(
+                "UPDATE {$table} SET token_hash = ?, secret = ?, last_used_at = ? WHERE id = ?",
+                [$hash, $secret, Clock::sql($now), $id]
+            );
+        } else {
+            $this->db()->execute(
+                "INSERT INTO {$table} (email, token_hash, secret, device_label, expires_at, last_used_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [$email, $hash, $secret, mb_substr($request->userAgent(), 0, 120) ?: null, Clock::sql($expires), Clock::sql($now), Clock::sql($now)]
+            );
+        }
+        Cookies::set(self::REMEMBER_COOKIE, Crypto::b64encode($token), $expires, $request->isHttps());
+    }
+
+    private function rememberToken(Request $request): ?string
+    {
+        $value = $request->cookie(Cookies::name(self::REMEMBER_COOKIE, $request->isHttps()));
+        $token = $value === null ? null : Crypto::b64decode($value);
+
+        return $token !== null && strlen($token) === 32 ? $token : null;
+    }
+
+    private static function rememberKey(string $token): string
+    {
+        return Crypto::deriveKey(Crypto::masterKey(), 'remember:' . $token);
+    }
+
+    /** @return list<string> */
+    private function allowedDomains(): array
+    {
+        $domains = App::config()->get('mail.allowed_domains');
+
+        return is_array($domains) ? array_values(array_filter($domains, 'is_string')) : [];
+    }
+
+    /** @return Server */
+    private function imapServer(): array
+    {
+        $config = App::config();
+
+        return [
+            'host' => $config->string('mail.imap.host'),
+            'port' => (int) $config->string('mail.imap.port', '993'),
+            'encryption' => $config->string('mail.imap.encryption', 'ssl'),
+            'verify_tls' => $config->bool('mail.imap.verify_tls', true),
+        ];
+    }
+
+    private function db(): Database
+    {
+        return $this->db ??= App::db();
+    }
+
+    private function audit(): AuditLog
+    {
+        return new AuditLog($this->db());
+    }
+}

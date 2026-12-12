@@ -9,10 +9,9 @@ use App\Core\Version;
 use App\Core\View;
 use App\Http\Request;
 use App\Http\Response;
-use App\Http\Session;
 
 /**
- * Start page. Until sign-in exists (v0.2.0) it only confirms the installation.
+ * Start page for signed-in users. The inbox replaces it in v0.4.0.
  */
 final class HomeController
 {
@@ -20,7 +19,7 @@ final class HomeController
     {
         return Response::html(View::render('home/index', [
             'title' => App::config()->string('app.name', 'BKmail'),
-            'notice' => Session::flash('notice'),
+            'email' => (string) App::auth()->user($request),
             'version' => Version::current(),
         ]));
     }

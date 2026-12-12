@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Http\Cookies;
 use App\Http\Csrf;
 use App\Http\Request;
 use App\Http\Response;
@@ -16,7 +17,7 @@ use Throwable;
 
 /**
  * Request lifecycle: session → setup gate → schema update → routing → CSRF
- * → controller → security headers. Errors are logged and shown as a translated
+ * → sign-in check → controller → cookies and security headers. Errors are logged and shown as a translated
  * page without technical details (SPEC §5).
  */
 final class Kernel
@@ -35,6 +36,8 @@ final class Kernel
     public function handle(Request $request): Response
     {
         App::setRequest($request);
+        App::resetAuth();
+        Cookies::drain();
         try {
             Session::start($request->isHttps());
             $response = $this->dispatch($request);
@@ -44,6 +47,10 @@ final class Kernel
                 'path' => $request->path(),
             ]);
             $response = $this->error(500);
+        }
+
+        foreach (Cookies::drain() as $cookie) {
+            $response = $response->withCookie($cookie);
         }
 
         return SecurityHeaders::apply($response, $request->isHttps());
@@ -86,6 +93,9 @@ final class Kernel
         if ($request->isPost() && ($options['csrf'] ?? true) !== false && !Csrf::verifyRequest($request)) {
             return $this->error(419);
         }
+        if (($options['auth'] ?? true) !== false && App::auth()->user($request) === null) {
+            return Response::redirect('/login');
+        }
 
         $handler = $match['handler'] ?? null;
         if (is_array($handler)) {
@@ -101,20 +111,15 @@ final class Kernel
     private function applyLocale(Request $request): void
     {
         $chosen = $request->query('lang');
-        foreach ([$chosen, $request->cookie(self::LANG_COOKIE), App::config()->string('app.lang', I18n::FALLBACK)] as $locale) {
+        $saved = $request->cookie(Cookies::name(self::LANG_COOKIE, $request->isHttps()));
+        foreach ([$chosen, $saved, App::config()->string('app.lang', I18n::FALLBACK)] as $locale) {
             if (I18n::isSupported($locale)) {
                 App::i18n()->setLocale((string) $locale);
                 break;
             }
         }
-        if (I18n::isSupported($chosen) && $chosen !== $request->cookie(self::LANG_COOKIE) && !headers_sent()) {
-            setcookie(self::LANG_COOKIE, (string) $chosen, [
-                'expires' => time() + 365 * 86400,
-                'path' => '/',
-                'secure' => $request->isHttps(),
-                'httponly' => true,
-                'samesite' => 'Strict',
-            ]);
+        if (I18n::isSupported($chosen) && $chosen !== $saved) {
+            Cookies::set(self::LANG_COOKIE, (string) $chosen, time() + 365 * 86400, $request->isHttps());
         }
     }
 

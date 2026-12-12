@@ -9,6 +9,7 @@ namespace App\Http;
  *
  * Route options:
  *   - csrf: false to skip CSRF verification on POST (token-authenticated endpoints only)
+ *   - auth: false for pages open without signing in (the sign-in page); default true
  *
  * @phpstan-type Handler callable|array{0: class-string, 1: string}
  * @phpstan-type Route array{method: string, regex: string, handler: Handler, options: array<string, mixed>}
@@ -47,7 +48,7 @@ final class Router
             'method' => strtoupper($method),
             'regex' => self::compile($pattern),
             'handler' => $handler,
-            'options' => $options + ['csrf' => true],
+            'options' => $options + ['csrf' => true, 'auth' => true],
         ];
     }
 

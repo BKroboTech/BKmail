@@ -13,6 +13,7 @@ use App\Core\Migrator;
 use App\Core\Paths;
 use App\Core\Version;
 use App\Core\View;
+use App\Http\Cookies;
 use App\Http\Csrf;
 use App\Http\Request;
 use App\Http\Response;
@@ -278,15 +279,7 @@ final class SetupController
             return $this->back(4, t('setup.app.invalid'));
         }
         App::i18n()->setLocale($lang);
-        if (!headers_sent()) {
-            setcookie(Kernel::LANG_COOKIE, $lang, [
-                'expires' => time() + 365 * 86400,
-                'path' => '/',
-                'secure' => $request->isHttps(),
-                'httponly' => true,
-                'samesite' => 'Strict',
-            ]);
-        }
+        Cookies::set(Kernel::LANG_COOKIE, $lang, time() + 365 * 86400, $request->isHttps());
 
         return $this->complete(4);
     }
