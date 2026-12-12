@@ -13,5 +13,6 @@
 <?= $content ?>
 </main>
 <?php require __DIR__ . '/../partials/tabbar.php'; ?>
+<script type="module" src="<?= e(asset('js/mailbox.js')) ?>"></script>
 </body>
 </html>

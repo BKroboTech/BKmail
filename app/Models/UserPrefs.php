@@ -16,6 +16,7 @@ use App\Core\I18n;
 final class UserPrefs
 {
     public const THEMES = ['auto', 'light', 'dark'];
+    public const PAGE_SIZE = 50;
 
     public function __construct(private Database $db)
     {
@@ -35,6 +36,15 @@ final class UserPrefs
             'lang' => I18n::isSupported($lang) ? $lang : I18n::FALLBACK,
             'theme' => in_array($theme, self::THEMES, true) ? $theme : 'auto',
         ];
+    }
+
+    /** Messages per list page (SPEC §8.2: 50 unless changed in settings). */
+    public function pageSize(string $email): int
+    {
+        $row = $this->db->first('SELECT page_size FROM ' . $this->db->table('user_prefs') . ' WHERE email = ?', [$email]);
+        $size = $row === null ? self::PAGE_SIZE : (int) $row['page_size'];
+
+        return max(10, min(200, $size));
     }
 
     /**

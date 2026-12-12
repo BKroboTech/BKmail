@@ -24,7 +24,7 @@ final class AuthController
         $notice = Session::flash(Authenticator::NOTICE_FLASH);
 
         return $this->page([
-            'notice' => in_array($notice, ['logged_out', 'timeout'], true) ? t('login.notice.' . $notice) : null,
+            'notice' => in_array($notice, ['logged_out', 'timeout', 'mail_auth'], true) ? t('login.notice.' . $notice) : null,
         ]);
     }
 

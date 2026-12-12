@@ -1,0 +1,68 @@
+<?php
+/** @var \App\Models\Folder $folder */
+/** @var string $tab */
+/** @var string $filter */
+/** @var string $checked */
+/** @var array{unread: int, total: int, uidnext: int} $status */
+/** @var \App\Models\MessagePage $page */
+/** @var string $listUrl */
+/** @var bool $selecting */
+$latest = null;
+foreach ($page->messages as $candidate) {
+    if (!$candidate->seen) {
+        $latest = $candidate;
+        break;
+    }
+}
+$statusUrl = '/mail/status?' . http_build_query(['folder' => $folder->path]);
+?>
+<div class="mail-list" data-mail-list data-status-url="<?= e($statusUrl) ?>" data-uidnext="<?= e($status['uidnext']) ?>" data-unread="<?= e($status['unread']) ?>" data-folder="<?= e($folder->path) ?>">
+<?php if ($tab === 'inbox' && $status['unread'] > 0): ?>
+  <section class="accent-card" aria-labelledby="unread-title">
+    <div class="accent-card__top">
+      <h2 class="accent-card__eyebrow" id="unread-title"><?= e(t('inbox.unread_eyebrow')) ?></h2>
+      <span class="chip chip--nav" data-checked><?= e(t('inbox.last_check', ['time' => $checked])) ?></span>
+    </div>
+    <p class="accent-card__line"><span class="accent-card__count"><?= e($status['unread']) ?></span> <span class="accent-card__unit"><?= e(t('inbox.unread_unit', ['count' => $status['unread']])) ?></span></p>
+    <?php if ($latest !== null): ?>
+      <p class="accent-card__latest"><?= e(t('inbox.latest', ['from' => $latest->sender(), 'subject' => $latest->subject !== '' ? $latest->subject : t('mail.no_subject')])) ?></p>
+    <?php endif; ?>
+    <div class="accent-card__actions">
+      <?php if ($filter === 'unread'): ?>
+        <a class="btn btn--navy" href="/"><?= e(t('inbox.show_all')) ?></a>
+      <?php else: ?>
+        <a class="btn btn--navy" href="/?filter=unread"><?= e(t('inbox.show_unread')) ?></a>
+      <?php endif; ?>
+      <form method="post" action="/mail/action">
+        <?= csrf_field() ?>
+        <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
+        <input type="hidden" name="back" value="<?= e($listUrl) ?>">
+        <button type="submit" name="action" value="read_all" class="btn btn--outline-ink"><?= e(t('inbox.mark_all_read')) ?></button>
+      </form>
+    </div>
+  </section>
+<?php endif; ?>
+
+<div class="mail-toolbar">
+  <?php if ($filter === 'unread' && $tab !== 'inbox'): ?>
+    <a class="chip chip--soft" href="<?= e(\App\Controllers\MailboxController::listUrl($tab, $folder, 'all')) ?>"><?= e(t('inbox.show_all')) ?></a>
+  <?php endif; ?>
+  <span class="mail-toolbar__info"><?= e(t('mail.total', ['count' => $page->total])) ?></span>
+  <?php if ($page->total > 0): ?>
+    <a class="mail-toolbar__select" href="<?= e(\App\Controllers\MailboxController::withQuery($listUrl, ['select' => 1])) ?>" data-select-toggle><?= e(t('mail.bulk.select')) ?></a>
+  <?php endif; ?>
+</div>
+
+<?php if ($page->messages === []): ?>
+  <section class="list-card">
+    <div class="empty">
+      <span class="empty__icon"><?= icon($filter === 'flagged' ? 'star' : 'inbox', 28) ?></span>
+      <p class="empty__title"><?= e(t('mail.empty.' . $filter)) ?></p>
+    </div>
+  </section>
+<?php else: ?>
+  <div class="mail-groups" data-groups>
+    <?php require __DIR__ . '/rows.php'; ?>
+  </div>
+<?php endif; ?>
+</div>

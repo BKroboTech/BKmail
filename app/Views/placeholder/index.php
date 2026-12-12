@@ -1,10 +1,10 @@
 <?php
-/** @var string $tab */
+/** @var string $title */
 /** @var string $version */
 ?>
 <header class="app-header app-header--plain">
   <div class="app-header__text">
-    <h1 class="app-header__title"><?= e(t('nav.' . $tab)) ?></h1>
+    <h1 class="app-header__title"><?= e($title) ?></h1>
   </div>
 </header>
 <section class="list-card">

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
-use App\Controllers\HomeController;
+use App\Controllers\MailboxController;
 use App\Controllers\PlaceholderController;
 use App\Controllers\SettingsController;
 use App\Http\Router;
@@ -18,9 +18,12 @@ return static function (Router $r): void {
     $r->post('/logout', [AuthController::class, 'logout']);
     $r->post('/theme', [SettingsController::class, 'theme'], ['auth' => false]);
 
-    $r->get('/', [HomeController::class, 'index']);
-    $r->get('/folders', [PlaceholderController::class, 'folders']);
-    $r->get('/starred', [PlaceholderController::class, 'starred']);
+    $r->get('/', [MailboxController::class, 'index']);
+    $r->get('/folders', [MailboxController::class, 'folders']);
+    $r->get('/starred', [MailboxController::class, 'starred']);
+    $r->get('/mail/status', [MailboxController::class, 'status']);
+    $r->post('/mail/action', [MailboxController::class, 'action']);
+    $r->get('/message', [PlaceholderController::class, 'message']);
     $r->get('/compose', [PlaceholderController::class, 'compose']);
     $r->get('/settings', [SettingsController::class, 'index']);
 };

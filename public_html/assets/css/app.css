@@ -338,3 +338,124 @@ p { margin: 0 0 var(--space-3); }
   border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-fab);
 }
 .tabbar__fab:focus-visible { outline-color: var(--ink); }
+
+/* ---------- Mailbox (v0.4.0) ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.icon-btn--flat { box-shadow: none; background: transparent; }
+.app-header__new { color: var(--primary-ink); font-weight: var(--fw-bold); }
+
+.btn--navy { background: var(--nav); color: var(--on-nav); }
+.btn--outline-ink { background: transparent; color: var(--on-accent); box-shadow: inset 0 0 0 2px var(--on-accent); }
+
+.mail-region, .mail-list { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.accent-card__top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.accent-card__eyebrow { margin: 0; }
+.accent-card__line { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 0; }
+.accent-card__unit { font-size: var(--fs-18); font-weight: var(--fw-bold); }
+.accent-card__latest { margin: var(--space-2) 0 0; font-size: var(--fs-13); font-weight: var(--fw-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accent-card__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.accent-card__actions form { margin: 0; display: flex; }
+.accent-card__actions .btn { width: 100%; min-height: 46px; font-size: var(--fs-14); font-weight: var(--fw-bold); }
+
+.chip--soft { background: var(--chip); color: var(--primary-ink); text-decoration: none; }
+.chip--count { background: var(--primary); color: var(--on-primary); min-width: 28px; justify-content: center; }
+
+.mail-toolbar { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-1); font-size: var(--fs-13); color: var(--muted); }
+.mail-toolbar__info { flex: 1; }
+.mail-toolbar__select { color: var(--primary-ink); font-weight: var(--fw-bold); text-decoration: none; min-height: var(--tap-min); display: inline-flex; align-items: center; }
+
+.mail-groups { display: flex; flex-direction: column; gap: var(--space-4); }
+.list-card__meta { font-size: var(--fs-13); font-weight: var(--fw-bold); color: var(--primary-ink); }
+.mail-rows { list-style: none; margin: 0; padding: 0; }
+
+.mail-item { position: relative; display: flex; align-items: stretch; overflow: hidden; background: var(--miss); }
+.mail-item + .mail-item { border-top: 1px solid var(--line); }
+.mail-item.is-swiping-right { background: var(--primary); }
+.mail-item__check { display: none; align-items: center; padding-left: var(--space-5); background: var(--surface); }
+.mail-item__check.is-visible, .is-selecting .mail-item__check { display: flex; }
+.mail-item__check input { width: 22px; height: 22px; accent-color: var(--primary); }
+.mail-row {
+  flex: 1; min-width: 0; display: flex; gap: var(--space-3); align-items: center;
+  padding: var(--space-3) var(--space-5); background: var(--surface); color: var(--ink); text-decoration: none;
+  touch-action: pan-y; transition: transform var(--dur-base) var(--ease);
+}
+.mail-item.is-dragging .mail-row { transition: none; }
+.mail-item.is-selected .mail-row, .mail-item.is-selected .mail-item__check { background: var(--chip); }
+.mail-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mail-row__top { display: flex; justify-content: space-between; gap: var(--space-2); }
+.mail-row__from, .mail-row__subject, .mail-row__preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-row__from { font-size: var(--fs-15); }
+.mail-row__subject { font-size: var(--fs-14); }
+.mail-row__preview { font-size: var(--fs-13); color: var(--muted); }
+.mail-row__time { flex: none; font-size: var(--fs-12); font-weight: var(--fw-semibold); color: var(--muted); }
+.is-unread .mail-row__from, .is-unread .mail-row__subject { font-weight: var(--fw-bold); }
+.is-unread .mail-row__time { color: var(--primary-ink); }
+.mail-row__meta { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); width: 16px; color: var(--muted); }
+.mail-row__star { color: var(--accent); display: flex; }
+.mail-row__star svg { fill: currentColor; }
+.mail-row__clip { display: flex; }
+.mail-row__dot { width: 10px; height: 10px; border-radius: 50%; }
+.is-unread .mail-row__dot { background: var(--primary); }
+.mail-item.is-leaving { max-height: 0; transition: max-height var(--dur-base) var(--ease); }
+
+.more-link {
+  align-self: center; display: inline-flex; align-items: center; min-height: var(--tap-min); padding: 0 var(--space-5);
+  border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-card);
+  color: var(--primary-ink); font-size: var(--fs-14); font-weight: var(--fw-bold); text-decoration: none;
+}
+
+.toast {
+  margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-btn);
+  background: var(--nav); color: var(--on-nav); font-size: var(--fs-14); font-weight: var(--fw-semibold);
+}
+.toast--fixed { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-height) + var(--space-8)); width: min(calc(100% - 2 * var(--space-4)), 528px); display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.toast button { border: 0; background: transparent; color: var(--nav-chip-ink); font: inherit; font-weight: var(--fw-bold); cursor: pointer; }
+
+.bulkbar {
+  display: none; position: fixed; z-index: 11;
+  left: 50%; bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(calc(100% - 2 * var(--space-4)), 528px);
+  flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border-radius: var(--radius-nav); box-shadow: var(--shadow-nav);
+}
+.is-selecting .bulkbar { display: flex; }
+.is-selecting .tabbar { display: none; }
+.bulkbar__head { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-14); font-weight: var(--fw-bold); }
+.bulkbar__close { color: var(--primary-ink); text-decoration: none; }
+.bulkbar__actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.bulkbar__actions button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; padding: var(--space-1) 0;
+  border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--ink);
+  font: inherit; font-size: var(--fs-11); font-weight: var(--fw-semibold); cursor: pointer;
+}
+.bulkbar__actions button:hover { background: var(--chip); }
+.bulkbar .bulkbar__danger { color: var(--miss); }
+.bulkbar__move { display: flex; gap: var(--space-2); }
+.bulkbar__move select { flex: 1; min-width: 0; }
+.page--app.is-selecting { padding-bottom: 220px; }
+
+.folder-list { padding: var(--space-2) 0; }
+.folder-row + .folder-row { border-top: 1px solid var(--line); }
+.folder-row__link {
+  display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 0 var(--space-5);
+  color: var(--ink); text-decoration: none; font-size: var(--fs-15); font-weight: var(--fw-semibold);
+}
+.folder-row__link--plain { color: var(--muted); }
+.folder-row__icon { display: flex; color: var(--primary-ink); }
+.folder-row__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-row__total { font-size: var(--fs-13); color: var(--muted); }
+.folder-row--d1 .folder-row__link { padding-left: calc(var(--space-5) + var(--space-6)); }
+.folder-row--d2 .folder-row__link { padding-left: calc(var(--space-5) + 2 * var(--space-6)); }
+.folder-row--d3 .folder-row__link,
+.folder-row--d4 .folder-row__link { padding-left: calc(var(--space-5) + 3 * var(--space-6)); }
+
+.empty__icon--warn { background: var(--warn-bg); color: var(--warn-ink); }
+.empty .btn { margin-top: var(--space-4); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mail-row, .mail-item.is-leaving { transition: none; }
+}
