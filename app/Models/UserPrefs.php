@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Core\Clock;
+use App\Core\Database;
+use App\Core\I18n;
+
+/**
+ * Per-mailbox preferences in the user_prefs table, keyed by e-mail address (SPEC §5, §7).
+ *
+ * @phpstan-type Prefs array{lang: string, theme: string}
+ */
+final class UserPrefs
+{
+    public const THEMES = ['auto', 'light', 'dark'];
+
+    public function __construct(private Database $db)
+    {
+    }
+
+    /** @return Prefs|null */
+    public function get(string $email): ?array
+    {
+        $row = $this->db->first('SELECT lang, theme FROM ' . $this->db->table('user_prefs') . ' WHERE email = ?', [$email]);
+        if ($row === null) {
+            return null;
+        }
+        $lang = (string) $row['lang'];
+        $theme = (string) $row['theme'];
+
+        return [
+            'lang' => I18n::isSupported($lang) ? $lang : I18n::FALLBACK,
+            'theme' => in_array($theme, self::THEMES, true) ? $theme : 'auto',
+        ];
+    }
+
+    /**
+     * Saves some preferences; a new row starts from $defaults.
+     *
+     * @param array{lang?: string, theme?: string} $changes
+     * @param Prefs $defaults
+     */
+    public function save(string $email, array $changes, array $defaults): void
+    {
+        $changes = array_filter([
+            'lang' => isset($changes['lang']) && I18n::isSupported($changes['lang']) ? $changes['lang'] : null,
+            'theme' => isset($changes['theme']) && in_array($changes['theme'], self::THEMES, true) ? $changes['theme'] : null,
+        ], static fn (?string $v): bool => $v !== null);
+        if ($changes === []) {
+            return;
+        }
+        $table = $this->db->table('user_prefs');
+        $now = Clock::sql();
+        if ($this->get($email) === null) {
+            $row = $changes + $defaults;
+            $this->db->execute(
+                "INSERT INTO {$table} (email, lang, theme, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+                [$email, $row['lang'], $row['theme'], $now, $now]
+            );
+
+            return;
+        }
+        $sets = [];
+        $params = [];
+        foreach ($changes as $column => $value) {
+            $sets[] = $column . ' = ?';
+            $params[] = $value;
+        }
+        $params[] = $now;
+        $params[] = $email;
+        $this->db->execute("UPDATE {$table} SET " . implode(', ', $sets) . ', updated_at = ? WHERE email = ?', $params);
+    }
+}

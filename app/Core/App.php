@@ -21,6 +21,7 @@ final class App
     private static ?Request $request = null;
     private static ?MailServerTester $mailTester = null;
     private static ?Authenticator $auth = null;
+    private static string $theme = 'auto';
 
     public static function init(Config $config, I18n $i18n): void
     {
@@ -30,6 +31,7 @@ final class App
         self::$request = null;
         self::$mailTester = null;
         self::$auth = null;
+        self::$theme = 'auto';
     }
 
     public static function config(): Config
@@ -92,5 +94,16 @@ final class App
     public static function resetAuth(): void
     {
         self::$auth = null;
+    }
+
+    /** Theme of this request: auto (follow the system), light or dark. */
+    public static function theme(): string
+    {
+        return self::$theme;
+    }
+
+    public static function setTheme(string $theme): void
+    {
+        self::$theme = in_array($theme, ['auto', 'light', 'dark'], true) ? $theme : 'auto';
     }
 }

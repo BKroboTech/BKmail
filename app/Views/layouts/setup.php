@@ -7,7 +7,7 @@
 $locale = \App\Core\App::i18n()->locale();
 ?>
 <!doctype html>
-<html lang="<?= e($locale) ?>">
+<html lang="<?= e($locale) ?>"<?= theme_attr() ?>>
 <head>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 </head>

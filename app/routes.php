@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
+use App\Controllers\PlaceholderController;
+use App\Controllers\SettingsController;
 use App\Http\Router;
 
 /**
@@ -14,6 +16,11 @@ return static function (Router $r): void {
     $r->get('/login', [AuthController::class, 'show'], ['auth' => false]);
     $r->post('/login', [AuthController::class, 'login'], ['auth' => false]);
     $r->post('/logout', [AuthController::class, 'logout']);
+    $r->post('/theme', [SettingsController::class, 'theme'], ['auth' => false]);
 
     $r->get('/', [HomeController::class, 'index']);
+    $r->get('/folders', [PlaceholderController::class, 'folders']);
+    $r->get('/starred', [PlaceholderController::class, 'starred']);
+    $r->get('/compose', [PlaceholderController::class, 'compose']);
+    $r->get('/settings', [SettingsController::class, 'index']);
 };
