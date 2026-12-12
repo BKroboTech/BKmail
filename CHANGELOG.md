@@ -7,6 +7,29 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [0.5.0] - 2026-12-12
+
+### Eklendi
+- **Mail okuma ekranı:** gönderen (ad ve adres), alıcılar, Bilgi (CC), tarih, konu; açılan mail
+  okundu işaretlenir.
+- MIME ve karakter seti çözme: `multipart/alternative`, `related`, `mixed`, ekli mail; UTF-8,
+  ISO-8859-9, windows-1254; RFC 2231 / 2047 dosya adları (Türkçe karakterler doğru).
+- **Güvenli HTML gösterimi:** HTMLPurifier ile temizlik (script, form, iframe, olay öznitelikleri,
+  `javascript:` bağlantıları, `<style>` blokları silinir); gövde kendi sıkı CSP'si olan, script
+  izni olmayan sandbox'lı bir iframe'de açılır. Bağlantılar yeni sekmede, `noopener noreferrer`.
+- **Dış resimler varsayılan olarak engelli:** "Göster" (bu mail) ve "Bu göndericiden hep göster".
+  Gömülü (`cid:`) resimler mailin içinden gösterilir.
+- HTML / Düz metin geçişi; düz metindeki web bağlantıları tıklanabilir.
+- **Ekler:** ad, boyut, tür; güvenli indirme (dosya adı temizlenir); resim ve PDF için önizleme.
+- Yıldız, Sil, Taşı, Spam / Spam değil, Okunmadı işaretle, **Kaynağı göster**, **Yazdır**.
+- Cevapla / Tümü / İlet düğmeleri (yazma ekranı v0.6.0'da).
+- Testler: bilinen XSS örnekleri listesi (31 örnek), MIME/charset çözme, okuma ekranı ve güvenlik
+  başlıkları; CI'da Dovecot'a karşı ham mail okuma.
+
+### Değişti
+- Mail gövdesi `srcdoc` yerine ayrı bir adresten iframe'e yüklenir (SPEC 1.7): `srcdoc` ana sayfanın
+  sıkı CSP'sini miras aldığı için mailin satır içi stilleri çalışmıyordu.
+
 ## [0.4.0] - 2026-12-12
 
 ### Eklendi
@@ -127,7 +150,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - `CLAUDE.md`, `docs/SPEC.md` (teknik şartname), `docs/design/` (onaylı ekran taslakları).
 - `README.md` taslağı, MIT `LICENSE`, `VERSION`.
 
-[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.4.0...HEAD
+[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/BKroboTech/BKmail/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/BKroboTech/BKmail/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/BKroboTech/BKmail/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/BKroboTech/BKmail/compare/v0.1.0...v0.2.0

@@ -30,6 +30,8 @@
   --logo-bg: #0B72B9;           /* logo colors stay the same in both themes */
   --logo-paper: #FFFFFF;
   --logo-accent: #F7821B;
+  --mail-paper: #FFFFFF;         /* mail HTML is always shown on a light page (SPEC §8.3) */
+  --mail-ink: #14233F;
   --chip: #E1EEF9;              /* avatar / chip background (design: inbox) */
   --on-nav: #FFFFFF;            /* text on --nav */
   --nav-chip-ink: #FFC48A;      /* light orange text on a navy chip */

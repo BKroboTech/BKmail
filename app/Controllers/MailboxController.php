@@ -14,18 +14,12 @@ use App\Http\Session;
 use App\Models\Folder;
 use App\Models\MessagePage;
 use App\Models\UserPrefs;
-use App\Services\Authenticator;
-use App\Services\MailStoreException;
 
 /**
  * Inbox, folder lists, starred messages and the list actions (SPEC §8.2).
  */
-final class MailboxController
+final class MailboxController extends MailController
 {
-    public const NOTICE_FLASH = 'mail_notice';
-    private const FOLDER_CACHE = 'mail_folders';
-    private const FOLDER_TTL = 300;
-    private const ACTIONS = ['read', 'unread', 'star', 'unstar', 'move', 'spam', 'notspam', 'delete', 'read_all'];
     private const MAX_UIDS = 500;
 
     /** GET / — a folder's messages; Inbox by default. */
@@ -248,98 +242,5 @@ final class MailboxController
         }
 
         return Response::redirect($back);
-    }
-
-    /** @return array{key: string, count: int}|null */
-    private static function notice(): ?array
-    {
-        $flash = Session::flash(self::NOTICE_FLASH);
-        if ($flash === null || !str_contains($flash, ':')) {
-            return null;
-        }
-        [$key, $count] = explode(':', $flash, 2);
-
-        return in_array($key, [...self::ACTIONS, 'purge'], true) ? ['key' => $key, 'count' => (int) $count] : null;
-    }
-
-    /**
-     * Runs a mailbox operation; a lost password signs the user out, an
-     * unreachable server shows the error page.
-     *
-     * @param callable(): Response $operation
-     */
-    private function guard(Request $request, callable $operation): Response
-    {
-        try {
-            return $operation();
-        } catch (MailStoreException $e) {
-            if ($e->kind === MailStoreException::AUTH) {
-                App::closeMail();
-                App::auth()->logout($request);
-                Session::flash(Authenticator::NOTICE_FLASH, 'mail_auth');
-
-                return $request->wantsJson() ? Response::json(['error' => 'auth'], 401) : Response::redirect('/login');
-            }
-            if ($e->kind === MailStoreException::FOLDER) {
-                unset($_SESSION[self::FOLDER_CACHE]);
-            }
-            if ($request->wantsJson()) {
-                return Response::json(['error' => $e->kind], 503);
-            }
-
-            return Response::html(View::render('mail/error', [
-                'title' => t('mail.error.title'),
-                'tab' => 'inbox',
-                'kind' => $e->kind,
-            ], 'layouts/app'), 503);
-        }
-    }
-
-    private function folder(string $path): ?Folder
-    {
-        foreach ($this->folderList() as $folder) {
-            if ($folder->path === $path || ($folder->role === 'inbox' && strtoupper($path) === 'INBOX')) {
-                return $folder->selectable ? $folder : null;
-            }
-        }
-
-        return null;
-    }
-
-    private function byRole(string $role): ?Folder
-    {
-        foreach ($this->folderList() as $folder) {
-            if ($folder->role === $role && $folder->selectable) {
-                return $folder;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Folder names are kept in the session for a few minutes (no mail content).
-     *
-     * @return list<Folder>
-     */
-    private function folderList(bool $fresh = false): array
-    {
-        $email = (string) App::auth()->user(App::request());
-        $cached = $_SESSION[self::FOLDER_CACHE] ?? null;
-        if (!$fresh && is_array($cached) && ($cached['email'] ?? '') === $email
-            && (int) ($cached['at'] ?? 0) > Clock::now() - self::FOLDER_TTL && is_array($cached['list'] ?? null)) {
-            /** @var list<array{path: string, name: string, role: ?string, depth: int, selectable: bool}> $list */
-            $list = $cached['list'];
-
-            return array_map(Folder::fromArray(...), $list);
-        }
-        $folders = App::mail()->folders();
-        $_SESSION[self::FOLDER_CACHE] = [
-            'email' => $email,
-            'at' => Clock::now(),
-            'list' => array_map(static fn (Folder $f): array => $f->toArray(), $folders),
-        ];
-
-        return $folders;
     }
 }

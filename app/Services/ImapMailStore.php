@@ -129,6 +129,33 @@ final class ImapMailStore implements MailStore
         return new MessagePage($messages, $total, $page, $size);
     }
 
+    public function raw(string $folder, int $uid): ?array
+    {
+        $this->select($folder);
+        $rows = $this->run(fn (ImapProtocol $imap): mixed => $imap->fetch(['UID', 'FLAGS', 'INTERNALDATE', 'BODY.PEEK[]'], [$uid])->data(), 'FETCH');
+        $row = is_array($rows) ? ($rows[$uid] ?? $rows[(string) $uid] ?? null) : null;
+        if (!is_array($row)) {
+            return null;
+        }
+        $raw = null;
+        foreach ($row as $key => $value) {
+            if (strtoupper((string) $key) === 'BODY[]' || strtoupper((string) $key) === 'RFC822') {
+                $raw = (string) $value;
+            }
+        }
+        if ($raw === null) {
+            return null;
+        }
+        $flags = array_map('strtolower', array_map('strval', (array) ($row['FLAGS'] ?? [])));
+
+        return [
+            'raw' => $raw,
+            'seen' => in_array('\\seen', $flags, true),
+            'flagged' => in_array('\\flagged', $flags, true),
+            'date' => (int) (strtotime((string) ($row['INTERNALDATE'] ?? '')) ?: 0),
+        ];
+    }
+
     public function setFlag(string $folder, array $uids, string $flag, bool $on): void
     {
         if ($uids === []) {

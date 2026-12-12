@@ -14,12 +14,6 @@ use App\Http\Response;
  */
 final class PlaceholderController
 {
-    /** Reading a message arrives in v0.5.0; the list already links here. */
-    public function message(Request $request): Response
-    {
-        return $this->page('inbox', '0.5.0', t('placeholder.message'));
-    }
-
     public function compose(Request $request): Response
     {
         return $this->page('compose', '0.6.0', t('nav.compose'));

@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.6 · 2026-12-12
+> **SPEC sürümü:** 1.7 · 2026-12-12
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -234,6 +234,16 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 - Ekler listesi: ad, boyut, tür ikonu, indir, (güvenliyse) önizle.
 - İşlemler: Cevapla, Tümünü cevapla, İlet, Yıldız, Taşı, Spam, Sil, "Kaynağı göster", Yazdır.
 - Açılan mail otomatik okundu işaretlenir.
+- **v0.5.0 ayrıntıları:**
+  - Adres `/message?folder=…&uid=…`. Mail sunucudan bir kez bütün olarak okunur (`BODY.PEEK[]`), MIME yapısı uygulamada çözülür; sayfa açılınca okundu işaretlenir. Mail içeriği hiçbir yerde saklanmaz.
+  - Gövde seçimi: `multipart/alternative` içinde HTML varsa HTML, yoksa düz metin; ikisi de varsa "Düz metin" / "HTML" geçişi. Düz metin sayfada (temaya uygun) gösterilir, bağlantılar tıklanabilir.
+  - HTML gövde **ayrı bir adresten** (`/message/body`) **sandbox'lı iframe** içinde gösterilir; bu yanıtın kendi sıkı CSP'si vardır: script yok (`default-src 'none'`), yalnızca satır içi stil, resimler `data:` (izin verilirse `https:`), `frame-ancestors 'self'`. iframe özniteliği `sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"`: script izni olmadığı için `allow-same-origin` güvenlidir ve sayfanın iframe yüksekliğini içeriğe göre ayarlamasını sağlar. (`srcdoc` yerine bu yol seçildi: `srcdoc` ana sayfanın sıkı CSP'sini miras alır ve mailin satır içi stilleri çalışmazdı.) Mail gövdesi her zaman açık zeminde gösterilir.
+  - HTMLPurifier: script, form, iframe, object, olay öznitelikleri, `javascript:` / `data:` bağlantıları ve `<style>` blokları silinir; bağlantılara `target="_blank" rel="noopener noreferrer"` eklenir.
+  - `cid:` gömülü resimler mailin içinden `data:` olarak yerleştirilir (ek listesinde görünmez). Dış resimler engellenir; varsa uyarı çubuğu çıkar: "Göster" (yalnızca bu mail) ve "Bu göndericiden hep göster" (`user_prefs.show_images_senders`, gönderici adresi).
+  - Ekler: ad (RFC 2231/2047 çözülür, indirmede temizlenir), boyut, tür. İndirme `/message/attachment` (`Content-Disposition: attachment`, `nosniff`). Önizleme yalnızca PNG, JPEG, GIF, WebP ve PDF için, yeni sekmede, `default-src 'none'` CSP'siyle. Ekli mail (`message/rfc822`) `.eml` olarak indirilir.
+  - "Kaynağı göster" ham maili düz metin olarak açar (`text/plain`, `nosniff`). "Yazdır" tarayıcının yazdırma penceresini açar; yazdırmada menüler gizlenir.
+  - İşlemler: Yıldız, Sil, Taşı, Spam / Spam değil, Okunmadı işaretle — liste işlemleriyle aynı uç nokta (`POST /mail/action`); Sil / Taşı / Spam sonrası klasör listesine dönülür.
+  - Cevapla, Tümünü cevapla, İlet v0.6.0'a kadar yazma ekranının "yakında" sayfasına gider.
 
 ### 8.4 Yeni mail / cevap / iletme
 - Alanlar: Kime, CC, BCC (gizlenebilir), Konu, gövde.

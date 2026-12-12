@@ -459,3 +459,95 @@ p { margin: 0 0 var(--space-3); }
 @media (prefers-reduced-motion: reduce) {
   .mail-row, .mail-item.is-leaving { transition: none; }
 }
+
+/* ---------- Reading a message (SPEC §8.3) ---------- */
+.page--reader { padding-bottom: calc(var(--nav-height) + var(--space-8) + env(safe-area-inset-bottom)); }
+.reader-bar { display: flex; align-items: center; gap: var(--space-2); }
+.reader-bar form { display: contents; }
+.reader-bar__folder { flex: 1; min-width: 0; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-bar .icon-btn--flat { width: var(--tap-min); height: var(--tap-min); }
+.reader-bar__star.is-on { color: var(--accent); }
+.reader-bar__star.is-on svg { fill: currentColor; }
+
+.menu { position: relative; }
+.menu > summary { list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu__panel {
+  position: absolute; z-index: 20; right: 0; top: calc(100% + var(--space-2));
+  display: flex; flex-direction: column; gap: var(--space-1);
+  width: 260px; padding: var(--space-2);
+  background: var(--surface); border-radius: var(--radius-btn); box-shadow: var(--shadow-nav);
+}
+.menu__panel form { display: block; }
+.menu__item {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--tap-min); padding: 0 var(--space-3);
+  border: 0; border-radius: 12px; background: transparent; color: var(--ink);
+  font: inherit; font-size: var(--fs-14); font-weight: var(--fw-semibold); text-align: left; text-decoration: none; cursor: pointer;
+}
+.menu__item:hover, .menu__item:focus-visible { background: var(--bg); }
+.menu__panel .menu__move { display: flex; gap: var(--space-2); padding: var(--space-1) 0; }
+.menu__move select { flex: 1; min-width: 0; }
+.menu__move .btn { padding: 0 var(--space-3); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+
+.reader-subject { margin: var(--space-1) 0 0; font-size: var(--fs-22); line-height: 1.25; font-weight: var(--fw-black); overflow-wrap: anywhere; }
+
+.sender-card { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.sender-card .avatar { width: 48px; height: 48px; font-size: var(--fs-15); }
+.sender-card__text { flex: 1; min-width: 0; }
+.sender-card__line { display: flex; justify-content: space-between; gap: var(--space-2); }
+.sender-card__name { font-size: var(--fs-15); font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.sender-card__time { flex: none; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--primary-ink); }
+.sender-card__email { font-size: var(--fs-13); color: var(--muted); overflow-wrap: anywhere; }
+.sender-card__meta { margin: var(--space-1) 0 0; font-size: var(--fs-12); color: var(--muted); }
+.sender-card__meta div { display: flex; gap: var(--space-1); }
+.sender-card__meta dt { flex: none; font-weight: var(--fw-semibold); }
+.sender-card__meta dt::after { content: ":"; }
+.sender-card__meta dd { margin: 0; overflow-wrap: anywhere; }
+
+.notice-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius-btn);
+  font-size: var(--fs-13); font-weight: var(--fw-semibold);
+}
+.notice-bar form { display: contents; }
+.notice-bar__text { flex: 1; min-width: 12ch; }
+.notice-bar__btn {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--space-3);
+  border: 0; border-radius: 12px; background: transparent; color: var(--warn-ink);
+  font: inherit; font-size: var(--fs-13); font-weight: var(--fw-black); text-decoration: none; cursor: pointer;
+}
+.reader-switch { align-self: flex-start; }
+
+.reader-body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.mail-frame { display: block; width: 100%; height: 60vh; border: 0; border-radius: var(--radius-btn); background: var(--mail-paper); }
+.mail-text { margin: 0; font-size: var(--fs-15); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mail-text a { color: var(--primary-ink); }
+.mail-text--empty { color: var(--muted); }
+
+.attachments { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.attachment { display: flex; align-items: center; gap: var(--space-3); padding: 10px; border: 1.5px solid var(--line); border-radius: var(--radius-btn); }
+.attachment__badge { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-ink); font-size: var(--fs-11); font-weight: var(--fw-black); }
+.attachment__text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.attachment__name { font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--ink); overflow-wrap: anywhere; }
+a.attachment__name { color: var(--primary-ink); }
+.attachment__size { font-size: var(--fs-12); color: var(--muted); }
+.attachment__download { display: flex; align-items: center; justify-content: center; flex: none; width: var(--tap-min); height: var(--tap-min); border-radius: 12px; background: var(--chip); color: var(--primary-ink); }
+
+.reader-actions {
+  position: fixed; z-index: 10; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  display: flex; gap: var(--space-2); width: min(calc(100% - 2 * var(--space-4)), 528px); padding: 10px;
+  background: var(--surface); border-radius: var(--radius-nav); box-shadow: var(--shadow-nav);
+}
+.reader-actions .btn { flex: 1; min-height: 52px; border-radius: 18px; font-weight: var(--fw-bold); }
+.reader-actions .reader-actions__main { flex: 1.5; }
+.btn--outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+
+@media print {
+  .page--reader { padding: 0; background: var(--mail-paper); color: var(--mail-ink); }
+  .reader-bar, .reader-actions, .notice-bar, .reader-switch, .attachment__download, .skip-link, .toast { display: none !important; }
+  .shell { max-width: none; padding: 0; }
+  .sender-card, .reader-body { box-shadow: none; padding: 0; background: transparent; }
+  .mail-frame { height: auto; }
+}

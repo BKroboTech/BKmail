@@ -25,6 +25,14 @@ interface MailStore
     public function messages(string $folder, int $page, int $size, string $filter = 'all'): MessagePage;
 
     /**
+     * The whole source of one message without marking it read (BODY.PEEK[]);
+     * null when the message is gone.
+     *
+     * @return array{raw: string, seen: bool, flagged: bool, date: int}|null
+     */
+    public function raw(string $folder, int $uid): ?array;
+
+    /**
      * @param list<int> $uids
      * @param 'seen'|'flagged' $flag
      */

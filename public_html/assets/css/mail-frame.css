@@ -1,0 +1,16 @@
+/*
+ * Inside the sandboxed mail frame (SPEC §6, §8.3): only base styles, the mail's
+ * own inline styles do the rest. Always a light page, like the mail expects.
+ */
+html { background: var(--mail-paper); }
+body {
+  margin: 0; padding: var(--space-3);
+  font-family: var(--font-sans); font-size: var(--fs-15); line-height: 1.55;
+  color: var(--mail-ink); background: var(--mail-paper);
+  overflow-wrap: anywhere;
+}
+img { max-width: 100%; height: auto; }
+table { max-width: 100%; }
+a { color: var(--primary-ink); }
+blockquote { margin: var(--space-2) 0; padding-left: var(--space-3); border-left: 3px solid var(--line); color: var(--muted); }
+pre { white-space: pre-wrap; }
