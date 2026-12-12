@@ -31,12 +31,12 @@ final class KernelTest extends TestCase
     private function kernel(): Kernel
     {
         $r = new Router();
-        $r->get('/', static fn (): Response => Response::html('home'));
-        $r->post('/action', static fn (): Response => Response::html('done'));
-        $r->post('/hook', static fn (): Response => Response::html('hook'), ['csrf' => false]);
+        $r->get('/', static fn (): Response => Response::html('home'), ['auth' => false]);
+        $r->post('/action', static fn (): Response => Response::html('done'), ['auth' => false]);
+        $r->post('/hook', static fn (): Response => Response::html('hook'), ['csrf' => false, 'auth' => false]);
         $r->get('/boom', static function (): Response {
             throw new RuntimeException('Secret detail for info@ornek.com');
-        });
+        }, ['auth' => false]);
 
         return new Kernel($r);
     }
@@ -47,7 +47,7 @@ final class KernelTest extends TestCase
         file_put_contents(Paths::installLock(), "installed\n");
         mkdir(Paths::storage('cache'), 0777, true);
         // Mark the schema as current so no database is needed.
-        file_put_contents(Paths::storage('cache/schema.version'), '001_init');
+        file_put_contents(Paths::storage('cache/schema.version'), (string) \App\Core\SchemaUpdater::latest());
     }
 
     public function testEverythingRedirectsToSetupBeforeInstallation(): void

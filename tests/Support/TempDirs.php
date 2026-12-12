@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Core\App;
+use App\Core\Clock;
 use App\Core\Config;
 use App\Core\I18n;
 use App\Core\Paths;
+use App\Core\SchemaUpdater;
+use App\Http\Cookies;
 
 /**
  * Gives each test its own config/ and storage/ folders and a clean session array.
@@ -31,18 +34,40 @@ trait TempDirs
     {
         Paths::useDirs(null, null);
         self::endSession();
+        Clock::freeze(null);
+        Cookies::drain();
         if ($this->tempRoot !== '' && is_dir($this->tempRoot)) {
             self::removeTree($this->tempRoot);
         }
     }
 
     /** A real session started by the kernel must not outlive its temporary save path. */
-    private static function endSession(): void
+    protected static function endSession(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_abort();
         }
         $_SESSION = [];
+    }
+
+    /**
+     * Marks BKmail as installed with the given configuration (no database touched).
+     *
+     * @param array<string, mixed> $config
+     */
+    protected function installApp(array $config = []): void
+    {
+        file_put_contents(Paths::configFile(), "<?php return [];\n");
+        file_put_contents(Paths::installLock(), "installed\n");
+        @mkdir(Paths::storage('cache'), 0777, true);
+        file_put_contents(Paths::storage('cache/schema.version'), (string) SchemaUpdater::latest());
+        App::init(new Config($config + [
+            'app' => ['name' => 'BKmail', 'lang' => 'tr', 'key' => base64_encode(str_repeat('k', 32))],
+            'mail' => [
+                'imap' => ['host' => 'mail.ornek.com', 'port' => 993, 'encryption' => 'ssl', 'verify_tls' => true],
+                'allowed_domains' => ['ornek.com'],
+            ],
+        ]), new I18n(Paths::root('lang'), 'tr'));
     }
 
     private static function removeTree(string $dir): void
