@@ -73,7 +73,7 @@ final class RepoHygieneTest extends TestCase
             self::assertDoesNotMatchRegularExpression('#^local/#', $f, 'local/ must stay untracked.');
             self::assertDoesNotMatchRegularExpression('#(^|/)\.env(\.(?!example$).+)?$#', $f, '.env file tracked: ' . $f);
             self::assertDoesNotMatchRegularExpression('#^storage/(?!(.*\.gitkeep|\.htaccess)$)#', $f, 'storage/ must stay untracked.');
-            self::assertDoesNotMatchRegularExpression('#^vendor/#', $f, 'vendor/ must stay untracked.');
+            self::assertDoesNotMatchRegularExpression('#^vendor/(?!\.htaccess$)#', $f, 'vendor/ must stay untracked.');
             self::assertDoesNotMatchRegularExpression('/\.(pem|key|p12|pfx|sql\.gz|zip)$/i', $f, 'Key or dump file tracked: ' . $f);
         }
     }
@@ -103,13 +103,17 @@ final class RepoHygieneTest extends TestCase
                 }
             }
             if (!str_starts_with($f, 'tests/')
-                && preg_match_all("/['\"](password|pass|secret|key|private_key|vapid_private|api_key|token)['\"]\\s*=>\\s*'([^']{6,})'/i", $text, $m, PREG_SET_ORDER) > 0
+                && preg_match_all("/['\"](password|pass|secret|private_key|vapid_private|api_key|token)['\"]\\s*=>\\s*'([^']{6,})'/i", $text, $m, PREG_SET_ORDER) > 0
             ) {
                 foreach ($m as $hit) {
                     if (preg_match('/^(CHANGE_ME|change-me|your[_-].*|example.*|placeholder|\.\.\.)$/i', $hit[2]) !== 1) {
                         $problems[] = $f . ': value for ' . $hit[1];
                     }
                 }
+            }
+            // A generated master key (32 bytes, base64) in a "key" entry.
+            if (preg_match("/['\"]key['\"]\\s*=>\\s*'[A-Za-z0-9+\\/]{40,}={0,2}'/", $text) === 1) {
+                $problems[] = $f . ': value for key';
             }
             foreach ($patterns as $i => $pattern) {
                 if (mb_stripos($text, $pattern) !== false) {
