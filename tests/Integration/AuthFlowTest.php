@@ -129,7 +129,8 @@ final class AuthFlowTest extends TestCase
 
         $home = $this->send('GET', '/');
         self::assertSame(200, $home->status());
-        self::assertStringContainsString('info@ornek.com', $home->body());
+        self::assertStringContainsString('Gelen kutusu', $home->body());
+        self::assertStringContainsString('info@ornek.com', $this->send('GET', '/settings')->body());
         self::assertSame([AuditLog::LOGIN_OK], $this->events());
         $audit = $this->db()->first('SELECT email, ip, user_agent FROM bkmt_audit_log');
         self::assertSame(['email' => 'info@ornek.com', 'ip' => self::IP, 'user_agent' => 'PHPUnit Browser'], $audit);

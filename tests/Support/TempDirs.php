@@ -68,6 +68,8 @@ trait TempDirs
                 'allowed_domains' => ['ornek.com'],
             ],
         ]), new I18n(Paths::root('lang'), 'tr'));
+        // Never reach a real mail server from screen tests; an empty mailbox unless a test sets its own.
+        App::setMailFactory(static fn (): FakeMailStore => new FakeMailStore());
     }
 
     private static function removeTree(string $dir): void
