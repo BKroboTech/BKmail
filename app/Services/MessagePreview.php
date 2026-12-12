@@ -93,19 +93,13 @@ final class MessagePreview
     /** @param array<string, string> $headers */
     private static function decodeBody(array $headers, string $body): string
     {
-        $encoding = strtolower(trim($headers['content-transfer-encoding'] ?? ''));
-        if ($encoding === 'base64') {
-            $clean = (string) preg_replace('/[^A-Za-z0-9+\/=]/', '', $body);
-            $body = (string) base64_decode(substr($clean, 0, intdiv(strlen($clean), 4) * 4), false);
-        } elseif ($encoding === 'quoted-printable') {
-            $body = quoted_printable_decode((string) preg_replace('/=[0-9A-Fa-f]?$/', '', $body));
-        }
+        $body = MimeParser::decodeTransfer($headers['content-transfer-encoding'] ?? '', $body);
         $ct = MailHeader::contentType($headers['content-type'] ?? 'text/plain');
 
         return MailHeader::toUtf8($body, $ct['params']['charset'] ?? null);
     }
 
-    private static function htmlToText(string $html): string
+    public static function htmlToText(string $html): string
     {
         $html = (string) preg_replace('#<(style|script|head|title)\b[^>]*>.*?(</\1>|$)#is', ' ', $html);
         $html = (string) preg_replace('#<(br|/p|/div|/li|/tr|/h[1-6])\b[^>]*>#i', ' ', $html);
