@@ -138,7 +138,7 @@ final class ImapMailStoreTest extends TestCase
         $this->append($this->folder, self::mail(
             '=?UTF-8?B?' . base64_encode('Ayşe Yılmaz') . '?= <ayse@ornek.com>',
             'Kayit formu',
-            "--b1\nContent-Type: text/html; charset=ISO-8859-9\nContent-Transfer-Encoding: quoted-printable\n\n<p>=DE=FEk at=F6lye</p>\n--b1\nContent-Type: application/pdf; name=\"a.pdf\"\nContent-Disposition: attachment; filename*=UTF-8''Kay%C4%B1t.pdf\nContent-Transfer-Encoding: base64\n\nJVBERi0xLjQK\n--b1--",
+            "--b1\nContent-Type: text/html; charset=ISO-8859-9\nContent-Transfer-Encoding: quoted-printable\n\n<p>=DE=FDk at=F6lye</p>\n--b1\nContent-Type: application/pdf; name=\"a.pdf\"\nContent-Disposition: attachment; filename*=UTF-8''Kay%C4%B1t.pdf\nContent-Transfer-Encoding: base64\n\nJVBERi0xLjQK\n--b1--",
             'multipart/mixed; boundary="b1"'
         ));
         $uid = $this->store->messages($this->folder, 1, 50)->messages[0]->uid;
