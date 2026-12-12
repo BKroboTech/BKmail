@@ -24,16 +24,25 @@ trait TempDirs
         Paths::setRoot(dirname(__DIR__, 2));
         Paths::useDirs($this->tempRoot . '/config', $this->tempRoot . '/storage');
         App::init(new Config(), new I18n(Paths::root('lang'), 'tr'));
-        $_SESSION = [];
+        self::endSession();
     }
 
     protected function removeTempDirs(): void
     {
         Paths::useDirs(null, null);
-        $_SESSION = [];
+        self::endSession();
         if ($this->tempRoot !== '' && is_dir($this->tempRoot)) {
             self::removeTree($this->tempRoot);
         }
+    }
+
+    /** A real session started by the kernel must not outlive its temporary save path. */
+    private static function endSession(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_abort();
+        }
+        $_SESSION = [];
     }
 
     private static function removeTree(string $dir): void
