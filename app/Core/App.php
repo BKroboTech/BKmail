@@ -6,8 +6,13 @@ namespace App\Core;
 
 use App\Http\Request;
 use App\Services\Authenticator;
+use App\Services\ImapMailStore;
+use App\Services\MailStore;
+use App\Services\MailStoreException;
+use App\Services\SessionManager;
 use App\Setup\LiveMailServerTester;
 use App\Setup\MailServerTester;
+use Closure;
 use RuntimeException;
 
 /**
@@ -22,6 +27,9 @@ final class App
     private static ?MailServerTester $mailTester = null;
     private static ?Authenticator $auth = null;
     private static string $theme = 'auto';
+    private static ?MailStore $mail = null;
+    /** @var (Closure(string, string): MailStore)|null */
+    private static ?Closure $mailFactory = null;
 
     public static function init(Config $config, I18n $i18n): void
     {
@@ -32,6 +40,8 @@ final class App
         self::$mailTester = null;
         self::$auth = null;
         self::$theme = 'auto';
+        self::closeMail();
+        self::$mailFactory = null;
     }
 
     public static function config(): Config
@@ -105,5 +115,52 @@ final class App
     public static function setTheme(string $theme): void
     {
         self::$theme = in_array($theme, ['auto', 'light', 'dark'], true) ? $theme : 'auto';
+    }
+
+    /**
+     * Mailbox of the signed-in user, connected on first use and closed at the end
+     * of the request (SPEC §5).
+     */
+    public static function mail(): MailStore
+    {
+        if (self::$mail === null) {
+            $request = self::request();
+            $email = self::auth()->user($request);
+            $password = SessionManager::password($request);
+            if ($email === null || $password === null) {
+                throw new MailStoreException(MailStoreException::AUTH, 'not signed in');
+            }
+            $factory = self::$mailFactory
+                ?? static fn (string $user, string $secret): MailStore => new ImapMailStore(self::imapServer(), $user, $secret);
+            self::$mail = $factory($email, $password);
+        }
+
+        return self::$mail;
+    }
+
+    /** @param (Closure(string, string): MailStore)|null $factory receives e-mail and password */
+    public static function setMailFactory(?Closure $factory): void
+    {
+        self::closeMail();
+        self::$mailFactory = $factory;
+    }
+
+    public static function closeMail(): void
+    {
+        self::$mail?->close();
+        self::$mail = null;
+    }
+
+    /** @return array{host: string, port: int, encryption: string, verify_tls: bool} */
+    public static function imapServer(): array
+    {
+        $config = self::config();
+
+        return [
+            'host' => $config->string('mail.imap.host'),
+            'port' => (int) $config->string('mail.imap.port', '993'),
+            'encryption' => $config->string('mail.imap.encryption', 'ssl'),
+            'verify_tls' => $config->bool('mail.imap.verify_tls', true),
+        ];
     }
 }

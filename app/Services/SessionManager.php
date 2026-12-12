@@ -25,6 +25,8 @@ final class SessionManager
     private const SLOT = 'auth';
 
     private static ?string $timedOut = null;
+    /** Key created by login() in this request; its cookie reaches the browser only with the response. */
+    private static ?string $requestKey = null;
 
     public static function login(string $email, string $password, bool $https): void
     {
@@ -39,6 +41,14 @@ final class SessionManager
             'seen' => $now,
         ];
         Cookies::set(self::KEY_COOKIE, Crypto::b64encode($key), 0, $https);
+        self::$requestKey = $key;
+    }
+
+    /** Called at the start of every request. */
+    public static function resetRequest(): void
+    {
+        self::$requestKey = null;
+        self::$timedOut = null;
     }
 
     /**
@@ -98,12 +108,16 @@ final class SessionManager
 
     private static function clear(bool $https): void
     {
+        self::$requestKey = null;
         unset($_SESSION[self::SLOT]);
         Cookies::forget(self::KEY_COOKIE, $https);
     }
 
     private static function key(Request $request): ?string
     {
+        if (self::$requestKey !== null) {
+            return self::$requestKey;
+        }
         $value = $request->cookie(Cookies::name(self::KEY_COOKIE, $request->isHttps()));
         $key = $value === null ? null : Crypto::b64decode($value);
 

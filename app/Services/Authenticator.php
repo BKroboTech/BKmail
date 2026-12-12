@@ -77,7 +77,7 @@ final class Authenticator
 
         $allowed = strlen($password) <= self::MAX_PASSWORD
             && MailSettings::isAllowedAddress($email, $this->allowedDomains());
-        $result = $allowed ? $this->tester->imap($this->imapServer(), $email, $password) : 'auth';
+        $result = $allowed ? $this->tester->imap(App::imapServer(), $email, $password) : 'auth';
 
         if ($result === 'connect') {
             return ['status' => 'unavailable', 'retry' => 0];
@@ -145,7 +145,7 @@ final class Authenticator
         $password = is_string($row['secret']) ? Crypto::decrypt($row['secret'], self::rememberKey($token)) : null;
         $result = $password === null || !MailSettings::isAllowedAddress($email, $this->allowedDomains())
             ? 'auth'
-            : $this->tester->imap($this->imapServer(), $email, $password);
+            : $this->tester->imap(App::imapServer(), $email, $password);
         if ($result === 'connect') {
             return null;
         }
@@ -206,19 +206,6 @@ final class Authenticator
         $domains = App::config()->get('mail.allowed_domains');
 
         return is_array($domains) ? array_values(array_filter($domains, 'is_string')) : [];
-    }
-
-    /** @return Server */
-    private function imapServer(): array
-    {
-        $config = App::config();
-
-        return [
-            'host' => $config->string('mail.imap.host'),
-            'port' => (int) $config->string('mail.imap.port', '993'),
-            'encryption' => $config->string('mail.imap.encryption', 'ssl'),
-            'verify_tls' => $config->bool('mail.imap.verify_tls', true),
-        ];
     }
 
     private function db(): Database

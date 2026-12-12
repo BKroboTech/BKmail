@@ -42,7 +42,7 @@ final class ImapService
                 'protocol' => 'imap',
                 'timeout' => self::TIMEOUT,
             ]);
-            $client->connect();
+            @$client->connect(); // socket warnings become ConnectionFailedException
             $client->disconnect();
 
             return self::OK;

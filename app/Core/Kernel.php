@@ -11,6 +11,7 @@ use App\Http\Response;
 use App\Http\Router;
 use App\Http\SecurityHeaders;
 use App\Models\UserPrefs;
+use App\Services\SessionManager;
 use App\Http\Session;
 use App\Setup\SetupController;
 use Closure;
@@ -39,10 +40,15 @@ final class Kernel
     {
         App::setRequest($request);
         App::resetAuth();
+        SessionManager::resetRequest();
         Cookies::drain();
         try {
             Session::start($request->isHttps());
-            $response = $this->dispatch($request);
+            try {
+                $response = $this->dispatch($request);
+            } finally {
+                App::closeMail();
+            }
         } catch (Throwable $e) {
             Logger::error(get_class($e) . ': ' . $e->getMessage(), [
                 'file' => basename($e->getFile()) . ':' . $e->getLine(),

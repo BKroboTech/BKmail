@@ -1,0 +1,318 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Logger;
+use App\Models\Folder;
+use App\Models\MessagePage;
+use App\Models\MessageSummary;
+use Throwable;
+use Webklex\PHPIMAP\Client;
+use Webklex\PHPIMAP\ClientManager;
+use Webklex\PHPIMAP\Connection\Protocols\ImapProtocol;
+use Webklex\PHPIMAP\Exceptions\ConnectionFailedException;
+
+/**
+ * MailStore over IMAP with webklex/php-imap's own socket protocol (no ext-imap).
+ * One connection per request, opened on first use (SPEC §5). Lists fetch only
+ * headers and the first bytes of the body with BODY.PEEK, so flags do not change.
+ *
+ * @phpstan-type Server array{host: string, port: int, encryption: string, verify_tls: bool}
+ */
+final class ImapMailStore implements MailStore
+{
+    private const TIMEOUT = 15;
+    private const PREVIEW_BYTES = 2048;
+
+    private ?ImapProtocol $imap = null;
+    /** Kept alive on purpose: webklex logs out when its Client object is destroyed. */
+    private ?Client $client = null;
+    private ?string $selected = null;
+
+    /** @param Server $server */
+    public function __construct(private array $server, private string $email, private string $password)
+    {
+    }
+
+    public function folders(): array
+    {
+        $list = $this->run(fn (ImapProtocol $imap): mixed => $imap->folders('', '*')->validatedData(), 'LIST');
+        $folders = [];
+        $taken = [];
+        $entries = is_array($list) ? $list : [];
+        // Pass 1: SPECIAL-USE attributes; pass 2: names, for roles still free.
+        $roles = [];
+        foreach ($entries as $path => $info) {
+            $flags = array_map('strval', (array) ($info['flags'] ?? []));
+            $role = strtoupper((string) $path) === 'INBOX' ? 'inbox' : FolderRoles::fromFlags($flags);
+            if ($role !== null && !isset($taken[$role])) {
+                $roles[(string) $path] = $role;
+                $taken[$role] = true;
+            }
+        }
+        foreach ($entries as $path => $info) {
+            $path = (string) $path;
+            $delimiter = (string) ($info['delimiter'] ?? '/');
+            $flags = array_map('strtolower', array_map('strval', (array) ($info['flags'] ?? [])));
+            $segments = $delimiter !== '' && $delimiter !== 'NIL' ? explode($delimiter, $path) : [$path];
+            if (count($segments) > 1 && strtoupper($segments[0]) === 'INBOX') {
+                array_shift($segments); // "INBOX.Sent" is shown as a top-level folder
+            }
+            $name = self::decodeName((string) end($segments));
+            if (!isset($roles[$path]) && count($segments) === 1) {
+                $role = FolderRoles::fromName($name);
+                if ($role !== null && !isset($taken[$role])) {
+                    $roles[$path] = $role;
+                    $taken[$role] = true;
+                }
+            }
+            $folders[] = new Folder(
+                $path,
+                $name,
+                $roles[$path] ?? null,
+                min(count($segments) - 1, 4),
+                !in_array('\\noselect', $flags, true) && !in_array('\\nonexistent', $flags, true),
+            );
+        }
+        usort($folders, static fn (Folder $a, Folder $b): int => [FolderRoles::rank($a->role), mb_strtolower($a->path)]
+            <=> [FolderRoles::rank($b->role), mb_strtolower($b->path)]);
+
+        return $folders;
+    }
+
+    public function status(string $folder): array
+    {
+        $data = $this->run(
+            fn (ImapProtocol $imap): mixed => $imap->folderStatus($folder, ['MESSAGES', 'UNSEEN', 'UIDNEXT'])->data(),
+            'STATUS',
+            MailStoreException::FOLDER,
+        );
+        $data = is_array($data) ? $data : [];
+
+        return [
+            'unread' => (int) ($data['unseen'] ?? 0),
+            'total' => (int) ($data['messages'] ?? 0),
+            'uidnext' => (int) ($data['uidnext'] ?? 0),
+        ];
+    }
+
+    public function messages(string $folder, int $page, int $size, string $filter = 'all'): MessagePage
+    {
+        $this->select($folder);
+        $criteria = match ($filter) {
+            'unread' => ['UNSEEN'],
+            'flagged' => ['FLAGGED'],
+            default => ['ALL'],
+        };
+        $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($criteria)->data(), 'SEARCH');
+        $uids = array_values(array_filter(array_map('intval', is_array($found) ? $found : []), static fn (int $u): bool => $u > 0));
+        rsort($uids);
+        $total = count($uids);
+        $pageUids = array_slice($uids, max(0, ($page - 1) * $size), $size);
+        if ($pageUids === []) {
+            return new MessagePage([], $total, $page, $size);
+        }
+
+        $items = ['UID', 'FLAGS', 'INTERNALDATE', 'RFC822.SIZE', 'RFC822.HEADER', 'BODY.PEEK[TEXT]<0.' . self::PREVIEW_BYTES . '>'];
+        $rows = $this->run(fn (ImapProtocol $imap): mixed => $imap->fetch($items, $pageUids)->data(), 'FETCH');
+        $rows = is_array($rows) ? $rows : [];
+        $messages = [];
+        foreach ($pageUids as $uid) {
+            $row = $rows[$uid] ?? $rows[(string) $uid] ?? null;
+            if (is_array($row)) {
+                $messages[] = self::summary($uid, $row);
+            }
+        }
+
+        return new MessagePage($messages, $total, $page, $size);
+    }
+
+    public function setFlag(string $folder, array $uids, string $flag, bool $on): void
+    {
+        if ($uids === []) {
+            return;
+        }
+        $this->select($folder);
+        $name = $flag === 'flagged' ? '\\Flagged' : '\\Seen';
+        $this->uidCommand('STORE', [self::set($uids), ($on ? '+' : '-') . 'FLAGS.SILENT', '(' . $name . ')']);
+    }
+
+    public function markAllSeen(string $folder): int
+    {
+        $this->select($folder);
+        $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search(['UNSEEN'])->data(), 'SEARCH');
+        $uids = array_values(array_map('intval', is_array($found) ? $found : []));
+        $this->setFlag($folder, $uids, 'seen', true);
+
+        return count($uids);
+    }
+
+    public function move(string $folder, array $uids, string $target): void
+    {
+        if ($uids === []) {
+            return;
+        }
+        $this->select($folder);
+        $ok = $this->run(fn (ImapProtocol $imap): mixed => $imap->moveManyMessages(array_map('strval', $uids), $target)->boolean(), 'MOVE');
+        if ($ok !== true) {
+            throw new MailStoreException(MailStoreException::OPERATION, 'MOVE failed');
+        }
+    }
+
+    public function expunge(string $folder, array $uids): void
+    {
+        if ($uids === []) {
+            return;
+        }
+        $this->select($folder);
+        $set = self::set($uids);
+        $this->uidCommand('STORE', [$set, '+FLAGS.SILENT', '(\\Deleted)']);
+        // UID EXPUNGE (UIDPLUS) removes only these messages; plain EXPUNGE otherwise.
+        $ok = $this->run(fn (ImapProtocol $imap): mixed => $imap->requestAndResponse('UID EXPUNGE', [$set], true)->boolean(), 'EXPUNGE');
+        if ($ok !== true) {
+            $this->run(fn (ImapProtocol $imap): mixed => $imap->expunge()->validatedData(), 'EXPUNGE');
+        }
+    }
+
+    public function close(): void
+    {
+        if ($this->client !== null) {
+            try {
+                $this->client->disconnect();
+            } catch (Throwable) {
+                // Connection already gone.
+            }
+        }
+        $this->imap = null;
+        $this->client = null;
+        $this->selected = null;
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function summary(int $uid, array $row): MessageSummary
+    {
+        $header = '';
+        $body = '';
+        foreach ($row as $key => $value) {
+            $key = strtoupper((string) $key);
+            if (in_array($key, ['RFC822.HEADER', 'BODY[HEADER]'], true)) {
+                $header = (string) $value;
+            } elseif (str_starts_with($key, 'BODY[TEXT]')) {
+                $body = (string) $value;
+            }
+        }
+        $headers = MailHeader::parse($header);
+        $from = MailHeader::address($headers['from'] ?? '');
+        $flags = array_map('strtolower', array_map('strval', (array) ($row['FLAGS'] ?? [])));
+        $date = strtotime((string) ($row['INTERNALDATE'] ?? ''));
+        if ($date === false) {
+            $date = strtotime((string) ($headers['date'] ?? '')) ?: 0;
+        }
+
+        return new MessageSummary(
+            $uid,
+            $from['name'],
+            $from['email'],
+            trim(MailHeader::decode($headers['subject'] ?? '')),
+            MessagePreview::from($headers, $body),
+            $date,
+            in_array('\\seen', $flags, true),
+            in_array('\\flagged', $flags, true),
+            MessagePreview::hasAttachment($headers),
+            (int) ($row['RFC822.SIZE'] ?? 0),
+        );
+    }
+
+    /** Modified UTF-7 (RFC 3501 §5.1.3) → UTF-8. */
+    public static function decodeName(string $name): string
+    {
+        if (!str_contains($name, '&')) {
+            return $name;
+        }
+        $decoded = @mb_convert_encoding($name, 'UTF-8', 'UTF7-IMAP');
+
+        return $decoded !== '' ? $decoded : $name;
+    }
+
+    /** @param list<int> $uids */
+    private static function set(array $uids): string
+    {
+        return implode(',', array_map('intval', $uids));
+    }
+
+    private function select(string $folder): void
+    {
+        if ($this->selected === $folder) {
+            return;
+        }
+        $this->run(fn (ImapProtocol $imap): mixed => $imap->selectFolder($folder)->validatedData(), 'SELECT', MailStoreException::FOLDER);
+        $this->selected = $folder;
+    }
+
+    /** @param list<string> $tokens */
+    private function uidCommand(string $command, array $tokens): void
+    {
+        $ok = $this->run(fn (ImapProtocol $imap): mixed => $imap->requestAndResponse('UID ' . $command, $tokens, true)->boolean(), $command);
+        if ($ok !== true) {
+            throw new MailStoreException(MailStoreException::OPERATION, $command . ' failed');
+        }
+    }
+
+    /**
+     * @param callable(ImapProtocol): mixed $operation
+     */
+    private function run(callable $operation, string $what, string $kind = MailStoreException::OPERATION): mixed
+    {
+        $imap = $this->connection();
+        try {
+            return $operation($imap);
+        } catch (MailStoreException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            Logger::warning('IMAP ' . $what . ' failed', ['error' => mb_substr(get_class($e) . ': ' . $e->getMessage(), 0, 300)]);
+
+            throw new MailStoreException($kind, $what . ' failed', $e);
+        }
+    }
+
+    private function connection(): ImapProtocol
+    {
+        if ($this->imap !== null) {
+            return $this->imap;
+        }
+        try {
+            $client = (new ClientManager())->make([
+                'host' => $this->server['host'],
+                'port' => $this->server['port'],
+                'encryption' => $this->server['encryption'] === 'starttls' ? 'starttls' : 'ssl',
+                'validate_cert' => $this->server['verify_tls'],
+                'username' => $this->email,
+                'password' => $this->password,
+                'protocol' => 'imap',
+                'timeout' => self::TIMEOUT,
+            ]);
+            // The socket warning of an unreachable server becomes the exception below.
+            @$client->connect();
+            $connection = $client->getConnection();
+            if (!$connection instanceof ImapProtocol) {
+                throw new MailStoreException(MailStoreException::CONNECT, 'unexpected protocol');
+            }
+
+            $this->client = $client;
+
+            return $this->imap = $connection;
+        } catch (MailStoreException $e) {
+            throw $e;
+        } catch (ConnectionFailedException $e) {
+            Logger::warning('IMAP connection failed', ['error' => mb_substr($e->getMessage() . ' / ' . ($e->getPrevious()?->getMessage() ?? ''), 0, 300)]);
+
+            throw new MailStoreException(MailStoreException::CONNECT, 'connect failed', $e);
+        } catch (Throwable $e) {
+            Logger::warning('IMAP login failed', ['error' => mb_substr(get_class($e), 0, 200)]);
+
+            throw new MailStoreException(MailStoreException::AUTH, 'login failed', $e);
+        }
+    }
+}

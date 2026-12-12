@@ -96,6 +96,23 @@ final class Request
         return is_string($value) ? $value : $default;
     }
 
+    /** @return list<string> values of a repeated field such as uids[] */
+    public function inputList(string $key): array
+    {
+        $value = $this->post[$key] ?? [];
+        if (!is_array($value)) {
+            return [];
+        }
+
+        return array_values(array_filter($value, 'is_string'));
+    }
+
+    /** True for fetch() calls of the page scripts, which want JSON back. */
+    public function wantsJson(): bool
+    {
+        return str_contains((string) $this->server('HTTP_ACCEPT'), 'application/json');
+    }
+
     public function cookie(string $name): ?string
     {
         $value = $this->cookies[$name] ?? null;
