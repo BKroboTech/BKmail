@@ -1,0 +1,41 @@
+# BKmail — web root (public_html/)
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Force HTTPS (skipped for local development hosts)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|.+\.test|.+\.localhost)(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Block dotfiles (except .well-known)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Only index.php may run as PHP in the web root
+    RewriteCond %{REQUEST_URI} \.(php|phtml|phar)$ [NC]
+    RewriteRule !^index\.php$ - [F,L]
+
+    # Everything that is not an existing file goes to the front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+    AddType font/woff2 .woff2
+    AddType image/svg+xml .svg
+</IfModule>
+
+# Static files: the same baseline headers as PHP responses
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set X-Frame-Options "DENY"
+    <FilesMatch "\.(css|js|woff2|png|svg|ico|webmanifest)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>

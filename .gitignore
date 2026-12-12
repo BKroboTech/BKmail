@@ -12,7 +12,8 @@
 !/storage/.htaccess
 
 # Bağımlılıklar ve araçlar
-/vendor/
+/vendor/*
+!/vendor/.htaccess
 /.phpunit.cache/
 /build/
 *.zip

@@ -1,0 +1,132 @@
+/*
+ * BKmail design tokens — same theme as BKtiroid (SPEC §10).
+ * Single source of truth for colors, spacing, radii and type scale.
+ * Themes: automatic (prefers-color-scheme), or forced with
+ * <html data-theme="light"> / <html data-theme="dark">.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Colors: light theme (SPEC §10) --- */
+  --bg: #EEF5FB;
+  --surface: #FFFFFF;
+  --ink: #14233F;
+  --muted: #4A5B78;
+  --primary: #0B72B9;
+  --primary-ink: #0B5E99;
+  --accent: #F7821B;
+  --on-accent: #14233F;   /* never white on accent: insufficient contrast */
+  --warn-bg: #FFF1E4;
+  --warn-ink: #8A3D06;
+  --miss: #C2362F;
+  --line: #E3EDF6;
+  --nav: #14233F;
+  --btn-primary-bg: #0B72B9;
+  --ok-bg: #E6F4EA;
+  --ok-ink: #1E6B34;
+  --miss-bg: #FDECEA;
+
+  /* --- On-color text --- */
+  --on-primary: #FFFFFF;        /* text on the primary button */
+
+  /* --- Typography (SPEC §10) — Poppins is self-hosted, no Google Fonts --- */
+  --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-black: 800;
+
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-18: 18px;
+  --fs-22: 22px;
+  --fs-26: 26px;
+  --fs-36: 36px;
+  --fs-64: 64px;
+
+  /* --- Spacing --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* --- Shape (SPEC §10) --- */
+  --radius-card: 24px;     /* 20–30 px */
+  --radius-card-lg: 30px;
+  --radius-btn: 16px;      /* 14–20 px */
+  --radius-pill: 999px;    /* chips */
+  --tap-min: 44px;         /* minimum touch target */
+
+  --shadow-card: 0 4px 16px rgba(20, 35, 63, 0.08);
+  --shadow-nav: 0 8px 24px rgba(20, 35, 63, 0.18);
+
+  /* --- Motion --- */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Dark theme values, shared by automatic and forced dark mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0A1628;
+    --surface: #12233D;
+    --ink: #EAF2FB;
+    --muted: #9FB3CC;
+    --primary: #1E8FE0;
+    --primary-ink: #7CC0F5;
+    --accent: #F7821B;
+    --on-accent: #0A1628;
+    --warn-bg: #3A2410;
+    --warn-ink: #FFC48A;
+    --miss: #E5534B;
+    --line: #1C3354;
+    --nav: #0A1628;
+    --btn-primary-bg: #0B5E99;
+    --ok-bg: #12331F;
+    --ok-ink: #8FD9A8;
+    --miss-bg: #3A1614;
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-nav: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0A1628;
+  --surface: #12233D;
+  --ink: #EAF2FB;
+  --muted: #9FB3CC;
+  --primary: #1E8FE0;
+  --primary-ink: #7CC0F5;
+  --accent: #F7821B;
+  --on-accent: #0A1628;
+  --warn-bg: #3A2410;
+  --warn-ink: #FFC48A;
+  --miss: #E5534B;
+  --line: #1C3354;
+  --nav: #0A1628;
+  --btn-primary-bg: #0B5E99;
+  --ok-bg: #12331F;
+  --ok-ink: #8FD9A8;
+  --miss-bg: #3A1614;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-nav: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+  }
+}

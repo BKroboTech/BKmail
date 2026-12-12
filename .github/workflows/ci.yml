@@ -18,6 +18,20 @@ jobs:
       matrix:
         php: ["8.2", "8.3", "8.4"]
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: bkmail_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
     steps:
       - uses: actions/checkout@v4
 
@@ -25,12 +39,12 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: fileinfo, iconv, mbstring, openssl, pdo_mysql, sodium
+          extensions: ctype, fileinfo, iconv, libxml, mbstring, openssl, pdo_mysql, sodium, zip
           tools: composer:v2
           coverage: none
 
       - name: Validate composer.json
-        run: composer validate --no-check-publish --no-check-lock
+        run: composer validate --no-check-publish
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
@@ -54,8 +68,14 @@ jobs:
       - name: PHPStan (level 6)
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
 
-      - name: PHPUnit (incl. repository hygiene test)
-        run: vendor/bin/phpunit
+      - name: PHPUnit (unit, MySQL integration, repository hygiene)
+        env:
+          BKM_TEST_DB_HOST: 127.0.0.1
+          BKM_TEST_DB_PORT: "3306"
+          BKM_TEST_DB_NAME: bkmail_test
+          BKM_TEST_DB_USER: root
+          BKM_TEST_DB_PASS: root
+        run: vendor/bin/phpunit --fail-on-skipped
 
   secrets:
     name: Secret scan

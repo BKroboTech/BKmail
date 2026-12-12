@@ -1,0 +1,25 @@
+# BKmail — project root.
+# Recommended: the (sub)domain's document root is public_html/ (SPEC §2, §4).
+# If the root of this folder is served instead, this file forwards every request
+# into public_html/ and blocks direct access to everything else.
+
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Never serve private folders, dotfiles or project files directly
+    RewriteRule ^(app|config|storage|database|cron|lang|vendor|tests|docs|local|build)(/|$) - [F,L]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule ^(composer\.(json|lock)|VERSION|CHANGELOG\.md|README\.md|CLAUDE\.md|LICENSE|phpunit\.xml\.dist|phpstan\.neon\.dist)$ - [F,L]
+
+    # Forward everything else into public_html/
+    RewriteCond %{REQUEST_URI} !^/public_html/
+    RewriteRule ^(.*)$ public_html/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</IfModule>
