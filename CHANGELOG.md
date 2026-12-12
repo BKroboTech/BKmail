@@ -7,6 +7,29 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [0.4.0] - 2026-12-12
+
+### Eklendi
+- **Gelen kutusu:** gerçek IMAP listesi; gruplar (Bugün, Dün, Bu hafta, Daha eski) ve her grupta
+  "okunmamış / toplam". Satırda gönderen, konu, önizleme, tarih, yıldız, ek ikonu, okunmamış işareti.
+- Turuncu özet kartı: okunmamış sayısı, son kontrol saati, en son okunmamış mail, "Okunmamışlar"
+  filtresi ve "Tümü okundu".
+- **Klasörler** ekranı: özel klasörler (Gelen, Taslaklar, Giden, Arşiv, Spam, Çöp) önce, sonra kullanıcı
+  klasörleri; okunmamış sayıları; alt klasörler girintili; Türkçe klasör adları (IMAP UTF-7) doğru görünür.
+- **Yıldızlı** sekmesi: Gelen kutusundaki yıldızlı mailler.
+- Toplu işlemler: okundu, okunmadı, yıldız, taşı, spam / spam değil, sil. Sil Çöp'e taşır; Çöp'te
+  onay sorup kalıcı siler. JavaScript olmadan da çalışır.
+- Telefonda kaydırma: sola kaydır = sil, sağa = okundu/okunmadı; uzun basınca seçim modu.
+- Sonsuz kaydırma (sayfa başına 50 mail; JavaScript yoksa "Daha fazla göster"), açıkken her
+  60 saniyede yeni mail kontrolü.
+- Posta sunucusuna ulaşılamazsa hata ekranı; şifre artık geçersizse oturum kapanır ve bilgi verilir.
+- Testler: başlık/karakter seti çözme (UTF-8, ISO-8859-9, windows-1254), önizleme, klasör rolleri,
+  tarih biçimleri, ekranlar ve işlemler; CI'da **Dovecot 2.4** sunucusuna karşı gerçek IMAP testleri
+  (300 maillik klasörde ilk 50 mail 1,5 saniyenin altında).
+
+### Düzeltildi
+- "Oturumu açık tut" ile geri dönülen ilk istekte posta kutusu açılamayıp oturumun kapanması.
+
 ## [0.3.0] - 2026-12-12
 
 ### Eklendi
@@ -104,7 +127,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - `CLAUDE.md`, `docs/SPEC.md` (teknik şartname), `docs/design/` (onaylı ekran taslakları).
 - `README.md` taslağı, MIT `LICENSE`, `VERSION`.
 
-[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.3.0...HEAD
+[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/BKroboTech/BKmail/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/BKroboTech/BKmail/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/BKroboTech/BKmail/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/BKroboTech/BKmail/compare/v0.0.0...v0.1.0
