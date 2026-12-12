@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.3 · 2026-12-12
+> **SPEC sürümü:** 1.4 · 2026-12-12
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -88,11 +88,11 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 ├─ app/
 │  ├─ Controllers/               AuthController, MailboxController, MessageController,
 │  │                             ComposeController, SettingsController, PushController
-│  ├─ Services/                  ImapService, SmtpService, Sanitizer, Crypto,
-│  │                             SessionManager, RateLimiter, Csrf, I18n, PushService
+│  ├─ Services/                  ImapService, SmtpService, Sanitizer, Crypto, Authenticator,
+│  │                             SessionManager, RateLimiter, AuditLog, PushService
 │  ├─ Core/                      Paths, Config, Database, Migrator, SchemaUpdater, Logger,
-│  │                             I18n, View, Version, Kernel (istek yaşam döngüsü)
-│  ├─ Http/                      Router, Request, Response, Session, Csrf, SecurityHeaders, Middleware/*
+│  │                             I18n, View, Version, Clock, Kernel (istek yaşam döngüsü)
+│  ├─ Http/                      Router, Request, Response, Session, Cookies, Csrf, SecurityHeaders
 │  ├─ Setup/                     kurulum sihirbazı: SetupController, Requirements, ConfigWriter,
 │  │                             MailServerTester (sayfaları app/Views/setup/)
 │  ├─ Models/                    küçük repository sınıfları (PDO)
@@ -101,7 +101,7 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 ├─ config/
 │  ├─ config.example.php         repoda
 │  └─ config.php                 kurulumda oluşur, .gitignore'da
-├─ database/migrations/          001_init.sql, 002_push.sql … (tablo adlarında `{prefix}` yer tutucusu)
+├─ database/migrations/          001_init.sql, 002_remember_secret.sql, 003_push.sql … (tablo adlarında `{prefix}` yer tutucusu)
 ├─ lang/                         tr.json, en.json
 ├─ cron/check-mail.php           v1.1
 ├─ storage/                      logs/, cache/, tmp/ (yazılabilir, web'den erişilemez)
@@ -141,8 +141,11 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 5. Her istekte şifre çözülür, IMAP bağlantısı kurulur, iş bitince kapatılır. Bağlantı istek boyunca tek kez açılır.
 
 ### Oturum kuralları
-- Hareketsizlik zaman aşımı: **30 dakika** (ayarlardan 15/30/60).
+- Hareketsizlik zaman aşımı: **30 dakika** (ayarlardan 15/30/60; ayar v0.8.0 ile gelir). Zaman aşımı `audit_log`'a `session_timeout` olarak yazılır.
 - "Bu cihazda oturumu açık tut" seçeneği: en fazla **30 gün**, cihaz başına ayrı token (veritabanında hash'li), ayarlardan "tüm oturumları kapat".
+  - Çerez (`__Host-bkm_remember`) yalnızca rastgele 32 baytlık token'ı taşır. Veritabanında token'ın SHA-256 özeti ve mail şifresinin, token + uygulama ana anahtarından türetilen anahtarla şifrelenmiş hâli (`secret`) durur. Şifre ancak çerez, veritabanı ve `config.php` birlikte ele geçirilirse çözülebilir; cihazda şifre saklanmaz.
+  - Her kullanımda token yenilenir (eskisi geçersiz olur); süre ilk girişten itibaren 30 gündür, uzamaz. Oturum geri yüklenirken şifre mail sunucusunda yeniden doğrulanır; şifre değişmişse cihaz unutulur.
+  - Varsayılan: kutu işaretsiz (ortak cihazlar için güvenli seçim).
 - Çıkışta oturum ve anahtar çerezi silinir.
 - Kullanıcı ayarları (imza, tema, dil, sayfa boyutu…) veritabanında **e-posta adresine bağlı** tutulur.
 
@@ -157,7 +160,7 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 
 | Tehdit | Önlem |
 |---|---|
-| Kaba kuvvet giriş | IP + e-posta bazında sayaç: 15 dakikada 5 hatalı deneme → artan bekleme (1, 5, 15 dk). Kayıtlar `login_attempts` tablosunda. |
+| Kaba kuvvet giriş | IP + e-posta bazında sayaç: 15 dakikada 5 hatalı deneme → artan bekleme (1, 5, 15 dk). Pencere son hatalı denemeden geriye sayılır, başarılı giriş sayacı sıfırlar; kilitliyken mail sunucusuna hiç gidilmez. Sunucuya ulaşılamaması hatalı deneme sayılmaz. İzin verilmeyen alan adları sunucuya gitmeden reddedilir. Kayıtlar `login_attempts` tablosunda. |
 | CSRF | Her form ve her durum değiştiren AJAX isteği için oturuma bağlı token; `SameSite=Strict` çerezler. |
 | Zararlı mail HTML'i (XSS) | Mail HTML'i **HTMLPurifier** ile temizlenir (script, form, iframe, olay öznitelikleri, `javascript:` bağlantıları silinir), sonra **sandbox'lı iframe** (`sandbox` özniteliği, script izni yok) içinde `srcdoc` ile gösterilir. |
 | Takip pikselleri / IP sızması | Dış resimler **varsayılan olarak engelli**. "Resimleri göster" düğmesi; "bu göndericiden her zaman göster" listesi. |
@@ -182,7 +185,7 @@ Tablo öneki kurulumda seçilir (varsayılan `bkm_`). Tüm tablolar `utf8mb4`.
 - `bkm_settings` — uygulama geneli ayarlar (anahtar/değer)
 - `bkm_user_prefs` — `email`, `lang`, `theme` (auto/light/dark), `signature_html`, `page_size`, `show_images_senders` (JSON), `created_at`, `updated_at`
 - `bkm_login_attempts` — `ip`, `email`, `attempted_at`, `success`
-- `bkm_remember_tokens` — `email`, `token_hash`, `device_label`, `expires_at`, `last_used_at`
+- `bkm_remember_tokens` — `email`, `token_hash`, `secret` (002), `device_label`, `expires_at`, `last_used_at`
 - `bkm_audit_log` — `email`, `event`, `ip`, `user_agent`, `created_at`
 - `bkm_schema_migrations` — uygulanmış migration'lar
 - **v1.1:** `bkm_push_subscriptions` — `email`, `endpoint`, `p256dh`, `auth`, `device_label`, `created_at`, `last_ok_at`
@@ -191,7 +194,7 @@ Tablo öneki kurulumda seçilir (varsayılan `bkm_`). Tüm tablolar `utf8mb4`.
 Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'lar otomatik uygulanır.
 
 - Dosya adı `NNN_ad.sql` (ör. `001_init.sql`); tablo adları `{prefix}` yer tutucusuyla yazılır (`{prefix}settings`), Migrator kurulumda seçilen önekle değiştirir.
-- `001_init.sql` yukarıdaki v1.0 tablolarının tamamını oluşturur; v1.1 tabloları `002_push.sql` ile gelir. Sonraki şema değişiklikleri her zaman yeni bir dosyadır, eski dosya değiştirilmez.
+- `001_init.sql` yukarıdaki v1.0 tablolarının tamamını oluşturur; `002_remember_secret.sql` (v0.2.0) `remember_tokens.secret` sütununu ekler; v1.1 tabloları `003_push.sql` ile gelir. Sonraki şema değişiklikleri her zaman yeni bir dosyadır, eski dosya değiştirilmez.
 - Güncellemede bekleyen migration'lar ilk istekte uygulanır; `storage/cache/schema.version` işaretçisi sayesinde normal istekte yalnızca klasör listelenir.
 
 ---
