@@ -6,9 +6,14 @@ namespace App\Http;
 
 /**
  * HTTP response value object.
+ *
+ * @phpstan-import-type Cookie from Cookies
  */
 final class Response
 {
+    /** @var list<Cookie> */
+    private array $cookies = [];
+
     /** @param array<string, string> $headers */
     public function __construct(
         private string $body = '',
@@ -54,6 +59,34 @@ final class Response
         return $clone;
     }
 
+    /** @param Cookie $cookie */
+    public function withCookie(array $cookie): self
+    {
+        $clone = clone $this;
+        $clone->cookies[] = $cookie;
+
+        return $clone;
+    }
+
+    /** @return list<Cookie> */
+    public function cookies(): array
+    {
+        return $this->cookies;
+    }
+
+    /** Value of a cookie set on this response, by its full name. */
+    public function cookie(string $name): ?string
+    {
+        $value = null;
+        foreach ($this->cookies as $cookie) {
+            if ($cookie['name'] === $name) {
+                $value = $cookie['value'];
+            }
+        }
+
+        return $value;
+    }
+
     public function status(): int
     {
         return $this->status;
@@ -81,6 +114,15 @@ final class Response
             http_response_code($this->status);
             foreach ($this->headers as $name => $value) {
                 header($name . ': ' . $value);
+            }
+            foreach ($this->cookies as $cookie) {
+                setcookie($cookie['name'], $cookie['value'], [
+                    'expires' => $cookie['expires'],
+                    'path' => '/',
+                    'secure' => $cookie['secure'],
+                    'httponly' => true,
+                    'samesite' => 'Strict',
+                ]);
             }
         }
         if ($withBody) {
