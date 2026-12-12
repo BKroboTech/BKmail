@@ -9,6 +9,7 @@ use App\Models\Folder;
 use App\Models\MessagePage;
 use App\Models\MessageSummary;
 use Throwable;
+use Webklex\PHPIMAP\Client;
 use Webklex\PHPIMAP\ClientManager;
 use Webklex\PHPIMAP\Connection\Protocols\ImapProtocol;
 use Webklex\PHPIMAP\Exceptions\ConnectionFailedException;
@@ -26,6 +27,8 @@ final class ImapMailStore implements MailStore
     private const PREVIEW_BYTES = 2048;
 
     private ?ImapProtocol $imap = null;
+    /** Kept alive on purpose: webklex logs out when its Client object is destroyed. */
+    private ?Client $client = null;
     private ?string $selected = null;
 
     /** @param Server $server */
@@ -175,14 +178,15 @@ final class ImapMailStore implements MailStore
 
     public function close(): void
     {
-        if ($this->imap !== null) {
+        if ($this->client !== null) {
             try {
-                $this->imap->logout();
+                $this->client->disconnect();
             } catch (Throwable) {
                 // Connection already gone.
             }
         }
         $this->imap = null;
+        $this->client = null;
         $this->selected = null;
     }
 
@@ -289,11 +293,14 @@ final class ImapMailStore implements MailStore
                 'protocol' => 'imap',
                 'timeout' => self::TIMEOUT,
             ]);
-            $client->connect();
+            // The socket warning of an unreachable server becomes the exception below.
+            @$client->connect();
             $connection = $client->getConnection();
             if (!$connection instanceof ImapProtocol) {
                 throw new MailStoreException(MailStoreException::CONNECT, 'unexpected protocol');
             }
+
+            $this->client = $client;
 
             return $this->imap = $connection;
         } catch (MailStoreException $e) {

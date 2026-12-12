@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Services\ImapMailStore;
 use App\Services\MailStoreException;
 use PHPUnit\Framework\TestCase;
+use Webklex\PHPIMAP\Client;
 use Webklex\PHPIMAP\ClientManager;
 use Webklex\PHPIMAP\Connection\Protocols\ImapProtocol;
 
@@ -23,6 +24,7 @@ final class ImapMailStoreTest extends TestCase
     private string $user;
     private string $pass;
     private ImapProtocol $seed;
+    private Client $client; // webklex logs out when the Client is destroyed
     private string $folder;
     private string $delimiter;
     private ImapMailStore $store;
@@ -48,6 +50,7 @@ final class ImapMailStoreTest extends TestCase
             'username' => $this->user, 'password' => $this->pass, 'protocol' => 'imap', 'timeout' => 15,
         ]);
         $client->connect();
+        $this->client = $client;
         $connection = $client->getConnection();
         self::assertInstanceOf(ImapProtocol::class, $connection);
         $this->seed = $connection;
@@ -75,7 +78,7 @@ final class ImapMailStoreTest extends TestCase
                 $this->seed->deleteFolder($child);
             }
             $this->seed->deleteFolder($this->folder);
-            $this->seed->logout();
+            $this->client->disconnect();
         }
     }
 
