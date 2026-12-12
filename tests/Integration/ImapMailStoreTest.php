@@ -12,7 +12,7 @@ use Webklex\PHPIMAP\ClientManager;
 use Webklex\PHPIMAP\Connection\Protocols\ImapProtocol;
 
 /**
- * ImapMailStore against a real IMAP server (SPEC §13): GreenMail in CI, or the
+ * ImapMailStore against a real IMAP server (SPEC §13): Dovecot in CI, or the
  * test mailbox named by BKM_TEST_IMAP_HOST, _PORT, _USER, _PASS, _ENCRYPTION
  * (ssl|starttls) and _VERIFY (0|1). Works only inside its own temporary folder,
  * which it deletes afterwards.
@@ -89,7 +89,6 @@ final class ImapMailStoreTest extends TestCase
         self::assertTrue($ok, 'APPEND failed');
     }
 
-    /** Test mail is 7-bit like real transfer-encoded mail; raw 8-bit decoding has unit tests. */
     private static function mail(string $from, string $subject, string $body, string $type = 'text/plain; charset=utf-8', string $extra = ''): string
     {
         return "From: {$from}\nTo: test@ornek.com\nSubject: {$subject}\nDate: Fri, 12 Jun 2026 12:00:00 +0000\n"
@@ -98,7 +97,7 @@ final class ImapMailStoreTest extends TestCase
 
     public function testListsDecodedSummariesWithoutMarkingThemRead(): void
     {
-        $this->append($this->folder, self::mail('Ayse <ayse@ornek.com>', 'eski', 'eski mail'), true, time() - 7200);
+        $this->append($this->folder, self::mail('Ayşe <ayse@ornek.com>', 'eski', 'eski mail'), true, time() - 7200);
         $this->append($this->folder, self::mail(
             '=?UTF-8?B?' . base64_encode('Ayşe Yılmaz') . '?= <ayse@ornek.com>',
             '=?UTF-8?B?' . base64_encode('Arduino kursu kaydı') . '?=',
@@ -125,6 +124,7 @@ final class ImapMailStoreTest extends TestCase
         self::assertSame('Merhaba Hocam, çocuğum için kayıt.', $second->preview);
         self::assertFalse($second->seen);
         self::assertTrue($oldest->seen);
+        self::assertSame('Ayşe', $oldest->fromName, 'Raw UTF-8 header');
         self::assertGreaterThan($oldest->date, $second->date);
 
         self::assertSame(['unread' => 2, 'total' => 3], array_slice($this->store->status($this->folder), 0, 2));

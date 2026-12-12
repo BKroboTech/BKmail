@@ -375,7 +375,7 @@ Sihirbaz ayrıntıları:
 
 - **PHPUnit birim testleri:** Crypto (şifreleme/çözme, yanlış anahtar), RateLimiter, Csrf, Sanitizer (bilinen XSS örnekleri listesi), I18n, adres ayrıştırma, MIME/charset çözme (Türkçe karakterler, `ISO-8859-9`, `windows-1254`, `UTF-8`), tarih biçimlendirme.
 - **Entegrasyon testleri:** test posta kutusuna karşı giriş, listeleme, okuma, gönderme, Giden'e kayıt, taslak, taşıma, silme.
-  - CI'da gerçek IMAP testleri GreenMail sunucusuyla (servis konteyneri) çalışır; yerelde `BKM_TEST_IMAP_*` tanımlı değilse atlanır. Ekran testleri sahte bir `MailStore` ile yapılır.
+  - CI'da gerçek IMAP testleri Dovecot 2.4 sunucusuyla (servis konteyneri; DirectAdmin'in IMAP sunucusu) çalışır; yerelde `BKM_TEST_IMAP_*` tanımlı değilse atlanır. Ekran testleri sahte bir `MailStore` ile yapılır.
 - **PHPStan** seviye 6+ temiz.
 - **Elle test listesi** (her sürümde): iPhone Safari + ana ekran uygulaması, masaüstü Chrome/Edge/Firefox, açık/koyu tema, TR/EN, büyük ek, uzun konu, yüzlerce mail olan klasör, bozuk HTML mail, oturum zaman aşımı, kilitlenme.
 - Erişilebilirlik: klavyeyle tam gezinme, odak halkaları, ekran okuyucu etiketleri.
