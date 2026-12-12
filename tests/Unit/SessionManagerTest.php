@@ -37,8 +37,19 @@ final class SessionManagerTest extends TestCase
         self::assertSame($https ? '__Host-bkm_key' : 'bkm_key', $cookies[0]['name']);
         self::assertSame(0, $cookies[0]['expires'], 'Key cookie ends with the browser session');
         self::assertSame($https, $cookies[0]['secure']);
+        SessionManager::resetRequest(); // the following calls stand for later requests
 
         return $cookies[0]['value'];
+    }
+
+    public function testTheLoginRequestItselfCanReadThePassword(): void
+    {
+        SessionManager::login('info@ornek.com', 'gizli-şifre', true);
+        // The key cookie is only on its way to the browser, but the mailbox opens in this request too.
+        self::assertSame('info@ornek.com', SessionManager::email(self::request(null)));
+        self::assertSame('gizli-şifre', SessionManager::password(self::request(null)));
+        SessionManager::resetRequest();
+        self::assertNull(SessionManager::password(self::request(null)));
     }
 
     private static function request(?string $key, bool $https = true): Request
