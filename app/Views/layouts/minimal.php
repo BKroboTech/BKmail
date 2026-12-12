@@ -2,7 +2,7 @@
 /** @var string $content */
 ?>
 <!doctype html>
-<html lang="<?= e(\App\Core\App::i18n()->locale()) ?>">
+<html lang="<?= e(\App\Core\App::i18n()->locale()) ?>"<?= theme_attr() ?>>
 <head>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 </head>

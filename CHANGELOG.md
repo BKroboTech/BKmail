@@ -7,6 +7,27 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [0.3.0] - 2026-12-12
+
+### Eklendi
+- Poppins yazı tipi kendi sunucumuzda (400–800, latin + latin-ext, OFL lisansıyla); Google Fonts yok.
+- Uygulama kabuğu (onaylı taslaklara göre): logolu üst başlık, kare ikon düğmesi, yüzen alt menü
+  (Gelen · Klasörler · + · Yıldızlı · Ayarlar) ve ortasında turuncu "Yeni mail" düğmesi.
+- Gelen kutusu çerçevesi: başlık ve dile göre tarih ("Cumartesi, 12 Aralık"); mail listesi v0.4.0 ile.
+- Ayarlar ekranı, Görünüm bölümü: tema (Otomatik / Açık / Koyu) ve dil (Türkçe / English) seçimi,
+  Çıkış yap. Diğer ayarlar v0.8.0 ile.
+- Tema ve dil tercihi posta kutusuna bağlı olarak `user_prefs` tablosuna kaydedilir; başka cihazda
+  da geçerlidir. Giriş ekranında tema düğmesi (çerezle hatırlanır).
+- Klasörler, Yıldızlı ve Yeni mail için "yakında" sayfaları.
+- Bileşenler: ikon düğmesi, liste kartı, panel, segment seçici, anahtar (switch), çip, avatar,
+  turuncu özet kartı, boş durum.
+- Testler: tasarım kuralları (bileşen CSS'inde renk kodu yok, her değişken `tokens.css`'te
+  tanımlı, iki koyu tema bloğu aynı, satır içi stil/script yok, harici kaynak yok, yazı tipi
+  dosyaları yerinde), tema ve dil tercihleri, kabuk ve alt menü.
+
+### Değişti
+- Tüm sayfalar seçilen temayı `<html data-theme>` ile uygular; tarayıcı tema rengi temaya uyar.
+
 ## [0.2.0] - 2026-12-12
 
 ### Eklendi
@@ -83,7 +104,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - `CLAUDE.md`, `docs/SPEC.md` (teknik şartname), `docs/design/` (onaylı ekran taslakları).
 - `README.md` taslağı, MIT `LICENSE`, `VERSION`.
 
-[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.2.0...HEAD
+[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/BKroboTech/BKmail/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/BKroboTech/BKmail/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/BKroboTech/BKmail/compare/v0.0.0...v0.1.0
 [0.0.0]: https://github.com/BKroboTech/BKmail/releases/tag/v0.0.0

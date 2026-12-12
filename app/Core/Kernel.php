@@ -10,6 +10,7 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Http\Router;
 use App\Http\SecurityHeaders;
+use App\Models\UserPrefs;
 use App\Http\Session;
 use App\Setup\SetupController;
 use Closure;
@@ -23,6 +24,7 @@ use Throwable;
 final class Kernel
 {
     public const LANG_COOKIE = 'bkm_lang';
+    public const THEME_COOKIE = 'bkm_theme';
 
     /** @var Closure(): SetupController */
     private Closure $setupFactory;
@@ -93,8 +95,12 @@ final class Kernel
         if ($request->isPost() && ($options['csrf'] ?? true) !== false && !Csrf::verifyRequest($request)) {
             return $this->error(419);
         }
-        if (($options['auth'] ?? true) !== false && App::auth()->user($request) === null) {
-            return Response::redirect('/login');
+        if (($options['auth'] ?? true) !== false) {
+            $email = App::auth()->user($request);
+            if ($email === null) {
+                return Response::redirect('/login');
+            }
+            $this->applyUserPrefs($request, $email);
         }
 
         $handler = $match['handler'] ?? null;
@@ -107,9 +113,29 @@ final class Kernel
         return $result instanceof Response ? $result : $this->error(500);
     }
 
-    /** Guest language: ?lang= → cookie → configured default → Turkish. */
+    /**
+     * A signed-in user's saved language and theme. Choosing a language with ?lang=
+     * saves it for the mailbox.
+     */
+    private function applyUserPrefs(Request $request, string $email): void
+    {
+        $store = new UserPrefs(App::db());
+        $chosen = $request->query('lang');
+        if (I18n::isSupported($chosen)) {
+            $store->save($email, ['lang' => (string) $chosen], ['lang' => (string) $chosen, 'theme' => App::theme()]);
+        }
+        $prefs = $store->get($email);
+        if ($prefs === null) {
+            return;
+        }
+        App::i18n()->setLocale($prefs['lang']);
+        App::setTheme($prefs['theme']);
+    }
+
+    /** Guest language: ?lang= → cookie → configured default → Turkish. Guest theme: cookie. */
     private function applyLocale(Request $request): void
     {
+        App::setTheme((string) $request->cookie(Cookies::name(self::THEME_COOKIE, $request->isHttps())));
         $chosen = $request->query('lang');
         $saved = $request->cookie(Cookies::name(self::LANG_COOKIE, $request->isHttps()));
         foreach ([$chosen, $saved, App::config()->string('app.lang', I18n::FALLBACK)] as $locale) {

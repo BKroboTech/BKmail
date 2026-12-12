@@ -90,18 +90,41 @@ final class AuthPageTest extends TestCase
         self::assertSame([], $this->tester->calls);
     }
 
-    public function testSignedInUserSeesHomeAndNotTheSignInPage(): void
+    public function testSignedInUserIsSentAwayFromTheSignInPage(): void
     {
         $this->kernel->handle(new Request('GET', '/login'));
         SessionManager::login('info@ornek.com', 'secret', false);
         $key = (string) \App\Http\Cookies::drain()[0]['value'];
-        $cookies = ['bkm_key' => $key];
+        self::assertSame('/', $this->kernel->handle(new Request('GET', '/login', cookies: ['bkm_key' => $key]))->header('Location'));
+    }
 
-        $home = $this->kernel->handle(new Request('GET', '/', cookies: $cookies));
-        self::assertSame(200, $home->status());
-        self::assertStringContainsString('info@ornek.com', $home->body());
-        self::assertStringContainsString('action="/logout"', $home->body());
-        self::assertSame('/', $this->kernel->handle(new Request('GET', '/login', cookies: $cookies))->header('Location'));
+    public function testSignInPageHasAThemeButton(): void
+    {
+        $html = $this->kernel->handle(new Request('GET', '/login'))->body();
+        self::assertStringContainsString('action="/theme"', $html);
+        self::assertStringContainsString('name="back" value="/login"', $html);
+        self::assertStringContainsString('Temayı değiştir', $html);
+        self::assertStringNotContainsString('data-theme=', explode('<head>', $html)[0], 'Automatic theme by default');
+    }
+
+    public function testGuestThemeComesFromItsCookie(): void
+    {
+        $html = $this->kernel->handle(new Request('GET', '/login', cookies: ['bkm_theme' => 'dark']))->body();
+        self::assertStringContainsString('<html lang="tr" data-theme="dark">', $html);
+        $html = $this->kernel->handle(new Request('GET', '/login', cookies: ['bkm_theme' => 'evil"><script>']))->body();
+        self::assertStringContainsString('<html lang="tr">', $html);
+    }
+
+    public function testGuestCanChangeTheme(): void
+    {
+        $this->kernel->handle(new Request('GET', '/login'));
+        $response = $this->kernel->handle(new Request('POST', '/theme', post: ['_csrf' => Csrf::token(), 'theme' => 'light', 'back' => '/login']));
+        self::assertSame('/login', $response->header('Location'));
+        self::assertSame('light', $response->cookie('bkm_theme'));
+
+        $bad = $this->kernel->handle(new Request('POST', '/theme', post: ['_csrf' => Csrf::token(), 'theme' => 'pink', 'back' => 'https://evil.example.com']));
+        self::assertSame('/', $bad->header('Location'));
+        self::assertNull($bad->cookie('bkm_theme'));
     }
 
     public function testDurationFormat(): void

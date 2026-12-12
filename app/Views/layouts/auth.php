@@ -3,7 +3,7 @@
 $locale = \App\Core\App::i18n()->locale();
 ?>
 <!doctype html>
-<html lang="<?= e($locale) ?>">
+<html lang="<?= e($locale) ?>"<?= theme_attr() ?>>
 <head>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <script type="module" src="<?= e(asset('js/login.js')) ?>"></script>
@@ -16,6 +16,7 @@ $locale = \App\Core\App::i18n()->locale();
         <a href="/login?lang=<?= e($code) ?>" lang="<?= e($code) ?>" title="<?= e(t('lang.' . $code)) ?>"<?= $code === $locale ? ' aria-current="true"' : '' ?>><?= e(strtoupper($code)) ?></a>
       <?php endforeach; ?>
     </nav>
+    <?php $back = '/login'; require __DIR__ . '/../partials/theme_toggle.php'; ?>
   </div>
   <?= $content ?>
   <p class="auth__footer"><?= e(t('app.name')) ?> · <?= e(t('app.byline')) ?></p>

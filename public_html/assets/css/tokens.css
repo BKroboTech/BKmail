@@ -30,6 +30,13 @@
   --logo-bg: #0B72B9;           /* logo colors stay the same in both themes */
   --logo-paper: #FFFFFF;
   --logo-accent: #F7821B;
+  --chip: #E1EEF9;              /* avatar / chip background (design: inbox) */
+  --on-nav: #FFFFFF;            /* text on --nav */
+  --nav-chip-ink: #FFC48A;      /* light orange text on a navy chip */
+  --seg-on-bg: #14233F;         /* selected segment (design: settings) */
+  --seg-on-ink: #FFFFFF;
+  --switch-off: #8A9AB3;
+  --switch-knob: #FFFFFF;
 
   /* --- On-color text --- */
   --on-primary: #FFFFFF;        /* text on the primary button */
@@ -51,6 +58,8 @@
   --fs-22: 22px;
   --fs-26: 26px;
   --fs-36: 36px;
+  --fs-30: 30px;
+  --fs-60: 60px;
   --fs-64: 64px;
 
   /* --- Spacing --- */
@@ -68,10 +77,14 @@
   --radius-card-lg: 30px;
   --radius-btn: 16px;      /* 14–20 px */
   --radius-pill: 999px;    /* chips */
+  --radius-nav: 28px;      /* floating bottom menu */
+  --nav-height: 76px;
+  --fab-size: 68px;
   --tap-min: 44px;         /* minimum touch target */
 
   --shadow-card: 0 4px 16px rgba(20, 35, 63, 0.08);
   --shadow-nav: 0 8px 24px rgba(20, 35, 63, 0.18);
+  --shadow-fab: 0 6px 18px rgba(247, 130, 27, 0.45);
 
   /* --- Motion --- */
   --dur-fast: 150ms;
@@ -101,6 +114,10 @@
     --ok-ink: #8FD9A8;
     --miss-bg: #3A1614;
     --field: #0A1628;
+    --chip: #1C3354;
+    --seg-on-bg: #1E8FE0;
+    --seg-on-ink: #0A1628;
+    --switch-off: #4A5B78;
     --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
     --shadow-nav: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
@@ -126,6 +143,10 @@
   --ok-ink: #8FD9A8;
   --miss-bg: #3A1614;
   --field: #0A1628;
+  --chip: #1C3354;
+  --seg-on-bg: #1E8FE0;
+  --seg-on-ink: #0A1628;
+  --switch-off: #4A5B78;
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
   --shadow-nav: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
