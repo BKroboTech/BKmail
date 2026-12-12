@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.4 · 2026-12-12
+> **SPEC sürümü:** 1.5 · 2026-12-12
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -238,6 +238,7 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 
 ### 8.6 Ayarlar
 - Dil (TR/EN), tema (otomatik/açık/koyu), sayfa boyutu, oturum zaman aşımı.
+  - Görünüm bölümü (tema + dil) v0.3.0 ile gelir; diğer bölümler v0.8.0'da. Tercihler `user_prefs` tablosuna e-posta adresine bağlı yazılır; misafirde (giriş ekranı) `bkm_theme` / `bkm_lang` çerezleri kullanılır. Tema düğmesi ve seçimi JavaScript olmadan da çalışır (`POST /theme`).
 - İmza düzenleyici.
 - "Resimlerini her zaman göster" gönderen listesi.
 - Güvenlik: son girişler, açık cihaz oturumları, tüm oturumları kapat.
@@ -303,10 +304,11 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 | `--nav` (lacivert düğme) | `#14233F` | `#0A1628` |
 | Ana düğme zemini | `#0B72B9` | `#0B5E99` (beyaz metin) |
 
-- **Yazı tipi:** Poppins (kendi sunucunda, Google Fonts yok), 400–900. Büyük başlıklar 800, sayılar 900.
+- **Yazı tipi:** Poppins (kendi sunucunda, Google Fonts yok; OFL lisansı `assets/fonts/poppins/OFL.txt`), 400–800 (latin + latin-ext). 900 ağırlığı yerine 800 kullanılır. Büyük başlıklar 800, sayılar 900.
 - **Şekil:** kartlar 24 px, düğmeler 16 px, çipler tam yuvarlak; dokunma hedefi en az 44 px. BKtiroid gölgeleri (`--shadow-card`, `--shadow-nav`).
 - **İmza öğeler (BKtiroid'den):** üstte uygulama ikonu + büyük başlık + alt satır; sağ üstte kare tema/yenile düğmesi; **turuncu ana kart** (gelen kutusunda "OKUNMAMIŞ 3 yeni mail"); beyaz/lacivert yuvarlak liste kartları; **yüzen alt menü** ve ortasında turuncu yuvarlak **+ (Yeni mail)** düğmesi.
-- **Telefon alt menüsü:** Gelen · Klasörler · (+) · Yıldızlı · Ayarlar.
+- **Telefon alt menüsü:** Gelen · Klasörler · (+) · Yıldızlı · Ayarlar. Henüz gelmemiş ekranlar (Klasörler, Yıldızlı v0.4.0; Yeni mail v0.6.0) kabuk içinde "yakında" sayfası gösterir.
+- Bileşen CSS'i (`app.css`) renk kodu içermez; tüm renk ve ölçüler `tokens.css` değişkenlerinden gelir (otomatik test). Satır içi stil/script yoktur (CSP).
 - **Logo:** mavi yuvarlak kare içinde beyaz zarf, turuncu bildirim noktası, altta "**BK**mail" (BK turuncu). Favicon, 180/192/512 ve maskable ikonlar bundan üretilir.
 - Kontrast WCAG AA (≥ 4.5:1); turuncu üzerinde beyaz metin kullanılmaz. `safe-area-inset`, `prefers-reduced-motion` desteklenir.
 
