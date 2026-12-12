@@ -7,6 +7,7 @@ const bulk = document.querySelector('[data-bulk]');
 const POLL_MS = 60_000;
 const LONG_PRESS_MS = 500;
 const SWIPE_SHARE = 0.35;
+let observer = null; // infinite scroll; declared before init runs
 
 if (region && bulk) {
   initSelection();
@@ -198,7 +199,6 @@ function removeItem(item) {
 }
 
 // ---------- Infinite scroll ----------
-let observer = null;
 
 function initMore() {
   if (!('IntersectionObserver' in window)) return;
