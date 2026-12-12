@@ -4,7 +4,7 @@
  */
 html { background: var(--mail-paper); }
 body {
-  margin: 0; padding: var(--space-1) 0;
+  margin: 0; padding: var(--space-3);
   font-family: var(--font-sans); font-size: var(--fs-15); line-height: 1.55;
   color: var(--mail-ink); background: var(--mail-paper);
   overflow-wrap: anywhere;
