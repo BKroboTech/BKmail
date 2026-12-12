@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Http\Request;
+use App\Services\Authenticator;
+use App\Setup\LiveMailServerTester;
+use App\Setup\MailServerTester;
 use RuntimeException;
 
 /**
@@ -16,6 +19,8 @@ final class App
     private static ?I18n $i18n = null;
     private static ?Database $db = null;
     private static ?Request $request = null;
+    private static ?MailServerTester $mailTester = null;
+    private static ?Authenticator $auth = null;
 
     public static function init(Config $config, I18n $i18n): void
     {
@@ -23,6 +28,8 @@ final class App
         self::$i18n = $i18n;
         self::$db = null;
         self::$request = null;
+        self::$mailTester = null;
+        self::$auth = null;
     }
 
     public static function config(): Config
@@ -62,5 +69,28 @@ final class App
     public static function request(): Request
     {
         return self::$request ??= Request::fromGlobals();
+    }
+
+    /** IMAP/SMTP login check; a fake in tests. */
+    public static function mailTester(): MailServerTester
+    {
+        return self::$mailTester ??= new LiveMailServerTester();
+    }
+
+    public static function setMailTester(?MailServerTester $tester): void
+    {
+        self::$mailTester = $tester;
+        self::$auth = null;
+    }
+
+    /** Sign-in state of the current request. */
+    public static function auth(): Authenticator
+    {
+        return self::$auth ??= new Authenticator(self::mailTester());
+    }
+
+    public static function resetAuth(): void
+    {
+        self::$auth = null;
     }
 }

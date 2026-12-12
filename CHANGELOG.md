@@ -7,6 +7,34 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [0.2.0] - 2026-12-12
+
+### Eklendi
+- Giriş ekranı (`/login`, onaylı taslağa göre): TR/EN seçici, logo, e-posta, şifre (göster/gizle),
+  "Bu cihazda oturumu açık tut", bekleme durumu, kilitlenme geri sayımı. Satır içi script/stil yok.
+- Giriş mail sunucusunda (IMAP) doğrulanır; yanlış bilgide genel bir hata mesajı gösterilir.
+  Yalnızca izin verilen alan adlarındaki adresler sunucuya gönderilir. Sunucuya ulaşılamazsa
+  ayrı bir mesaj gösterilir.
+- Oturum: mail şifresi sunucu tarafı oturumda yalnızca şifreli durur; anahtarı ayrı bir HttpOnly
+  çerezde. Girişte oturum kimliği ve CSRF anahtarı yenilenir. 30 dakika hareketsizlikte oturum kapanır.
+- "Oturumu açık tut": cihaz başına 30 günlük, her kullanımda yenilenen token. Veritabanında
+  token'ın özeti ve token'dan türetilen anahtarla şifrelenmiş mail şifresi tutulur; cihazda şifre
+  saklanmaz. Mail şifresi değişince cihaz unutulur.
+- Kaba kuvvet koruması: IP ve e-posta başına 15 dakikada 5 hatalı denemeden sonra 1, 5, 15 dakika
+  bekleme (`login_attempts`).
+- Denetim kaydı (`audit_log`): başarılı/başarısız giriş, kilitlenme, çıkış, zaman aşımı;
+  IP ve tarayıcı bilgisiyle.
+- Çıkış (`POST /logout`, CSRF korumalı): oturum, anahtar çerezi ve bu cihazın token'ı silinir.
+- Tüm sayfalar giriş ister; giriş yapmayan kullanıcı `/login` sayfasına yönlenir.
+- `Crypto` (libsodium secretbox), `SessionManager`, `Authenticator`, `RateLimiter`, `AuditLog`.
+- Migration `002_remember_secret`: `remember_tokens.secret` sütunu.
+- Testler: şifreleme, oturum, zaman aşımı, kilitlenme süreleri, giriş sayfası ve MySQL üzerinde
+  doğru/yanlış şifre, kilitlenme, zaman aşımı, oturumu açık tut ve çıkış senaryoları.
+
+### Değişti
+- Çerezler yanıt nesnesi üzerinden gönderilir; HTTPS'te `__Host-` önekli ve Secure (dil çerezi dahil).
+- Giriş yapılmış başlangıç sayfası (gelen kutusu v0.4.0 ile gelecek).
+
 ## [0.1.0] - 2026-12-12
 
 ### Eklendi
@@ -55,6 +83,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - `CLAUDE.md`, `docs/SPEC.md` (teknik şartname), `docs/design/` (onaylı ekran taslakları).
 - `README.md` taslağı, MIT `LICENSE`, `VERSION`.
 
-[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.1.0...HEAD
+[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/BKroboTech/BKmail/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/BKroboTech/BKmail/compare/v0.0.0...v0.1.0
 [0.0.0]: https://github.com/BKroboTech/BKmail/releases/tag/v0.0.0

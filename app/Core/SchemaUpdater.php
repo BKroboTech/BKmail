@@ -11,15 +11,25 @@ namespace App\Core;
  */
 final class SchemaUpdater
 {
-    /** @param Database|callable(): Database $db */
-    public static function ensureCurrent(Database|callable $db): void
+    /** Name of the newest migration file, e.g. "002_remember_secret". */
+    public static function latest(): ?string
     {
         $files = glob(Paths::migrations() . '/*.sql') ?: [];
         if ($files === []) {
-            return;
+            return null;
         }
         sort($files, SORT_STRING);
-        $latest = basename((string) end($files), '.sql');
+
+        return basename((string) end($files), '.sql');
+    }
+
+    /** @param Database|callable(): Database $db */
+    public static function ensureCurrent(Database|callable $db): void
+    {
+        $latest = self::latest();
+        if ($latest === null) {
+            return;
+        }
         $marker = Paths::storage('cache/schema.version');
         if (is_file($marker) && trim((string) file_get_contents($marker)) === $latest) {
             return;

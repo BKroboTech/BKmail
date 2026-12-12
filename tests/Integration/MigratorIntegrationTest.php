@@ -48,7 +48,7 @@ final class MigratorIntegrationTest extends TestCase
     public function testCreatesPrefixedTablesAndIsIdempotent(): void
     {
         $migrator = new Migrator($this->db(), Paths::migrations());
-        self::assertSame(['001_init'], $migrator->migrate());
+        self::assertSame(['001_init', '002_remember_secret'], $migrator->migrate());
         self::assertSame([
             'bkmt_audit_log', 'bkmt_login_attempts', 'bkmt_remember_tokens',
             'bkmt_schema_migrations', 'bkmt_settings', 'bkmt_user_prefs',
@@ -56,7 +56,17 @@ final class MigratorIntegrationTest extends TestCase
 
         self::assertSame([], $migrator->migrate());
         self::assertSame([], $migrator->pending());
-        self::assertSame(['001_init'], $migrator->applied());
+        self::assertSame(['001_init', '002_remember_secret'], $migrator->applied());
+    }
+
+    public function testRememberTokensHaveASecretColumn(): void
+    {
+        (new Migrator($this->db(), Paths::migrations()))->migrate();
+        $type = $this->db()->scalar(
+            'SELECT data_type FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
+            ['bkmt_remember_tokens', 'secret']
+        );
+        self::assertSame('text', strtolower((string) $type));
     }
 
     public function testTablesUseUtf8mb4AndStoreTurkishText(): void
@@ -76,7 +86,7 @@ final class MigratorIntegrationTest extends TestCase
     {
         SchemaUpdater::ensureCurrent($this->db());
         self::assertContains('bkmt_settings', $this->tables());
-        self::assertSame('001_init', trim((string) file_get_contents(Paths::storage('cache/schema.version'))));
+        self::assertSame('002_remember_secret', trim((string) file_get_contents(Paths::storage('cache/schema.version'))));
 
         // With the marker in place the database is not touched again.
         SchemaUpdater::ensureCurrent(static function (): Database {
