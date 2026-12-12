@@ -89,6 +89,7 @@ final class ImapMailStoreTest extends TestCase
         self::assertTrue($ok, 'APPEND failed');
     }
 
+    /** Test mail is 7-bit like real transfer-encoded mail; raw 8-bit decoding has unit tests. */
     private static function mail(string $from, string $subject, string $body, string $type = 'text/plain; charset=utf-8', string $extra = ''): string
     {
         return "From: {$from}\nTo: test@ornek.com\nSubject: {$subject}\nDate: Fri, 12 Jun 2026 12:00:00 +0000\n"
@@ -97,7 +98,7 @@ final class ImapMailStoreTest extends TestCase
 
     public function testListsDecodedSummariesWithoutMarkingThemRead(): void
     {
-        $this->append($this->folder, self::mail('Ayşe <ayse@ornek.com>', 'eski', 'eski mail'), true, time() - 7200);
+        $this->append($this->folder, self::mail('Ayse <ayse@ornek.com>', 'eski', 'eski mail'), true, time() - 7200);
         $this->append($this->folder, self::mail(
             '=?UTF-8?B?' . base64_encode('Ayşe Yılmaz') . '?= <ayse@ornek.com>',
             '=?UTF-8?B?' . base64_encode('Arduino kursu kaydı') . '?=',
@@ -108,7 +109,7 @@ final class ImapMailStoreTest extends TestCase
         $this->append($this->folder, self::mail(
             'okul@ornek.com',
             'Ekli teklif',
-            "--b1\nContent-Type: text/plain; charset=ISO-8859-9\n\nAt\xF6lye teklifi ektedir.\n--b1\nContent-Type: application/pdf\nContent-Disposition: attachment; filename=a.pdf\nContent-Transfer-Encoding: base64\n\nJVBERi0xLjQK\n--b1--",
+            "--b1\nContent-Type: text/plain; charset=ISO-8859-9\nContent-Transfer-Encoding: quoted-printable\n\nAt=F6lye teklifi ektedir.\n--b1\nContent-Type: application/pdf\nContent-Disposition: attachment; filename=a.pdf\nContent-Transfer-Encoding: base64\n\nJVBERi0xLjQK\n--b1--",
             'multipart/mixed; boundary="b1"'
         ));
 
@@ -135,7 +136,7 @@ final class ImapMailStoreTest extends TestCase
     public function testFlagsMovesAndDeletes(): void
     {
         for ($i = 1; $i <= 4; $i++) {
-            $this->append($this->folder, self::mail('a@ornek.com', 'Konu ' . $i, 'gövde ' . $i));
+            $this->append($this->folder, self::mail('a@ornek.com', 'Konu ' . $i, 'govde ' . $i));
         }
         $uids = array_map(static fn ($m): int => $m->uid, $this->store->messages($this->folder, 1, 50)->messages);
         self::assertCount(4, $uids);
@@ -171,7 +172,7 @@ final class ImapMailStoreTest extends TestCase
     public function testHundredsOfMessagesListQuickly(): void
     {
         for ($i = 1; $i <= 300; $i++) {
-            $body = str_repeat("Satır {$i} için biraz metin.\n", 200); // larger than the preview window
+            $body = str_repeat("Satir {$i} icin biraz metin.\n", 200); // larger than the preview window
             $this->append($this->folder, self::mail('g' . $i . '@ornek.com', 'Mail ' . $i, $body), $i % 3 === 0);
         }
         $store = new ImapMailStore($this->server, $this->user, $this->pass);
