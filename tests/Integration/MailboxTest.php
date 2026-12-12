@@ -334,9 +334,8 @@ final class MailboxTest extends TestCase
         self::assertStringContainsString('Posta sunucusu şifreni artık kabul etmiyor.', $this->send('GET', '/login')->body());
     }
 
-    public function testMessageLinkShowsComingSoonAndGuestsAreRedirected(): void
+    public function testGuestsAreRedirected(): void
     {
-        self::assertStringContainsString('v0.5.0', $this->send('GET', '/message?folder=INBOX&uid=1')->body());
         $this->send('POST', '/logout');
         foreach (['/', '/folders', '/starred', '/mail/status'] as $path) {
             self::assertSame('/login', $this->send('GET', $path)->header('Location'), $path);

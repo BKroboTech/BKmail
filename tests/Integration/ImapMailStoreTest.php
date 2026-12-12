@@ -133,6 +133,29 @@ final class ImapMailStoreTest extends TestCase
         self::assertCount(2, $this->store->messages($this->folder, 1, 50, 'unread')->messages);
     }
 
+    public function testRawSourceIsReadWithoutMarkingItRead(): void
+    {
+        $this->append($this->folder, self::mail(
+            '=?UTF-8?B?' . base64_encode('Ayşe Yılmaz') . '?= <ayse@ornek.com>',
+            'Kayit formu',
+            "--b1\nContent-Type: text/html; charset=ISO-8859-9\nContent-Transfer-Encoding: quoted-printable\n\n<p>=DE=FEk at=F6lye</p>\n--b1\nContent-Type: application/pdf; name=\"a.pdf\"\nContent-Disposition: attachment; filename*=UTF-8''Kay%C4%B1t.pdf\nContent-Transfer-Encoding: base64\n\nJVBERi0xLjQK\n--b1--",
+            'multipart/mixed; boundary="b1"'
+        ));
+        $uid = $this->store->messages($this->folder, 1, 50)->messages[0]->uid;
+
+        $data = $this->store->raw($this->folder, $uid);
+        self::assertNotNull($data);
+        self::assertFalse($data['seen']);
+        self::assertGreaterThan(0, $data['date']);
+        $message = \App\Models\Message::fromRaw($uid, $data['raw'], $data['seen'], $data['flagged'], $data['date']);
+        self::assertSame('Ayşe Yılmaz', $message->from['name']);
+        self::assertSame('<p>Şık atölye</p>', trim((string) $message->html));
+        self::assertSame('Kayıt.pdf', $message->attachments[0]->name);
+        self::assertSame("%PDF-1.4\n", $message->part($message->attachments[0]->part)?->bytes());
+        self::assertSame(1, $this->store->status($this->folder)['unread'], 'BODY.PEEK leaves it unread');
+        self::assertNull($this->store->raw($this->folder, $uid + 1000));
+    }
+
     public function testFlagsMovesAndDeletes(): void
     {
         for ($i = 1; $i <= 4; $i++) {

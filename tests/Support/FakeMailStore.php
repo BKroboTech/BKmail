@@ -18,6 +18,8 @@ final class FakeMailStore implements MailStore
 {
     /** @var array<string, array<int, MessageSummary>> folder → uid → message */
     public array $messages = [];
+    /** @var array<string, array<int, string>> folder → uid → raw source (optional) */
+    public array $raws = [];
     /** @var array<string, int> */
     public array $uidnext = [];
     /** @var list<Folder> */
@@ -51,6 +53,30 @@ final class FakeMailStore implements MailStore
         $this->messages[$folder][$uid] = new MessageSummary($uid, $fromName, $fromEmail, $subject, $preview, $date, $seen, $flagged, $attachment);
 
         return $uid;
+    }
+
+    /** Adds a message from its raw source; the list summary comes from its headers. */
+    public function addRaw(string $folder, string $raw, bool $seen = false, bool $flagged = false, ?int $date = null): int
+    {
+        $message = \App\Models\Message::fromRaw(0, $raw, $seen, $flagged, $date ?? time());
+        $uid = $this->add($folder, $message->from['name'], $message->from['email'], $message->subject, $date ?? $message->date, $seen, $flagged, '', $message->attachments !== []);
+        $this->raws[$folder][$uid] = $raw;
+
+        return $uid;
+    }
+
+    public function raw(string $folder, int $uid): ?array
+    {
+        $this->hit('raw ' . $folder . ' ' . $uid);
+        $message = $this->folder($folder)[$uid] ?? null;
+        if ($message === null) {
+            return null;
+        }
+        $raw = $this->raws[$folder][$uid] ?? "From: \"{$message->fromName}\" <{$message->fromEmail}>\r\nTo: info@ornek.com\r\n"
+            . 'Subject: =?UTF-8?B?' . base64_encode($message->subject) . "?=\r\nDate: " . date(DATE_RFC2822, $message->date)
+            . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n{$message->preview}\r\n";
+
+        return ['raw' => $raw, 'seen' => $message->seen, 'flagged' => $message->flagged, 'date' => $message->date];
     }
 
     public function folders(): array
@@ -116,6 +142,10 @@ final class FakeMailStore implements MailStore
             }
             unset($this->messages[$folder][$uid]);
             $new = $this->uidnext[$target]++;
+            if (isset($this->raws[$folder][$uid])) {
+                $this->raws[$target][$new] = $this->raws[$folder][$uid];
+                unset($this->raws[$folder][$uid]);
+            }
             $this->messages[$target][$new] = new MessageSummary($new, $message->fromName, $message->fromEmail, $message->subject, $message->preview, $message->date, $message->seen, $message->flagged, $message->attachment);
         }
     }
