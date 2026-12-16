@@ -227,7 +227,7 @@ final class ImapMailStore implements MailStore
         if ($uids === []) {
             return [];
         }
-        $rows = $this->run(fn (ImapProtocol $imap): mixed => $imap->fetch(['UID', 'BODY.PEEK[HEADER.FIELDS (TO CC)]'], $uids)->data(), 'FETCH');
+        $rows = $this->run(fn (ImapProtocol $imap): mixed => $imap->fetch(['UID', 'RFC822.HEADER'], $uids)->data(), 'FETCH');
         $seen = [];
         $list = [];
         foreach ($uids as $uid) {
@@ -237,7 +237,7 @@ final class ImapMailStore implements MailStore
             }
             $header = '';
             foreach ($row as $key => $value) {
-                if (str_starts_with(strtoupper((string) $key), 'BODY[HEADER')) {
+                if (in_array(strtoupper((string) $key), ['RFC822.HEADER', 'BODY[HEADER]'], true)) {
                     $header = (string) $value;
                 }
             }
