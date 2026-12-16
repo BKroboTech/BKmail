@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.8 · 2026-12-12
+> **SPEC sürümü:** 1.9 · 2026-12-16
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -268,9 +268,21 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
   - "Geri al": JavaScript ile Gönder'e basınca 5 saniye geri sayım; süre dolmadan "Geri al" denirse hiçbir şey gönderilmez. JavaScript yoksa hemen gönderilir.
   - Hata olursa (geçersiz adres, SMTP hatası) form yazılanlarla yeniden gösterilir; seçilen ekler yeniden seçilmelidir.
   - Başarıdan sonra cevaplanan maile ya da Gelen kutusuna "Mail gönderildi" bildirimiyle dönülür.
+- **v0.7.0 ayrıntıları (taslaklar):**
+  - Kayıt `POST /compose/draft`: JavaScript ile form değiştiyse ve boş değilse 30 saniyede bir, sekme gizlenince ve sayfadan çıkarken; JavaScript yoksa "Taslak kaydet" düğmesiyle. Son kayıt saati yazma ekranında gösterilir.
+  - Taslak, Taslak klasörüne `\Seen \Draft` ile `APPEND` edilen normal bir maildir. Aynı taslağın sürümleri `X-BKmail-Draft` başlığındaki rastgele anahtarla tanınır; yeni sürüm yazıldıktan **sonra** eskileri kalıcı silinir (Çöp'e gitmez). Yazıldığı gibi alıcı alanları, mod (cevap / iletme), orijinal mailin adresi ve alıntı seçimi `X-BKmail-Compose` başlığında tutulur; bu başlıklar gönderilen maile girmez. Veritabanına ya da diske taslak yazılmaz.
+  - Taslak klasöründeki bir maili açmak yazma ekranını açar (`/compose?folder=…&draft=UID`): alanlar, gövde, ekler ve cevap / iletme bağlamı kaldığı yerden gelir. Başka bir programda yazılmış taslaklar da açılır; kaydedilince o taslağın yerine geçer.
+  - Ekler taslağa kaydedilir: yeni seçilen dosya bir kez yüklenir, sonraki kayıtlarda sunucu onu önceki taslak sürümünden alır. Sayfadan çıkarken yapılan kayıt dosya yüklemez.
+  - Mail gönderilince taslağın bütün sürümleri silinir. Yazma ekranındaki "Taslağı sil" düğmesi onay sorup taslağı kalıcı siler.
+  - Taslak klasörü yoksa kayıt yapılmaz ve yazma ekranında bildirilir; gönderim etkilenmez.
 
 ### 8.5 Arama
 - Etkin klasörde ya da tüm klasörlerde; gönderen, konu, gövde, tarih aralığı, ekli olanlar filtresi (IMAP `SEARCH`).
+- **v0.7.0 ayrıntıları:**
+  - Liste ekranlarının üstünde arama alanı; sonuçlar `GET /search`. Ana kutu gönderen, konu ya da gövdede arar; "Filtreler" altında gönderen, konu, gövde, başlangıç / bitiş tarihi (geliş tarihine göre, iki uç dahil), "yalnızca ekli olanlar" ve kapsam (bu klasör / tüm klasörler). Koşullar birlikte uygulanır. JavaScript gerektirmez.
+  - Aranan metinler IMAP'a `CHARSET UTF-8` ve literal olarak gönderilir (Türkçe karakterler; komut enjeksiyonu yok), her biri en fazla 200 karakter. Büyük-küçük harf eşleşmesi posta sunucusuna bağlıdır. "Ekli" filtresi listedeki ek ikonuyla aynı kurala (`multipart/mixed`) bakar.
+  - Tek klasörde sonuçlar listedeki gibi sayfalanır. Tüm klasörlerde sonuçlar klasörlere göre gruplanır, her klasörden en yeni 10 sonuç ve fazlası varsa "Tümünü gör" bağlantısı gösterilir.
+  - Sonuçlar hiçbir yerde saklanmaz; arama mailleri okundu işaretlemez.
 
 ### 8.6 Ayarlar
 - Dil (TR/EN), tema (otomatik/açık/koyu), sayfa boyutu, oturum zaman aşımı.
