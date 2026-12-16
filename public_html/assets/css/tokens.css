@@ -20,6 +20,7 @@
   --warn-bg: #FFF1E4;
   --warn-ink: #8A3D06;
   --miss: #C2362F;
+  --miss-ink: #C2362F;
   --line: #E3EDF6;
   --nav: #14233F;
   --btn-primary-bg: #0B72B9;
@@ -113,6 +114,7 @@
     --warn-bg: #3A2410;
     --warn-ink: #FFC48A;
     --miss: #E5534B;
+    --miss-ink: #F06A63;
     --line: #1C3354;
     --nav: #0A1628;
     --btn-primary-bg: #0B5E99;
@@ -142,6 +144,7 @@
   --warn-bg: #3A2410;
   --warn-ink: #FFC48A;
   --miss: #E5534B;
+  --miss-ink: #F06A63;
   --line: #1C3354;
   --nav: #0A1628;
   --btn-primary-bg: #0B5E99;

@@ -368,6 +368,7 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 | `--on-accent` (turuncu üstü metin, asla beyaz) | `#14233F` | `#0A1628` |
 | `--warn-bg` / `--warn-ink` | `#FFF1E4` / `#8A3D06` | `#3A2410` / `#FFC48A` |
 | `--miss` (hata, çıkış) | `#C2362F` | `#E5534B` |
+| `--miss-ink` (hata / çıkış metni; koyuda AA için daha açık) | `#C2362F` | `#F06A63` |
 | `--line` | `#E3EDF6` | `#1C3354` |
 | `--nav` (lacivert düğme) | `#14233F` | `#0A1628` |
 | Ana düğme zemini | `#0B72B9` | `#0B5E99` (beyaz metin) |
