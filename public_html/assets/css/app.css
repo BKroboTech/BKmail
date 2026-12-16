@@ -776,3 +776,10 @@ a.attachment__name { color: var(--primary-ink); }
   .page--panes .shell, .sidebar, .resizer, .reading-pane .reader-bar, .reading-pane .reader-actions { display: none !important; }
   .reading-pane { display: block; overflow: visible; padding: 0; box-shadow: none; }
 }
+
+.shortcuts__toggle { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); font-size: var(--fs-13); }
+.shortcuts__toggle input { width: var(--space-5); height: var(--space-5); accent-color: var(--primary); }
+.shortcuts-open { display: none; }
+@media (min-width: 1024px) {
+  .shortcuts-open:not([hidden]) { display: flex; justify-content: center; margin-top: var(--space-3); }
+}

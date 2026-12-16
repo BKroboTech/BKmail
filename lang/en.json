@@ -416,5 +416,9 @@
   "keys.prev": "Previous message",
   "keys.search": "Search",
   "keys.help": "This list",
+  "offline.title": "You are offline",
+  "offline.message": "You need an internet connection to reach your mail. Try again when you are back online.",
+  "offline.retry": "Try again",
+  "keys.enabled": "Shortcuts on",
   "common.close": "Close"
 }

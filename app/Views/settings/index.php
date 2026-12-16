@@ -82,6 +82,7 @@ if ($devices > 0) {
   <?= $row('/settings/images', t('settings.images'), $senders > 0 ? (string) $senders : '') ?>
   <?= $row('/settings/security', t('settings.security'), $sessions) ?>
   <?= $row('/settings/about', t('settings.about'), 'v' . $version) ?>
+  <button type="button" class="btn btn--outline shortcuts-open" data-shortcuts-open hidden><?= e(t('keys.title')) ?></button>
   <form method="post" action="/logout">
     <?= csrf_field() ?>
     <button type="submit" class="panel__link panel__link--danger"><?= icon('logout', 20) ?><?= e(t('settings.logout')) ?></button>

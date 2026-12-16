@@ -416,5 +416,9 @@
   "keys.prev": "Önceki mail",
   "keys.search": "Ara",
   "keys.help": "Bu liste",
+  "offline.title": "Bağlantı yok",
+  "offline.message": "Postalarına ulaşmak için internet bağlantısı gerekir. Bağlantın gelince tekrar dene.",
+  "offline.retry": "Tekrar dene",
+  "keys.enabled": "Kısayollar açık",
   "common.close": "Kapat"
 }
