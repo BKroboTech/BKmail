@@ -52,6 +52,8 @@ final class MessageController extends MailController
             $url = self::url($folder, $message->uid);
             $now = Clock::now();
 
+            $layout = $request->query('partial') === 'pane' ? null : 'layouts/app';
+
             return Response::html(View::render('mail/message', [
                 'title' => $message->subject !== '' ? $message->subject : t('mail.no_subject'),
                 'tab' => $folder->role === 'inbox' ? 'inbox' : 'folders',
@@ -72,7 +74,7 @@ final class MessageController extends MailController
                 'trash' => $this->byRole('trash'),
                 'junk' => $this->byRole('junk'),
                 'notice' => self::notice(),
-            ], 'layouts/app'));
+            ], $layout));
         });
     }
 

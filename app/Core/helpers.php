@@ -65,6 +65,7 @@ if (!function_exists('icon')) {
             'logout' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5M21 12H9"></path>',
             'clock' => '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
             'back' => '<path d="M15 18l-6-6 6-6"></path>',
+            'chevron' => '<path d="M9 6l6 6-6 6"></path>',
             'mail' => '<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path>',
             'mail-open' => '<path d="M3 10l9-6 9 6v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M3 10l9 6 9-6"></path>',
             'alert' => '<path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path>',

@@ -73,5 +73,12 @@ interface MailStore
      */
     public function recipients(string $folder, int $limit): array;
 
+    /**
+     * Storage quota of the mailbox in KB, or null when the server reports none.
+     *
+     * @return array{used: int, limit: int}|null
+     */
+    public function quota(): ?array;
+
     public function close(): void;
 }

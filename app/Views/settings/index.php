@@ -1,9 +1,26 @@
 <?php
 /** @var string $email */
 /** @var string $theme */
+/** @var int $pageSize */
+/** @var int $timeout */
 /** @var string $signature */
-/** @var bool $saved */
+/** @var int $senders */
+/** @var int $devices */
+/** @var string|null $lastUsed */
+/** @var string $version */
+/** @var string|null $saved */
+use App\Models\UserPrefs;
+
 $locale = \App\Core\App::i18n()->locale();
+$row = static function (string $href, string $label, string $value): string {
+    return '<a class="settings-row" href="' . e($href) . '"><span class="settings-row__label">' . e($label) . '</span>'
+        . '<span class="settings-row__value">' . e($value) . '</span>'
+        . '<span class="settings-row__chevron">' . icon('chevron', 18, 2.2) . '</span></a>';
+};
+$sessions = '';
+if ($devices > 0) {
+    $sessions = t('settings.devices_count', ['count' => $devices]) . ($lastUsed !== null ? ' · ' . t('settings.last_used_short', ['time' => $lastUsed]) : '');
+}
 ?>
 <header class="app-header app-header--plain">
   <div class="app-header__text">
@@ -12,6 +29,10 @@ $locale = \App\Core\App::i18n()->locale();
   </div>
 </header>
 
+<?php if ($saved !== null): ?>
+  <p class="toast" role="status" data-toast><?= e(t('settings.saved')) ?></p>
+<?php endif; ?>
+
 <section class="panel" aria-labelledby="appearance">
   <h2 class="panel__title" id="appearance"><?= e(t('settings.appearance')) ?></h2>
   <div class="panel__row">
@@ -19,7 +40,7 @@ $locale = \App\Core\App::i18n()->locale();
     <form method="post" action="/theme" class="segmented" role="group" aria-labelledby="theme-label">
       <?= csrf_field() ?>
       <input type="hidden" name="back" value="/settings">
-      <?php foreach (\App\Models\UserPrefs::THEMES as $option): ?>
+      <?php foreach (UserPrefs::THEMES as $option): ?>
         <button type="submit" name="theme" value="<?= e($option) ?>" aria-pressed="<?= $option === $theme ? 'true' : 'false' ?>"><?= e(t('theme.' . $option)) ?></button>
       <?php endforeach; ?>
     </form>
@@ -34,24 +55,35 @@ $locale = \App\Core\App::i18n()->locale();
   </div>
 </section>
 
-<section class="panel" aria-labelledby="signature">
-  <h2 class="panel__title" id="signature"><?= e(t('settings.signature')) ?></h2>
-  <form method="post" action="/settings/signature" class="stack">
-    <?= csrf_field() ?>
-    <label class="sr-only" for="signature-text"><?= e(t('settings.signature')) ?></label>
-    <textarea id="signature-text" name="signature" class="input textarea" rows="4" maxlength="2000" placeholder="<?= e(t('settings.signature_hint')) ?>"><?= e($signature) ?></textarea>
-    <div class="panel__row">
-      <?php if ($saved): ?><span class="hint" role="status"><?= e(t('settings.saved')) ?></span><?php else: ?><span></span><?php endif; ?>
-      <button type="submit" class="btn btn--primary"><?= e(t('common.save')) ?></button>
-    </div>
-  </form>
+<section class="panel" aria-labelledby="mailbox">
+  <h2 class="panel__title" id="mailbox"><?= e(t('settings.mailbox')) ?></h2>
+  <div class="panel__row">
+    <span class="panel__label" id="page-size-label"><?= e(t('settings.page_size')) ?></span>
+    <form method="post" action="/settings/mailbox" class="segmented" role="group" aria-labelledby="page-size-label">
+      <?= csrf_field() ?>
+      <?php foreach (UserPrefs::PAGE_SIZES as $option): ?>
+        <button type="submit" name="page_size" value="<?= $option ?>" aria-pressed="<?= $option === $pageSize ? 'true' : 'false' ?>"><?= $option ?></button>
+      <?php endforeach; ?>
+    </form>
+  </div>
+  <div class="panel__row">
+    <span class="panel__label" id="timeout-label"><?= e(t('settings.timeout')) ?></span>
+    <form method="post" action="/settings/mailbox" class="segmented" role="group" aria-labelledby="timeout-label">
+      <?= csrf_field() ?>
+      <?php foreach (UserPrefs::TIMEOUTS as $option): ?>
+        <button type="submit" name="timeout" value="<?= $option ?>" aria-pressed="<?= $option === $timeout ? 'true' : 'false' ?>"><?= e(t('settings.minutes', ['count' => $option])) ?></button>
+      <?php endforeach; ?>
+    </form>
+  </div>
 </section>
 
 <section class="panel panel--list">
+  <?= $row('/settings/signature', t('settings.signature'), $signature) ?>
+  <?= $row('/settings/images', t('settings.images'), $senders > 0 ? (string) $senders : '') ?>
+  <?= $row('/settings/security', t('settings.security'), $sessions) ?>
+  <?= $row('/settings/about', t('settings.about'), 'v' . $version) ?>
   <form method="post" action="/logout">
     <?= csrf_field() ?>
     <button type="submit" class="panel__link panel__link--danger"><?= icon('logout', 20) ?><?= e(t('settings.logout')) ?></button>
   </form>
 </section>
-
-<p class="hint hint--center"><?= e(t('settings.more_later')) ?></p>

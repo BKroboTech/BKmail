@@ -17,6 +17,10 @@ final class UserPrefs
 {
     public const THEMES = ['auto', 'light', 'dark'];
     public const PAGE_SIZE = 50;
+    public const PAGE_SIZES = [25, 50, 100];
+    /** Idle timeout choices in minutes (SPEC §5). */
+    public const TIMEOUTS = [15, 30, 60];
+    public const TIMEOUT = 30;
     public const MAX_IMAGE_SENDERS = 1000;
     public const MAX_SIGNATURE = 2000;
 
@@ -47,6 +51,48 @@ final class UserPrefs
         $size = $row === null ? self::PAGE_SIZE : (int) $row['page_size'];
 
         return max(10, min(200, $size));
+    }
+
+    /** @return array{timeout: int, epoch: int} idle timeout in seconds and the session epoch */
+    public function sessionState(string $email): array
+    {
+        $row = $this->db->first('SELECT session_timeout, session_epoch FROM ' . $this->db->table('user_prefs') . ' WHERE email = ?', [$email]);
+        $minutes = (int) ($row['session_timeout'] ?? self::TIMEOUT);
+
+        return [
+            'timeout' => (in_array($minutes, self::TIMEOUTS, true) ? $minutes : self::TIMEOUT) * 60,
+            'epoch' => (int) ($row['session_epoch'] ?? 0),
+        ];
+    }
+
+    public function bumpSessionEpoch(string $email): void
+    {
+        $now = Clock::sql();
+        $this->db->execute(
+            'INSERT INTO ' . $this->db->table('user_prefs') . ' (email, session_epoch, created_at, updated_at) VALUES (?, 1, ?, ?)'
+            . ' ON DUPLICATE KEY UPDATE session_epoch = session_epoch + 1, updated_at = ?',
+            [$email, $now, $now, $now]
+        );
+    }
+
+    /**
+     * Page size and idle timeout from the settings screen; values that are not offered are refused.
+     *
+     * @param Prefs $defaults used when the mailbox has no row yet
+     */
+    public function saveMailbox(string $email, int $pageSize, int $minutes, array $defaults): bool
+    {
+        if (!in_array($pageSize, self::PAGE_SIZES, true) || !in_array($minutes, self::TIMEOUTS, true)) {
+            return false;
+        }
+        $now = Clock::sql();
+        $this->db->execute(
+            'INSERT INTO ' . $this->db->table('user_prefs') . ' (email, lang, theme, page_size, session_timeout, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+            . ' ON DUPLICATE KEY UPDATE page_size = ?, session_timeout = ?, updated_at = ?',
+            [$email, $defaults['lang'], $defaults['theme'], $pageSize, $minutes, $now, $now, $pageSize, $minutes, $now]
+        );
+
+        return true;
     }
 
     /** Signature HTML, or '' (SPEC §8.4). */
@@ -116,6 +162,21 @@ final class UserPrefs
             return;
         }
         $this->db->execute("UPDATE {$table} SET show_images_senders = ?, updated_at = ? WHERE email = ?", [$json, $now, $email]);
+    }
+
+    public function disallowImagesFrom(string $email, string $sender): bool
+    {
+        $list = $this->imageSenders($email);
+        $rest = array_values(array_filter($list, static fn (string $s): bool => $s !== $sender));
+        if (count($rest) === count($list)) {
+            return false;
+        }
+        $this->db->execute(
+            'UPDATE ' . $this->db->table('user_prefs') . ' SET show_images_senders = ?, updated_at = ? WHERE email = ?',
+            [(string) json_encode($rest, JSON_UNESCAPED_UNICODE), Clock::sql(), $email]
+        );
+
+        return true;
     }
 
     /**

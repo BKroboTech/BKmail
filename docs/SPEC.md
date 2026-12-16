@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.9 · 2026-12-16
+> **SPEC sürümü:** 1.10 · 2026-12-16
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -104,7 +104,7 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 ├─ config/
 │  ├─ config.example.php         repoda
 │  └─ config.php                 kurulumda oluşur, .gitignore'da
-├─ database/migrations/          001_init.sql, 002_remember_secret.sql, 003_push.sql … (tablo adlarında `{prefix}` yer tutucusu)
+├─ database/migrations/          001_init.sql, 002_remember_secret.sql, 003_session_settings.sql, 004_push.sql … (tablo adlarında `{prefix}` yer tutucusu)
 ├─ lang/                         tr.json, en.json
 ├─ cron/check-mail.php           v1.1
 ├─ storage/                      logs/, cache/, tmp/ (yazılabilir, web'den erişilemez)
@@ -186,7 +186,7 @@ Her güvenlik önlemi için en az bir otomatik test (Bölüm 13).
 Tablo öneki kurulumda seçilir (varsayılan `bkm_`). Tüm tablolar `utf8mb4`.
 
 - `bkm_settings` — uygulama geneli ayarlar (anahtar/değer)
-- `bkm_user_prefs` — `email`, `lang`, `theme` (auto/light/dark), `signature_html`, `page_size`, `show_images_senders` (JSON), `created_at`, `updated_at`
+- `bkm_user_prefs` — `email`, `lang`, `theme` (auto/light/dark), `signature_html`, `page_size`, `show_images_senders` (JSON), `session_timeout`, `session_epoch` (003), `created_at`, `updated_at`
 - `bkm_login_attempts` — `ip`, `email`, `attempted_at`, `success`
 - `bkm_remember_tokens` — `email`, `token_hash`, `secret` (002), `device_label`, `expires_at`, `last_used_at`
 - `bkm_audit_log` — `email`, `event`, `ip`, `user_agent`, `created_at`
@@ -197,7 +197,7 @@ Tablo öneki kurulumda seçilir (varsayılan `bkm_`). Tüm tablolar `utf8mb4`.
 Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'lar otomatik uygulanır.
 
 - Dosya adı `NNN_ad.sql` (ör. `001_init.sql`); tablo adları `{prefix}` yer tutucusuyla yazılır (`{prefix}settings`), Migrator kurulumda seçilen önekle değiştirir.
-- `001_init.sql` yukarıdaki v1.0 tablolarının tamamını oluşturur; `002_remember_secret.sql` (v0.2.0) `remember_tokens.secret` sütununu ekler; v1.1 tabloları `003_push.sql` ile gelir. Sonraki şema değişiklikleri her zaman yeni bir dosyadır, eski dosya değiştirilmez.
+- `001_init.sql` yukarıdaki v1.0 tablolarının tamamını oluşturur; `002_remember_secret.sql` (v0.2.0) `remember_tokens.secret` sütununu ekler; `003_session_settings.sql` (v0.8.0) `user_prefs.session_timeout` ve `user_prefs.session_epoch` sütunlarını ekler; v1.1 tabloları `004_push.sql` ile gelir. Sonraki şema değişiklikleri her zaman yeni bir dosyadır, eski dosya değiştirilmez.
 - Güncellemede bekleyen migration'lar ilk istekte uygulanır; `storage/cache/schema.version` işaretçisi sayesinde normal istekte yalnızca klasör listelenir.
 
 ---
@@ -227,6 +227,11 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
   - Toplu seçim JavaScript'siz de çalışır ("Seç" bağlantısı onay kutularını gösterir). Kaydırma hareketleri ve sonsuz kaydırma JavaScript ile; JavaScript yoksa "Daha fazla" bağlantısı.
   - Mail satırına dokunmak okuma ekranını açar (v0.5.0'a kadar "yakında" sayfası). Arama alanı v0.7.0 ile gelir.
   - IMAP bağlantı hatasında liste yerine "posta sunucusuna ulaşılamadı" ekranı; şifre artık geçersizse oturum kapatılıp giriş ekranına dönülür.
+- **v0.8.0 ayrıntıları (masaüstü):**
+  - 1024 px ve üstünde alt menünün yerini sol sütun alır: logo + adres, "Yeni mail", klasörler (okunmamış sayılarıyla, Yıldızlı dahil), altta hesap kartı (adres, sunucu `QUOTA` bildiriyorsa kota, Ayarlar düğmesi). Sayılar ve kota yalnızca geniş ekranda `GET /mail/sidebar` ile alınır; telefonda ek IMAP isteği yapılmaz.
+  - Liste ekranlarında (klasör, Yıldızlı, arama) üçüncü sütun okuma alanıdır. Satıra tıklamak maili `/message?…&partial=pane` ile bu alana getirir, sayfa değişmez; açık mail adresin `#open=…` parçasında tutulur (yenilemede kalır). Taslaklar yazma ekranında açılır.
+  - Sütun genişlikleri aralarındaki ayraçlarla (fare ya da ← →) ayarlanır ve tarayıcıda (`localStorage`) saklanır.
+  - JavaScript yoksa satırlar okuma sayfasına gider; sol sütunda Gelen, Yıldızlı ve Klasörler bağlantıları kalır.
 
 ### 8.3 Mail okuma
 - Başlık: gönderen (adı + adresi), alıcılar, CC, tarih, konu.
@@ -292,6 +297,13 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 - Güvenlik: son girişler, açık cihaz oturumları, tüm oturumları kapat.
 - Hakkında: sürüm numarası, GitHub bağlantısı (yayın sonrası).
 - v1.1: Bildirimler bölümü (Bölüm 9).
+- **v0.8.0 ayrıntıları:**
+  - `/settings` taslaktaki düzendedir: Görünüm kartı (tema, dil), Posta kutusu kartı (sayfa boyutu 25 / 50 / 100, oturum zaman aşımı 15 / 30 / 60 dk; `POST /settings/mailbox`, JavaScript'siz de çalışır), ardından satırlar: İmza, Resimleri gösterilen gönderenler, Açık oturumlar, Hakkında, Çıkış yap. Bildirimler kartı v1.1'e kadar gösterilmez.
+  - Alt sayfalar: `/settings/signature` (imza), `/settings/images` (gönderen listesi, tek tek kaldırılır), `/settings/security` (açık cihaz oturumları, tüm oturumları kapat, son 10 giriş olayı: zaman, sonuç, cihaz, IP), `/settings/about` (sürüm, geliştirici; GitHub bağlantısı v1.0.0 ile).
+  - Açık cihaz oturumları "oturumu açık tut" ile hatırlanan cihazlardır (tarayıcı, son kullanım, "Bu cihaz"). Bir cihazı kaldırmak token'ını siler; o cihazdaki açık oturum da bir sonraki isteğinde kapanır.
+  - **Tüm oturumları kapat** (onaylı) `user_prefs.session_epoch` değerini artırır ve bütün cihaz token'larını siler: bu cihaz dahil her oturum bir sonraki isteğinde kapanır.
+  - Zaman aşımı `user_prefs.session_timeout` (dakika) değeridir; değişiklik açık oturumlara da uygulanır.
+  - Ayar değişiklikleri, cihaz kaldırma ve tüm oturumları kapatma `audit_log`'a yazılır (`settings_changed`, `device_removed`, `sessions_closed`); değerler yazılmaz.
 
 ### 8.7 PWA
 - `manifest.webmanifest`: ad "BKmail", ikonlar (180, 192, 512, maskable), `display: standalone`, tema renkleri.
@@ -300,6 +312,7 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 
 ### 8.8 Klavye kısayolları (masaüstü)
 `c` yeni mail, `r` cevapla, `a` tümünü cevapla, `f` ilet, `e`/`Del` sil, `j`/`k` sonraki/önceki, `/` ara, `?` kısayol listesi.
+- **v0.8.0 ayrıntıları:** Kısayollar yazı alanlarında, açık bir pencere varken ve Ctrl / Alt / ⌘ ile birlikte çalışmaz. `r` `a` `f` `e` `Del` açık maile uygulanır (okuma alanı ya da okuma sayfası); silme, düğmeyle aynı onaydan geçer. `j` / `k` listede sonraki / önceki satıra gider, okuma alanı açıksa o maili açar. `?` listesi `Esc` ile kapanır. Odak mail gövdesindeyken de çalışırlar.
 
 ---
 

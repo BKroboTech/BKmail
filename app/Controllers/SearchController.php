@@ -52,6 +52,7 @@ final class SearchController extends MailController
             }
 
             return Response::html(View::render('mail/search', [
+                'pane' => true,
                 'title' => t('search.title'),
                 'tab' => 'inbox',
                 'folder' => $folder,

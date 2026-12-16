@@ -28,7 +28,12 @@ final class SessionManager
     /** Key created by login() in this request; its cookie reaches the browser only with the response. */
     private static ?string $requestKey = null;
 
-    public static function login(string $email, string $password, bool $https): void
+    /**
+     * @param int $timeout idle seconds before the session ends
+     * @param int $epoch the mailbox's session epoch at sign-in
+     * @param int|null $device id of the remembered device this session belongs to
+     */
+    public static function login(string $email, string $password, bool $https, int $timeout = self::TIMEOUT, int $epoch = 0, ?int $device = null): void
     {
         Session::regenerate();
         Csrf::rotate();
@@ -39,9 +44,40 @@ final class SessionManager
             'secret' => Crypto::encrypt($password, $key),
             'since' => $now,
             'seen' => $now,
+            'timeout' => $timeout,
+            'epoch' => $epoch,
+            'device' => $device,
         ];
         Cookies::set(self::KEY_COOKIE, Crypto::b64encode($key), 0, $https);
         self::$requestKey = $key;
+    }
+
+    /** Address stored in the session, before any timeout or key check. */
+    public static function peek(): ?string
+    {
+        return self::slot()['email'] ?? null;
+    }
+
+    public static function epoch(): int
+    {
+        $epoch = $_SESSION[self::SLOT]['epoch'] ?? 0;
+
+        return is_int($epoch) ? $epoch : 0;
+    }
+
+    /** Id of the remembered device behind this session, or null. */
+    public static function device(): ?int
+    {
+        $device = $_SESSION[self::SLOT]['device'] ?? null;
+
+        return is_int($device) ? $device : null;
+    }
+
+    public static function setTimeout(int $seconds): void
+    {
+        if (self::slot() !== null) {
+            $_SESSION[self::SLOT]['timeout'] = $seconds;
+        }
     }
 
     /** Called at the start of every request. */
@@ -62,7 +98,8 @@ final class SessionManager
             return null;
         }
         $now = Clock::now();
-        if ($now - $auth['seen'] > self::TIMEOUT) {
+        $timeout = $_SESSION[self::SLOT]['timeout'] ?? null;
+        if ($now - $auth['seen'] > (is_int($timeout) ? $timeout : self::TIMEOUT)) {
             self::$timedOut = $auth['email'];
             self::clear($request->isHttps());
 

@@ -20,6 +20,10 @@ final class AuditLog
     public const LOGIN_LOCKED = 'login_locked';
     public const LOGOUT = 'logout';
     public const TIMEOUT = 'session_timeout';
+    public const SETTINGS_CHANGED = 'settings_changed';
+    public const DEVICE_REMOVED = 'device_removed';
+    public const SESSIONS_CLOSED = 'sessions_closed';
+    public const SIGN_INS = [self::LOGIN_OK, self::LOGIN_REMEMBERED, self::LOGIN_FAILED, self::LOGIN_LOCKED];
 
     public function __construct(private Database $db)
     {
@@ -36,14 +40,17 @@ final class AuditLog
     /**
      * Latest events of one address, newest first.
      *
+     * @param list<string> $events only these events; all when empty
      * @return list<array<string, mixed>>
      */
-    public function recent(string $email, int $limit = 10): array
+    public function recent(string $email, int $limit = 10, array $events = []): array
     {
+        $where = $events === [] ? '' : ' AND event IN (' . implode(', ', array_fill(0, count($events), '?')) . ')';
+
         return $this->db->all(
             'SELECT event, ip, user_agent, created_at FROM ' . $this->db->table('audit_log')
-            . ' WHERE email = ? ORDER BY id DESC LIMIT ' . max(1, min(100, $limit)),
-            [$email]
+            . ' WHERE email = ?' . $where . ' ORDER BY id DESC LIMIT ' . max(1, min(100, $limit)),
+            [$email, ...$events]
         );
     }
 }
