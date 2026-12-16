@@ -226,17 +226,17 @@ final class ImapMailStoreTest extends TestCase
         $key = \App\Services\Draft::newKey();
         $form = ['to' => 'ayse@ornek.com', 'cc' => '', 'bcc' => '', 'subject' => 'Taslak', 'quote' => true, 'forward_parts' => []];
         $context = ['mode' => 'new', 'folder' => '', 'uid' => 0];
-        $this->store->append('INBOX', \App\Services\Draft::build($key, 'info@ornek.com', $form, $context, '<p>bir</p>', 'bir', [], time()), true, true);
-        $first = $this->store->findByHeader('INBOX', \App\Services\Draft::KEY_HEADER, $key);
+        $this->store->append($this->folder, \App\Services\Draft::build($key, 'info@ornek.com', $form, $context, '<p>bir</p>', 'bir', [], time()), true, true);
+        $first = $this->store->findByHeader($this->folder, \App\Services\Draft::KEY_HEADER, $key);
         self::assertCount(1, $first);
-        self::assertSame([], $this->store->findByHeader('INBOX', \App\Services\Draft::KEY_HEADER, \App\Services\Draft::newKey()));
+        self::assertSame([], $this->store->findByHeader($this->folder, \App\Services\Draft::KEY_HEADER, \App\Services\Draft::newKey()));
 
-        $this->store->append('INBOX', \App\Services\Draft::build($key, 'info@ornek.com', $form, $context, '<p>iki</p>', 'iki', [], time()), true, true);
-        self::assertCount(2, $this->store->findByHeader('INBOX', \App\Services\Draft::KEY_HEADER, $key));
-        $this->store->expunge('INBOX', $first);
-        $left = $this->store->findByHeader('INBOX', \App\Services\Draft::KEY_HEADER, $key);
+        $this->store->append($this->folder, \App\Services\Draft::build($key, 'info@ornek.com', $form, $context, '<p>iki</p>', 'iki', [], time()), true, true);
+        self::assertCount(2, $this->store->findByHeader($this->folder, \App\Services\Draft::KEY_HEADER, $key));
+        $this->store->expunge($this->folder, $first);
+        $left = $this->store->findByHeader($this->folder, \App\Services\Draft::KEY_HEADER, $key);
         self::assertCount(1, $left);
-        $raw = $this->store->raw('INBOX', $left[0]);
+        $raw = $this->store->raw($this->folder, $left[0]);
         self::assertNotNull($raw);
         self::assertStringContainsString(base64_encode('<p>iki</p>'), $raw['raw']);
     }
@@ -245,13 +245,13 @@ final class ImapMailStoreTest extends TestCase
     {
         $old = strtotime('2026-01-10 12:00 UTC');
         $new = strtotime('2026-06-10 12:00 UTC');
-        $this->append('INBOX', self::mail('Ayse <ayse@ornek.com>', '=?UTF-8?B?' . base64_encode('Toplantı notları') . '?=', 'Robot kolu hazır'), false, $old);
-        $this->append('INBOX', self::mail('Can <can@ornek.com>', 'Fatura', "--x\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nEkte çizelge var\r\n--x--", 'multipart/mixed; boundary=x'), false, $new);
+        $this->append($this->folder, self::mail('Ayse <ayse@ornek.com>', '=?UTF-8?B?' . base64_encode('Toplantı notları') . '?=', 'Robot kolu hazır'), false, $old);
+        $this->append($this->folder, self::mail('Can <can@ornek.com>', 'Fatura', "--x\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nEkte çizelge var\r\n--x--", 'multipart/mixed; boundary=x'), false, $new);
         $this->store->close();
 
         $subjects = fn (\App\Models\SearchQuery $q): array => array_map(
             static fn ($m): string => $m->subject,
-            $this->store->search('INBOX', $q, 1, 50)->messages
+            $this->store->search($this->folder, $q, 1, 50)->messages
         );
         $utc = new \DateTimeZone('UTC');
         self::assertSame(['Toplantı notları'], $subjects(new \App\Models\SearchQuery(text: 'Toplantı')));
@@ -263,7 +263,7 @@ final class ImapMailStoreTest extends TestCase
         self::assertSame(['Toplantı notları'], $subjects(new \App\Models\SearchQuery(until: new \DateTimeImmutable('2026-01-10', $utc))));
         self::assertSame(['Fatura'], $subjects(new \App\Models\SearchQuery(attachment: true)));
         self::assertSame([], $subjects(new \App\Models\SearchQuery(text: '" ALL')));
-        self::assertSame(2, $this->store->status('INBOX')['unread']);
+        self::assertSame(2, $this->store->status($this->folder)['unread']);
     }
 
     public function testHundredsOfMessagesListQuickly(): void
