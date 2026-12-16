@@ -7,6 +7,7 @@ namespace Tests\Support;
 use App\Models\Folder;
 use App\Models\MessagePage;
 use App\Models\MessageSummary;
+use App\Models\SearchQuery;
 use App\Services\MailStore;
 use App\Services\MailStoreException;
 
@@ -106,6 +107,24 @@ final class FakeMailStore implements MailStore
             'flagged' => $m->flagged,
             default => true,
         });
+        krsort($list);
+        $list = array_values($list);
+
+        return new MessagePage(array_slice($list, ($page - 1) * $size, $size), count($list), $page, $size);
+    }
+
+    public function search(string $folder, SearchQuery $query, int $page, int $size): MessagePage
+    {
+        $this->hit('search ' . $folder);
+        $has = static fn (string $haystack, string $needle): bool => $needle === '' || mb_stripos($haystack, $needle) !== false;
+        $list = array_filter($this->folder($folder), static fn (MessageSummary $m): bool => ($query->text === ''
+                || $has($m->fromName . ' ' . $m->fromEmail, $query->text) || $has($m->subject, $query->text) || $has($m->preview, $query->text))
+            && $has($m->fromName . ' ' . $m->fromEmail, $query->from)
+            && $has($m->subject, $query->subject)
+            && $has($m->preview, $query->body)
+            && ($query->since === null || $m->date >= $query->since->getTimestamp())
+            && ($query->until === null || $m->date < $query->until->modify('+1 day')->getTimestamp())
+            && (!$query->attachment || $m->attachment));
         krsort($list);
         $list = array_values($list);
 

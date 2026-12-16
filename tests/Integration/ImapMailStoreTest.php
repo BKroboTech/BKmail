@@ -241,6 +241,31 @@ final class ImapMailStoreTest extends TestCase
         self::assertStringContainsString(base64_encode('<p>iki</p>'), $raw['raw']);
     }
 
+    public function testSearchBySenderSubjectBodyDateAndAttachment(): void
+    {
+        $old = strtotime('2026-01-10 12:00 UTC');
+        $new = strtotime('2026-06-10 12:00 UTC');
+        $this->append('INBOX', self::mail('Ayse <ayse@ornek.com>', '=?UTF-8?B?' . base64_encode('Toplantı notları') . '?=', 'Robot kolu hazır'), false, $old);
+        $this->append('INBOX', self::mail('Can <can@ornek.com>', 'Fatura', 'Ekte çizelge var', 'multipart/mixed; boundary=x'), false, $new);
+        $this->store->close();
+
+        $subjects = fn (\App\Models\SearchQuery $q): array => array_map(
+            static fn ($m): string => $m->subject,
+            $this->store->search('INBOX', $q, 1, 50)->messages
+        );
+        $utc = new \DateTimeZone('UTC');
+        self::assertSame(['Toplantı notları'], $subjects(new \App\Models\SearchQuery(text: 'Toplantı')));
+        self::assertSame(['Toplantı notları'], $subjects(new \App\Models\SearchQuery(text: 'ayse@')));
+        self::assertSame(['Fatura'], $subjects(new \App\Models\SearchQuery(body: 'çizelge')));
+        self::assertSame(['Fatura'], $subjects(new \App\Models\SearchQuery(from: 'can@', subject: 'Fatura')));
+        self::assertSame([], $subjects(new \App\Models\SearchQuery(from: 'can@', subject: 'Toplantı')));
+        self::assertSame(['Fatura'], $subjects(new \App\Models\SearchQuery(since: new \DateTimeImmutable('2026-06-10', $utc))));
+        self::assertSame(['Toplantı notları'], $subjects(new \App\Models\SearchQuery(until: new \DateTimeImmutable('2026-01-10', $utc))));
+        self::assertSame(['Fatura'], $subjects(new \App\Models\SearchQuery(attachment: true)));
+        self::assertSame([], $subjects(new \App\Models\SearchQuery(text: '" ALL')));
+        self::assertSame(2, $this->store->status('INBOX')['unread']);
+    }
+
     public function testHundredsOfMessagesListQuickly(): void
     {
         for ($i = 1; $i <= 300; $i++) {

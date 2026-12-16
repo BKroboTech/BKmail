@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\Folder;
 use App\Models\MessagePage;
+use App\Models\SearchQuery;
 
 /**
  * Mailbox operations of the signed-in user (SPEC §8.2). ImapMailStore talks to the
@@ -23,6 +24,9 @@ interface MailStore
 
     /** @param 'all'|'unread'|'flagged' $filter */
     public function messages(string $folder, int $page, int $size, string $filter = 'all'): MessagePage;
+
+    /** Messages of one folder that match the query, newest first (SPEC §8.5). */
+    public function search(string $folder, SearchQuery $query, int $page, int $size): MessagePage;
 
     /**
      * The whole source of one message without marking it read (BODY.PEEK[]);
