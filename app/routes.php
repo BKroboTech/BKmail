@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\ComposeController;
 use App\Controllers\MailboxController;
 use App\Controllers\MessageController;
-use App\Controllers\PlaceholderController;
 use App\Controllers\SettingsController;
 use App\Http\Router;
 
@@ -29,6 +29,9 @@ return static function (Router $r): void {
     $r->get('/message/attachment', [MessageController::class, 'attachment']);
     $r->get('/message/source', [MessageController::class, 'source']);
     $r->post('/message/images', [MessageController::class, 'allowImages']);
-    $r->get('/compose', [PlaceholderController::class, 'compose']);
+    $r->get('/compose', [ComposeController::class, 'show']);
+    $r->post('/compose/send', [ComposeController::class, 'send']);
+    $r->get('/compose/contacts', [ComposeController::class, 'contacts']);
+    $r->post('/settings/signature', [SettingsController::class, 'signature']);
     $r->get('/settings', [SettingsController::class, 'index']);
 };

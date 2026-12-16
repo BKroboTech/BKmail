@@ -17,5 +17,6 @@
 <?php endif; ?>
 <script type="module" src="<?= e(asset('js/mailbox.js')) ?>"></script>
 <script type="module" src="<?= e(asset('js/reader.js')) ?>"></script>
+<script type="module" src="<?= e(asset('js/compose.js')) ?>"></script>
 </body>
 </html>

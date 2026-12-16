@@ -10,11 +10,13 @@ use App\Core\View;
 use App\Http\Cookies;
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Session;
 use App\Models\UserPrefs;
+use App\Services\Sanitizer;
 
 /**
- * Settings (SPEC §8.6). v0.3.0 brings the appearance section (theme and language);
- * the rest of the screen follows in v0.8.0.
+ * Settings (SPEC §8.6). Appearance (theme, language) since v0.3.0, the signature
+ * since v0.6.0; the rest of the screen follows in v0.8.0.
  */
 final class SettingsController
 {
@@ -25,7 +27,21 @@ final class SettingsController
             'email' => (string) App::auth()->user($request),
             'theme' => App::theme(),
             'tab' => 'settings',
+            'signature' => Sanitizer::toText((new UserPrefs(App::db()))->signature((string) App::auth()->user($request))),
+            'saved' => Session::flash('settings_saved') === 'signature',
         ], 'layouts/app'));
+    }
+
+    /** POST /settings/signature — plain text, stored as HTML (SPEC §8.4). */
+    public function signature(Request $request): Response
+    {
+        (new UserPrefs(App::db()))->saveSignature((string) App::auth()->user($request), (string) $request->input('signature', ''), [
+            'lang' => App::i18n()->locale(),
+            'theme' => App::theme(),
+        ]);
+        Session::flash('settings_saved', 'signature');
+
+        return Response::redirect('/settings#signature');
     }
 
     /** POST /theme — open to guests too (the sign-in page has a theme button). */

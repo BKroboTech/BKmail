@@ -78,6 +78,11 @@ if (!function_exists('icon')) {
             'download' => '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path>',
             'code' => '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"></path>',
             'print' => '<path d="M6 9V3h12v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M6 14h12v7H6z"></path>',
+            'close' => '<path d="M6 6l12 12M18 6L6 18"></path>',
+            'list' => '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path>',
+            'link' => '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path>',
+            'quote' => '<path d="M5 7h5v5H7l-2 4M14 7h5v5h-3l-2 4"></path>',
+            'forward' => '<path d="M15 14l5-5-5-5"></path><path d="M20 9H10a6 6 0 0 0-6 6v4"></path>',
             'image-off' => '<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 15l5-5 4 4 3-3 6 6M4 4l16 16"></path>',
         ];
 
