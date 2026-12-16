@@ -25,3 +25,5 @@
 /phpunit.xml.dist   export-ignore
 /phpstan.neon.dist  export-ignore
 /.claude            export-ignore
+/build              export-ignore
+/docs/screenshots   export-ignore

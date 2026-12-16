@@ -112,6 +112,68 @@ jobs:
           BKM_TEST_DB_PASS: root
         run: vendor/bin/phpunit --fail-on-skipped
 
+  package:
+    name: Release package (install from ZIP)
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: bkmail_smoke
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+      imap:
+        image: dovecot/dovecot@sha256:8cc0936537b2e52b97963ce99665ca77f695871f389b7f6decc2e84399b81a2c
+        env:
+          USER_PASSWORD: test-secret
+        ports:
+          - 31993:31993
+      smtp:
+        image: axllent/mailpit:v1.34.1
+        env:
+          MP_SMTP_TLS_CERT: "sans:localhost"
+          MP_SMTP_TLS_KEY: "sans:localhost"
+          MP_SMTP_AUTH_ACCEPT_ANY: "1"
+        ports:
+          - 1025:1025
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: ctype, fileinfo, iconv, libxml, mbstring, openssl, pdo_mysql, sodium, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Build the ZIP
+        run: bash build/package.sh
+
+      - name: Wait for the IMAP test server
+        run: |
+          for i in $(seq 1 30); do
+            (echo > /dev/tcp/127.0.0.1/31993) 2>/dev/null && exit 0
+            sleep 2
+          done
+          echo "Dovecot did not start"; exit 1
+
+      - name: Unpack, install through the wizard, sign in
+        run: |
+          mkdir /tmp/site
+          unzip -q build/out/bkmail-*.zip -d /tmp/site
+          php -S 127.0.0.1:8080 -t /tmp/site/public_html > /tmp/php.log 2>&1 &
+          sleep 2
+          python3 tests/smoke/install.py http://127.0.0.1:8080 \
+            || { cat /tmp/site/storage/logs/*.log; exit 1; }
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest
