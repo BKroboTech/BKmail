@@ -627,3 +627,7 @@ a.attachment__name { color: var(--primary-ink); }
   .sender-card, .reader-body { box-shadow: none; padding: 0; background: transparent; }
   .mail-frame { height: auto; }
 }
+
+.compose-draft { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.compose-draft__status { flex: 1 1 100%; min-height: 1lh; font-size: var(--fs-13); color: var(--muted); text-align: right; }
+.compose-draft__discard[hidden] { display: none; }

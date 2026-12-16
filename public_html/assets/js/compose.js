@@ -1,9 +1,11 @@
 // Compose screen (SPEC §8.4): rich text editor, Cc/Bcc toggle, attachments with
-// drag and drop and a progress bar, address suggestions and the 5-second "Undo".
+// drag and drop and a progress bar, address suggestions, draft autosave and the
+// 5-second "Undo".
 // Without JavaScript the form posts a plain text body and files directly.
 
 const form = document.querySelector('[data-compose]');
 const UNDO_SECONDS = 5;
+const AUTOSAVE_MS = 30000;
 
 if (form) {
   const editor = form.querySelector('[data-editor]');
@@ -16,6 +18,9 @@ if (form) {
   const limit = Number(form.dataset.limit) || 0;
   let files = [];
   let pending = null;
+  // Attachments already stored in the draft: the server takes them from there.
+  let kept = [...form.querySelectorAll('[data-kept] input')].map((input) => ({ part: input.value, name: input.dataset.name, size: Number(input.dataset.size) }));
+  form.querySelector('[data-kept]')?.remove();
 
   // ---------- Editor ----------
   editor.innerHTML = htmlField.value.trim() !== '' ? htmlField.value : textToHtml(textarea.value);
@@ -55,6 +60,88 @@ if (form) {
     copies.querySelector('input').focus();
   });
 
+  // ---------- Drafts ----------
+  const draftKey = form.querySelector('[data-draft-key]');
+  const draftUid = form.querySelector('[data-draft-uid]');
+  const draftStatus = form.querySelector('[data-draft-status]');
+  const discardButton = form.querySelector('[data-draft-discard]');
+  const draftsOn = form.dataset.drafts === '1';
+  let dirty = false;
+  let saving = null;
+  let closed = false; // sent or discarded: nothing is saved any more
+  if (draftsOn && !draftKey.value) {
+    draftKey.value = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  form.querySelector('[data-draft-save]')?.remove();
+  form.addEventListener('input', () => { dirty = true; });
+  form.addEventListener('change', () => { dirty = true; });
+
+  function draftData(withFiles) {
+    htmlField.value = editor.innerHTML;
+    const data = new FormData(form);
+    data.delete('files[]');
+    for (const file of kept) data.append('keep[]', file.part);
+    for (const file of withFiles) data.append('files[]', file, file.name);
+    return data;
+  }
+
+  function isEmpty() {
+    return editor.textContent.trim() === '' && !files.length && !kept.length
+      && ['to', 'cc', 'bcc', 'subject'].every((name) => form.elements[name].value.trim() === '');
+  }
+
+  function saveDraft(leaving = false) {
+    if (!draftsOn || closed || pending || saving || !dirty || (isEmpty() && draftUid.value === '0')) return;
+    if (leaving) {
+      // The page may be gone before an answer comes: fields only, no uploads.
+      if (navigator.sendBeacon('/compose/draft', draftData([]))) dirty = false;
+      return;
+    }
+    let sending = limit > 0 && totalSize() > limit ? [] : [...files];
+    dirty = false;
+    saving = fetch('/compose/draft', { method: 'POST', headers: { Accept: 'application/json' }, body: draftData(sending) })
+      .then(async (response) => {
+        const body = await response.json().catch(() => null);
+        if (!response.ok || !body?.ok) throw new Error(body?.message || form.dataset.msgDraftError);
+        const removed = sending.filter((file) => !files.includes(file));
+        files = files.filter((file) => !sending.includes(file));
+        kept = body.attachments;
+        if (removed.length) {
+          // Removed while the upload was running: leave them out of the next version.
+          kept = kept.filter((k) => !removed.some((file) => file.name === k.name && file.size === k.size));
+          dirty = true;
+        }
+        draftUid.value = '0';
+        draftStatus.textContent = body.message;
+        if (discardButton) discardButton.hidden = false;
+        renderFiles();
+      })
+      .catch((error) => {
+        dirty = true;
+        draftStatus.textContent = error instanceof TypeError ? form.dataset.msgDraftError : error.message;
+      })
+      .finally(() => { saving = null; });
+  }
+
+  setInterval(saveDraft, AUTOSAVE_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveDraft();
+  });
+  window.addEventListener('pagehide', () => saveDraft(true));
+
+  async function discard() {
+    if (!window.confirm(form.dataset.msgDiscard)) return;
+    closed = true;
+    await saving;
+    const response = await fetch('/compose/discard', { method: 'POST', headers: { Accept: 'application/json' }, body: draftData([]) }).catch(() => null);
+    if (response?.ok) {
+      window.location.assign('/');
+      return;
+    }
+    closed = false;
+    showErrors([form.dataset.msgDraftError]);
+  }
+
   // ---------- Attachments ----------
   for (const element of form.querySelectorAll('[data-no-js-files]')) element.remove();
   picker.disabled = false;
@@ -79,11 +166,12 @@ if (form) {
 
   function addFiles(list) {
     files = [...files, ...list];
+    dirty = true;
     renderFiles();
   }
 
   function renderFiles() {
-    fileList.replaceChildren(...files.map((file, index) => {
+    fileList.replaceChildren(...[...kept, ...files].map((file) => {
       const item = document.createElement('li');
       item.className = 'compose-file';
       const name = document.createElement('span');
@@ -94,7 +182,9 @@ if (form) {
       remove.setAttribute('aria-label', form.dataset.msgRemove.replace('{name}', file.name));
       remove.textContent = '×';
       remove.addEventListener('click', () => {
-        files.splice(index, 1);
+        files = files.filter((f) => f !== file);
+        kept = kept.filter((f) => f !== file);
+        dirty = true;
         renderFiles();
       });
       item.append(name, remove);
@@ -103,6 +193,8 @@ if (form) {
     const tooLarge = limit > 0 && totalSize() > limit;
     showErrors(tooLarge ? [form.dataset.msgTooLarge] : []);
   }
+
+  renderFiles();
 
   function totalSize() {
     return files.reduce((sum, file) => sum + file.size, 0);
@@ -182,6 +274,10 @@ if (form) {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (pending) return;
+    if (event.submitter?.matches('[data-draft-discard]')) {
+      discard();
+      return;
+    }
     if (limit > 0 && totalSize() > limit) {
       showErrors([form.dataset.msgTooLarge]);
       return;
@@ -224,10 +320,10 @@ if (form) {
     });
   }
 
-  function upload() {
-    const data = new FormData(form);
-    data.delete('files[]');
-    for (const file of files) data.append('files[]', file, file.name);
+  async function upload() {
+    closed = true;
+    await saving; // a running autosave changes which attachments are stored
+    const data = draftData(files);
     const progress = form.querySelector('[data-progress]');
     const bar = form.querySelector('[data-progress-bar]');
     form.querySelector('[data-progress-label]').textContent = form.dataset.msgUploading;
@@ -259,6 +355,7 @@ if (form) {
       progress.hidden = true;
       bar.value = 0;
       pending = null;
+      closed = false;
       form.querySelector('[data-send]').disabled = false;
       showErrors(messages);
     }

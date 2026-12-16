@@ -221,6 +221,26 @@ final class ImapMailStoreTest extends TestCase
         self::assertContains('en-eski@ornek.com', array_column($this->store->recipients($this->folder, 200), 'email'));
     }
 
+    public function testDraftVersionsAreFoundByHeaderAndReplaced(): void
+    {
+        $key = \App\Services\Draft::newKey();
+        $form = ['to' => 'ayse@ornek.com', 'cc' => '', 'bcc' => '', 'subject' => 'Taslak', 'quote' => true, 'forward_parts' => []];
+        $context = ['mode' => 'new', 'folder' => '', 'uid' => 0];
+        $this->store->append('INBOX', \App\Services\Draft::build($key, 'info@ornek.com', $form, $context, '<p>bir</p>', 'bir', [], time()), true, true);
+        $first = $this->store->findByHeader('INBOX', \App\Services\Draft::KEY_HEADER, $key);
+        self::assertCount(1, $first);
+        self::assertSame([], $this->store->findByHeader('INBOX', \App\Services\Draft::KEY_HEADER, \App\Services\Draft::newKey()));
+
+        $this->store->append('INBOX', \App\Services\Draft::build($key, 'info@ornek.com', $form, $context, '<p>iki</p>', 'iki', [], time()), true, true);
+        self::assertCount(2, $this->store->findByHeader('INBOX', \App\Services\Draft::KEY_HEADER, $key));
+        $this->store->expunge('INBOX', $first);
+        $left = $this->store->findByHeader('INBOX', \App\Services\Draft::KEY_HEADER, $key);
+        self::assertCount(1, $left);
+        $raw = $this->store->raw('INBOX', $left[0]);
+        self::assertNotNull($raw);
+        self::assertStringContainsString(base64_encode('<p>iki</p>'), $raw['raw']);
+    }
+
     public function testHundredsOfMessagesListQuickly(): void
     {
         for ($i = 1; $i <= 300; $i++) {

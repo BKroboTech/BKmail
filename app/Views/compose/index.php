@@ -3,7 +3,9 @@
 /** @var \App\Models\Folder|null $folder */
 /** @var \App\Models\Message|null $original */
 /** @var string $from */
-/** @var array{to: string, cc: string, bcc: string, subject: string, body_text: string, body_html: string, quote: bool, forward_parts: list<string>} $form */
+/** @var array{to: string, cc: string, bcc: string, subject: string, body_text: string, body_html: string, quote: bool, forward_parts: list<string>, draft_key: string, draft_uid: int, kept: list<array{part: string, name: string, size: int}>} $form */
+/** @var bool $draftsAvailable */
+/** @var array{key: string, count: int}|null $notice */
 /** @var string $quoteText */
 /** @var list<string> $errors */
 /** @var int $limit */
@@ -18,8 +20,13 @@ $showCopies = $form['cc'] !== '' || $form['bcc'] !== ''; // without JavaScript C
       data-msg-too-large="<?= e(t('compose.error.upload_too_large', ['size' => format_bytes($limit)])) ?>"
       data-msg-error="<?= e(t('compose.error.send_other')) ?>"
       data-msg-link="<?= e(t('compose.link_prompt')) ?>"
-      data-msg-remove="<?= e(t('compose.remove_file', ['name' => '{name}'])) ?>">
+      data-msg-remove="<?= e(t('compose.remove_file', ['name' => '{name}'])) ?>"
+      data-drafts="<?= $draftsAvailable ? '1' : '0' ?>"
+      data-msg-discard="<?= e(t('compose.draft.confirm_discard')) ?>"
+      data-msg-draft-error="<?= e(t('compose.draft.error')) ?>">
   <?= csrf_field() ?>
+  <input type="hidden" name="draft_key" value="<?= e($form['draft_key']) ?>" data-draft-key>
+  <input type="hidden" name="draft_uid" value="<?= $form['draft_uid'] ?>" data-draft-uid>
   <input type="hidden" name="mode" value="<?= e($mode) ?>">
   <?php if ($original !== null && $folder !== null): ?>
     <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
@@ -35,6 +42,10 @@ $showCopies = $form['cc'] !== '' || $form['bcc'] !== ''; // without JavaScript C
   <div class="alert alert--error" role="alert" data-errors<?= $errors === [] ? ' hidden' : '' ?>>
     <?php foreach ($errors as $error): ?><p><?= e($error) ?></p><?php endforeach; ?>
   </div>
+
+  <?php if ($notice !== null): ?>
+    <p class="toast" role="status"><?= e(t('mail.done.' . $notice['key'])) ?></p>
+  <?php endif; ?>
 
   <section class="compose-fields">
     <div class="compose-field">
@@ -81,6 +92,17 @@ $showCopies = $form['cc'] !== '' || $form['bcc'] !== ''; // without JavaScript C
     <input type="hidden" name="body_html" value="<?= e($form['body_html']) ?>" data-body-html>
     <div class="compose-body__editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="<?= e(t('compose.body')) ?>" data-editor hidden></div>
 
+    <?php if ($form['kept'] !== []): ?>
+      <fieldset class="compose-forward" data-kept>
+        <legend><?= e(t('compose.draft.files')) ?></legend>
+        <?php foreach ($form['kept'] as $file): ?>
+          <label class="check">
+            <input type="checkbox" name="keep[]" value="<?= e($file['part']) ?>" checked data-name="<?= e($file['name']) ?>" data-size="<?= $file['size'] ?>">
+            <span><?= e($file['name']) ?> · <?= e(format_bytes($file['size'])) ?></span>
+          </label>
+        <?php endforeach; ?>
+      </fieldset>
+    <?php endif; ?>
     <ul class="compose-files" data-file-list aria-live="polite"></ul>
     <p class="hint compose-files__limit" data-no-js-files><?= e(t('compose.limit', ['size' => format_bytes($limit)])) ?></p>
     <p class="hint compose-files__fallback" data-no-js-files>
@@ -113,6 +135,14 @@ $showCopies = $form['cc'] !== '' || $form['bcc'] !== ''; // without JavaScript C
       </div>
     <?php endif; ?>
   </section>
+
+  <div class="compose-draft">
+    <span class="compose-draft__status" role="status" data-draft-status><?= $draftsAvailable ? '' : e(t('compose.draft.no_folder')) ?></span>
+    <?php if ($draftsAvailable): ?>
+      <button class="btn btn--ghost" type="submit" formaction="/compose/draft" formnovalidate data-draft-save><?= e(t('compose.draft.save')) ?></button>
+      <button class="btn btn--ghost compose-draft__discard" type="submit" formaction="/compose/discard" formnovalidate data-draft-discard<?= $form['draft_key'] === '' && $form['draft_uid'] === 0 ? ' hidden' : '' ?>><?= e(t('compose.draft.discard')) ?></button>
+    <?php endif; ?>
+  </div>
 
   <div class="compose-progress" data-progress hidden>
     <span class="compose-progress__label" data-progress-label></span>

@@ -31,6 +31,8 @@ return static function (Router $r): void {
     $r->post('/message/images', [MessageController::class, 'allowImages']);
     $r->get('/compose', [ComposeController::class, 'show']);
     $r->post('/compose/send', [ComposeController::class, 'send']);
+    $r->post('/compose/draft', [ComposeController::class, 'saveDraft']);
+    $r->post('/compose/discard', [ComposeController::class, 'discard']);
     $r->get('/compose/contacts', [ComposeController::class, 'contacts']);
     $r->post('/settings/signature', [SettingsController::class, 'signature']);
     $r->get('/settings', [SettingsController::class, 'index']);
