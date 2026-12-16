@@ -34,7 +34,7 @@ interface MailStore
 
     /**
      * @param list<int> $uids
-     * @param 'seen'|'flagged' $flag
+     * @param 'seen'|'flagged'|'answered' $flag
      */
     public function setFlag(string $folder, array $uids, string $flag, bool $on): void;
 
@@ -50,6 +50,17 @@ interface MailStore
      * @param list<int> $uids
      */
     public function expunge(string $folder, array $uids): void;
+
+    /** Stores a raw message in a folder (Sent copies, SPEC §8.4). */
+    public function append(string $folder, string $raw, bool $seen = true): void;
+
+    /**
+     * Addresses of the To and Cc headers of the newest messages of a folder,
+     * newest first, without duplicates (for autocomplete).
+     *
+     * @return list<array{name: string, email: string}>
+     */
+    public function recipients(string $folder, int $limit): array;
 
     public function close(): void;
 }
