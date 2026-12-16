@@ -7,6 +7,16 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.0.0] - 2026-12-16
+
+İlk kararlı sürüm.
+
+### Eklendi
+- Kurulum ZIP'i (`vendor/` dahil) ve her `v*` etiketinde GitHub Release (SHA-256 dosyasıyla).
+- CI'da paket testi: ZIP açılır, sihirbazla kurulur, giriş yapılır.
+- İsteğe bağlı, elle çalıştırılan FTPS dağıtım akışı.
+- Kurulum rehberi ve kullanım kılavuzu (TR / EN), README (TR / EN), örnek veriyle ekran görüntüleri.
+
 ## [0.9.0] - 2026-12-16
 
 ### Eklendi

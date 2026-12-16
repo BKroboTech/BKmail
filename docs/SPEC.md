@@ -423,7 +423,7 @@ Sihirbaz ayrıntıları:
 3. ZIP hosting dosya yöneticisiyle alt alanın klasörüne yüklenip açılır (veya FTP).
 4. İlk kurulumda `/setup/`, sonraki sürümlerde sadece dosya değişimi.
 5. `release.yml`: `v*` etiketinde `vendor/` dahil kurulum ZIP'i, SHA-256 dosyası ve CHANGELOG'dan sürüm notlarıyla GitHub Release.
-6. `deploy.yml` (isteğe bağlı): FTP sırları GitHub Secrets'ta tanımlıysa FTPS ile yükleme; `config.php`, `install.lock` ve `storage/` asla yüklenmez.
+6. `deploy.yml` (isteğe bağlı, elle başlatılır): FTP sırları GitHub Secrets'ta tanımlıysa FTPS ile yükleme; `config.php`, `install.lock` ve `storage/` asla yüklenmez.
 
 ---
 
