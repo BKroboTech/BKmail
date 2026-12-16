@@ -24,7 +24,7 @@ use App\Models\SearchQuery;
     <label class="sr-only" for="search-q"><?= e(t('search.placeholder')) ?></label>
     <input id="search-q" name="q" type="search" maxlength="<?= SearchQuery::MAX_LENGTH ?>" placeholder="<?= e(t('search.placeholder')) ?>" value="<?= e($query->text) ?>"<?= $query->isEmpty() ? ' autofocus' : '' ?>>
   </div>
-  <details class="search-filters"<?= $query->hasFilters() || $all ? ' open' : '' ?>>
+  <details class="search-filters"<?= $query->hasFilters() ? ' open' : '' ?>>
     <summary><?= e(t('search.filters')) ?></summary>
     <div class="search-filters__grid">
       <label class="search-filters__wide"><span><?= e(t('search.from')) ?></span>
