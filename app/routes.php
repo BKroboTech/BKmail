@@ -23,6 +23,7 @@ return static function (Router $r): void {
     $r->get('/', [MailboxController::class, 'index']);
     $r->get('/folders', [MailboxController::class, 'folders']);
     $r->get('/starred', [MailboxController::class, 'starred']);
+    $r->get('/mail/sidebar', [MailboxController::class, 'sidebar']);
     $r->get('/mail/status', [MailboxController::class, 'status']);
     $r->post('/mail/action', [MailboxController::class, 'action']);
     $r->get('/search', [SearchController::class, 'index']);
@@ -36,6 +37,14 @@ return static function (Router $r): void {
     $r->post('/compose/draft', [ComposeController::class, 'saveDraft']);
     $r->post('/compose/discard', [ComposeController::class, 'discard']);
     $r->get('/compose/contacts', [ComposeController::class, 'contacts']);
-    $r->post('/settings/signature', [SettingsController::class, 'signature']);
     $r->get('/settings', [SettingsController::class, 'index']);
+    $r->post('/settings/mailbox', [SettingsController::class, 'mailbox']);
+    $r->get('/settings/signature', [SettingsController::class, 'signature']);
+    $r->post('/settings/signature', [SettingsController::class, 'saveSignature']);
+    $r->get('/settings/images', [SettingsController::class, 'images']);
+    $r->post('/settings/images', [SettingsController::class, 'removeImageSender']);
+    $r->get('/settings/security', [SettingsController::class, 'security']);
+    $r->post('/settings/devices', [SettingsController::class, 'removeDevice']);
+    $r->post('/settings/sessions', [SettingsController::class, 'closeSessions']);
+    $r->get('/settings/about', [SettingsController::class, 'about']);
 };

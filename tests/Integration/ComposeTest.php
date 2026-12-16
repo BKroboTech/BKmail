@@ -386,7 +386,7 @@ MAIL);
     public function testSignatureIsAddedToNewMessages(): void
     {
         $this->send('POST', '/settings/signature', ['signature' => "Ayşe Yılmaz\nKurum <Unvan>"]);
-        $settings = $this->send('GET', '/settings')->body();
+        $settings = $this->send('GET', '/settings/signature')->body();
         self::assertStringContainsString("Ayşe Yılmaz\nKurum &lt;Unvan&gt;</textarea>", $settings);
         self::assertStringContainsString('Kaydedildi.', $settings);
 
