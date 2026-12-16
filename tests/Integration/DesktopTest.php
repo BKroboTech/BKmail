@@ -82,6 +82,23 @@ final class DesktopTest extends TestCase
         return $this->jar->take($this->kernel->handle(new Request($method, $path, $query, $post, ['HTTPS' => 'on'], $this->jar->cookies)));
     }
 
+    public function testOfflinePageIsPublicAndHoldsNoMailboxData(): void
+    {
+        $this->jar = new CookieJar();
+        $_SESSION = [];
+        $response = $this->send('GET', '/offline');
+        self::assertSame(200, $response->status());
+        self::assertStringContainsString('Bağlantı yok', $response->body());
+        self::assertStringNotContainsString('info@ornek.com', $response->body());
+        self::assertStringNotContainsString('name="_csrf"', $response->body());
+    }
+
+    public function testShortcutsCanBeTurnedOff(): void
+    {
+        self::assertStringContainsString('data-shortcuts-enabled', $this->send('GET', '/')->body());
+        self::assertStringContainsString('data-shortcuts-open', $this->send('GET', '/settings')->body());
+    }
+
     public function testListScreensHaveAReadingPane(): void
     {
         foreach (['/', '/starred', '/?folder=INBOX.Sent', '/search?q=kurs'] as $path) {

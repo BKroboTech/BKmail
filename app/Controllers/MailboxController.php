@@ -249,7 +249,7 @@ final class MailboxController extends MailController
 
     public static function localPath(string $path): string
     {
-        return str_starts_with($path, '/') && !str_starts_with($path, '//') && !str_contains($path, '\\') ? $path : '/';
+        return str_starts_with($path, '/') && !str_starts_with($path, '//') && preg_match('#[\\\\\x00-\x1F\x7F]#', $path) !== 1 ? $path : '/';
     }
 
     private function done(Request $request, string $back, string $result, int $count, int $status = 200): Response

@@ -44,7 +44,9 @@ final class Response
     /** Local redirects only: an absolute or protocol-relative URL is replaced by "/". */
     public static function redirect(string $location, int $status = 303): self
     {
-        if (!str_starts_with($location, '/') || str_starts_with($location, '//') || str_contains($location, '\\')) {
+        // Control characters are refused too: browsers drop tabs, and withHeader() drops
+        // CR/LF, either of which would turn "/\t/host" into the external "//host".
+        if (!str_starts_with($location, '/') || str_starts_with($location, '//') || preg_match('#[\\\\\x00-\x1F\x7F]#', $location) === 1) {
             $location = '/';
         }
 
@@ -111,6 +113,7 @@ final class Response
     public function send(bool $withBody = true): void
     {
         if (!headers_sent()) {
+            header_remove('X-Powered-By');
             http_response_code($this->status);
             foreach ($this->headers as $name => $value) {
                 header($name . ': ' . $value);

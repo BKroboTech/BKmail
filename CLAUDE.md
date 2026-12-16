@@ -36,4 +36,4 @@ Değişiklikler önce SPEC'e işlenir, sonra koda yansıtılır. Onaylı ekranla
 ## Yol haritası (SPEC §14)
 v0.0.0 depo + iskelet ✔ · v0.1.0 çekirdek + kurulum sihirbazı ✔ · v0.2.0 güvenlik + giriş ✔ · v0.3.0 tasarım sistemi + tema + dil ✔
 · v0.4.0 gelen kutusu ✔ · v0.5.0 mail okuma ✔ · v0.6.0 yazma/gönderme ✔ · v0.7.0 taslak + arama ✔ · v0.8.0 ayarlar + masaüstü ✔
-· v0.9.0 PWA, erişilebilirlik, güvenlik denetimi · **v1.0.0 belgeler, release, public** · v1.1.0 iPhone bildirimi.
+· v0.9.0 PWA, erişilebilirlik, güvenlik denetimi ✔ · **v1.0.0 belgeler, release, public** · v1.1.0 iPhone bildirimi.

@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.10 · 2026-12-16
+> **SPEC sürümü:** 1.11 · 2026-12-16
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -179,6 +179,8 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 
 Her güvenlik önlemi için en az bir otomatik test (Bölüm 13).
 
+**v0.9.0 denetimi:** yönlendirme hedefleri kontrol karakteri (CR, LF, sekme vb.) içeremez, böyle bir hedef `/` olur; PHP sürüm başlığı (`X-Powered-By`) gönderilmez.
+
 ---
 
 ## 7. Veritabanı
@@ -310,9 +312,14 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 - iOS için `apple-touch-icon` ve durum çubuğu meta etiketleri.
 - Service worker: uygulama kabuğunu (CSS, JS, ikon, font) önbellekler; **mail içeriğini önbelleğe almaz** (gizlilik). Çevrimdışıyken "Bağlantı yok" ekranı.
 
+- **v0.9.0 ayrıntıları:**
+  - İkonlar `public_html/assets/icons/` altında, logodan üretilir: `favicon.svg`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`. Manifest: `start_url` ve `scope` `/`, `theme_color` ve `background_color` açık temanın zemini.
+  - `sw.js` sürüm numarasıyla kaydedilir (`/sw.js?v=<VERSION>`); yeni sürümde eski önbellek silinir. Önbelleğe yalnızca `/assets/` altındaki dosyalar ve giriş gerektirmeyen `/offline` sayfası girer. Diğer her istek (sayfalar, mail gövdesi, ekler, JSON) doğrudan ağa gider ve saklanmaz; sayfa isteği ağa ulaşamazsa `/offline` gösterilir.
+
 ### 8.8 Klavye kısayolları (masaüstü)
 `c` yeni mail, `r` cevapla, `a` tümünü cevapla, `f` ilet, `e`/`Del` sil, `j`/`k` sonraki/önceki, `/` ara, `?` kısayol listesi.
 - **v0.8.0 ayrıntıları:** Kısayollar yazı alanlarında, açık bir pencere varken ve Ctrl / Alt / ⌘ ile birlikte çalışmaz. `r` `a` `f` `e` `Del` açık maile uygulanır (okuma alanı ya da okuma sayfası); silme, düğmeyle aynı onaydan geçer. `j` / `k` listede sonraki / önceki satıra gider, okuma alanı açıksa o maili açar. `?` listesi `Esc` ile kapanır. Odak mail gövdesindeyken de çalışırlar.
+- **v0.9.0 ayrıntıları:** Tek tuşlu kısayollar kapatılabilir (WCAG 2.1.4): kısayol penceresinde "Kısayollar açık" seçeneği, pencere masaüstünde Ayarlar'dan da açılır. Tercih o tarayıcıda saklanır (`localStorage`); kapalıyken `?` dahil hiçbiri çalışmaz.
 
 ---
 
@@ -361,6 +368,7 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 | `--on-accent` (turuncu üstü metin, asla beyaz) | `#14233F` | `#0A1628` |
 | `--warn-bg` / `--warn-ink` | `#FFF1E4` / `#8A3D06` | `#3A2410` / `#FFC48A` |
 | `--miss` (hata, çıkış) | `#C2362F` | `#E5534B` |
+| `--miss-ink` (hata / çıkış metni; koyuda AA için daha açık) | `#C2362F` | `#F06A63` |
 | `--line` | `#E3EDF6` | `#1C3354` |
 | `--nav` (lacivert düğme) | `#14233F` | `#0A1628` |
 | Ana düğme zemini | `#0B72B9` | `#0B5E99` (beyaz metin) |

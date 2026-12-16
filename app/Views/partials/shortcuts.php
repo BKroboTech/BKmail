@@ -14,5 +14,6 @@ $keys = [
       </div>
     <?php endforeach; ?>
   </dl>
+  <label class="shortcuts__toggle"><input type="checkbox" data-shortcuts-enabled checked> <?= e(t('keys.enabled')) ?></label>
   <form method="dialog"><button class="btn btn--outline" type="submit"><?= e(t('common.close')) ?></button></form>
 </dialog>

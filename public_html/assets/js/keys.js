@@ -2,6 +2,25 @@
 
 const dialog = document.querySelector('[data-shortcuts]');
 
+// Single-key shortcuts can be turned off (WCAG 2.1.4); remembered in this browser.
+const OFF = 'bkm.keys.off';
+let enabled = true;
+try { enabled = localStorage.getItem(OFF) !== '1'; } catch { /* storage blocked */ }
+const toggle = dialog?.querySelector('[data-shortcuts-enabled]');
+if (toggle) {
+  toggle.checked = enabled;
+  toggle.addEventListener('change', () => {
+    enabled = toggle.checked;
+    try {
+      if (enabled) localStorage.removeItem(OFF); else localStorage.setItem(OFF, '1');
+    } catch { /* storage blocked */ }
+  });
+}
+for (const button of document.querySelectorAll('[data-shortcuts-open]')) {
+  button.hidden = false;
+  button.addEventListener('click', () => dialog?.showModal());
+}
+
 function reader() {
   const pane = document.querySelector('[data-reading-pane]');
   if (pane?.querySelector('.reader-bar')) return pane;
@@ -21,7 +40,7 @@ function step(direction) {
 
 function handle(event) {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
-  if (dialog?.open) return;
+  if (!enabled || dialog?.open) return;
   const target = event.target;
   if (target.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
   const inReader = (selector) => reader()?.querySelector(selector);
