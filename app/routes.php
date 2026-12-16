@@ -8,6 +8,8 @@ use App\Controllers\MailboxController;
 use App\Controllers\MessageController;
 use App\Controllers\SearchController;
 use App\Controllers\SettingsController;
+use App\Core\View;
+use App\Http\Response;
 use App\Http\Router;
 
 /**
@@ -19,6 +21,10 @@ return static function (Router $r): void {
     $r->post('/login', [AuthController::class, 'login'], ['auth' => false]);
     $r->post('/logout', [AuthController::class, 'logout']);
     $r->post('/theme', [SettingsController::class, 'theme'], ['auth' => false]);
+
+    $r->get('/offline', static fn (): Response => Response::html(View::render('errors/offline', [
+        'title' => t('offline.title'),
+    ])), ['auth' => false]);
 
     $r->get('/', [MailboxController::class, 'index']);
     $r->get('/folders', [MailboxController::class, 'folders']);

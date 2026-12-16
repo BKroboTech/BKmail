@@ -13,6 +13,13 @@
 <?php else: ?>
 <meta name="theme-color" content="<?= $forcedTheme === 'dark' ? '#0A1628' : '#EEF5FB' ?>">
 <?php endif; ?>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="<?= e(asset('icons/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="apple-touch-icon" href="<?= e(asset('icons/apple-touch-icon.png')) ?>">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="<?= e(t('app.name')) ?>">
 <title><?= e(isset($title) && $title !== '' && $title !== t('app.name') ? $title . ' · ' . t('app.name') : t('app.name')) ?></title>
 <link rel="preload" href="/assets/fonts/poppins/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/poppins/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
