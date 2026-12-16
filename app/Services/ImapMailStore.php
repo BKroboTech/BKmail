@@ -207,14 +207,43 @@ final class ImapMailStore implements MailStore
         }
     }
 
-    public function append(string $folder, string $raw, bool $seen = true): void
+    public function append(string $folder, string $raw, bool $seen = true, bool $draft = false): void
     {
         $raw = (string) preg_replace("/\r?\n/", "\r\n", $raw);
+        $flags = [...($seen ? ['\\Seen'] : []), ...($draft ? ['\\Draft'] : [])];
         $this->run(
-            fn (ImapProtocol $imap): mixed => $imap->appendMessage($folder, $raw, $seen ? ['\\Seen'] : [], null)->validatedData(),
+            fn (ImapProtocol $imap): mixed => $imap->appendMessage($folder, $raw, $flags, null)->validatedData(),
             'APPEND',
             MailStoreException::FOLDER
         );
+        $this->selected = null; // the next command re-selects and sees the new message
+    }
+
+    public function findByHeader(string $folder, string $header, string $value): array
+    {
+        $this->select($folder);
+        $tokens = ['HEADER', $header, self::literal($value)];
+        $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($tokens)->data(), 'SEARCH');
+        $uids = self::uids($found);
+        sort($uids);
+
+        return $uids;
+    }
+
+    /**
+     * A search string sent as an IMAP literal: any bytes, nothing to escape.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function literal(string $value): array
+    {
+        return ['{' . strlen($value) . '}', $value];
+    }
+
+    /** @return list<int> */
+    private static function uids(mixed $found): array
+    {
+        return array_values(array_filter(array_map('intval', is_array($found) ? $found : []), static fn (int $u): bool => $u > 0));
     }
 
     public function recipients(string $folder, int $limit): array

@@ -51,8 +51,15 @@ interface MailStore
      */
     public function expunge(string $folder, array $uids): void;
 
-    /** Stores a raw message in a folder (Sent copies, SPEC §8.4). */
-    public function append(string $folder, string $raw, bool $seen = true): void;
+    /** Stores a raw message in a folder (Sent copies and drafts, SPEC §8.4). */
+    public function append(string $folder, string $raw, bool $seen = true, bool $draft = false): void;
+
+    /**
+     * UIDs of the messages whose header contains the value, oldest first.
+     *
+     * @return list<int>
+     */
+    public function findByHeader(string $folder, string $header, string $value): array;
 
     /**
      * Addresses of the To and Cc headers of the newest messages of a folder,

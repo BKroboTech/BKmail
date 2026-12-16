@@ -162,9 +162,24 @@ final class FakeMailStore implements MailStore
         }
     }
 
-    public function append(string $folder, string $raw, bool $seen = true): void
+    public function findByHeader(string $folder, string $header, string $value): array
     {
-        $this->hit('append ' . $folder);
+        $this->hit('find ' . $folder . ' ' . $header);
+        $uids = [];
+        foreach (array_keys($this->folder($folder)) as $uid) {
+            $headers = \App\Services\MailHeader::parse(explode("\n\n", str_replace("\r\n", "\n", $this->raws[$folder][$uid] ?? ''), 2)[0]);
+            if (str_contains($headers[strtolower($header)] ?? "\0", $value)) {
+                $uids[] = $uid;
+            }
+        }
+        sort($uids);
+
+        return $uids;
+    }
+
+    public function append(string $folder, string $raw, bool $seen = true, bool $draft = false): void
+    {
+        $this->hit('append ' . $folder . ($draft ? ' draft' : ''));
         $this->folder($folder);
         $this->addRaw($folder, $raw, $seen);
     }
