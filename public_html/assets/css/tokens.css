@@ -88,6 +88,10 @@
   --shadow-nav: 0 8px 24px rgba(20, 35, 63, 0.18);
   --shadow-fab: 0 6px 18px rgba(247, 130, 27, 0.45);
 
+  /* --- Desktop columns (SPEC §8.2); the resizers override these on <body> --- */
+  --pane-side: 240px;
+  --pane-list: 380px;
+
   /* --- Motion --- */
   --dur-fast: 150ms;
   --dur-base: 250ms;

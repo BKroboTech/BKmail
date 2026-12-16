@@ -256,10 +256,10 @@ async function checkNew() {
     const chip = region.querySelector('[data-checked]');
     if (chip) chip.textContent = region.dataset.msgChecked.replace('{time}', status.checked);
     if (String(status.uidnext) === list.dataset.uidnext && String(status.unread) === list.dataset.unread) return;
-    if (!selecting() && window.scrollY < 300) {
+    if (!selecting() && window.scrollY + (document.getElementById('main')?.scrollTop ?? 0) < 300) {
       await reloadRegion();
     } else {
-      showToast(region.dataset.msgNew, region.dataset.msgShow, () => { scrollTo({ top: 0 }); reloadRegion(); });
+      showToast(region.dataset.msgNew, region.dataset.msgShow, () => { scrollTo({ top: 0 }); document.getElementById('main')?.scrollTo({ top: 0 }); reloadRegion(); });
     }
   } catch {
     // Offline for a moment; the next check tries again.

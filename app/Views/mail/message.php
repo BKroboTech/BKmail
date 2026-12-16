@@ -46,7 +46,7 @@ $action = static function (string $name, string $back, string $label, string $ic
   <a class="icon-btn" href="<?= e($listUrl) ?>" aria-label="<?= e(t('reader.back', ['folder' => $folder->label()])) ?>"><?= icon('back', 22) ?></a>
   <span class="reader-bar__folder"><?= e($folder->label()) ?></span>
   <?= $action($message->flagged ? 'unstar' : 'star', $url, t($message->flagged ? 'reader.unstar' : 'reader.star'), 'star', 'icon-btn icon-btn--flat reader-bar__star' . ($message->flagged ? ' is-on' : '')) ?>
-  <?= $action('delete', $listUrl, t($purge ? 'reader.purge' : 'mail.action.delete'), 'trash', 'icon-btn icon-btn--flat', $purge ? ['confirm' => '1'] : []) ?>
+  <?= $action('delete', $listUrl, t($purge ? 'reader.purge' : 'mail.action.delete'), 'trash', 'icon-btn icon-btn--flat reader-bar__delete', $purge ? ['confirm' => '1'] : []) ?>
   <details class="menu">
     <summary class="icon-btn icon-btn--flat" aria-label="<?= e(t('reader.more')) ?>" title="<?= e(t('reader.more')) ?>"><?= icon('more', 22) ?></summary>
     <div class="menu__panel">
@@ -57,8 +57,8 @@ $action = static function (string $name, string $back, string $label, string $ic
         <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
         <input type="hidden" name="uids[]" value="<?= $message->uid ?>">
         <input type="hidden" name="back" value="<?= e($listUrl) ?>">
-        <label class="sr-only" for="move-target"><?= e(t('mail.action.move_to')) ?></label>
-        <select id="move-target" name="target" class="input">
+        <label class="sr-only" for="reader-move-target"><?= e(t('mail.action.move_to')) ?></label>
+        <select id="reader-move-target" name="target" class="input">
           <option value=""><?= e(t('mail.action.move_to')) ?></option>
           <?php foreach ($folders as $target): ?>
             <?php if ($target->selectable && $target->path !== $folder->path): ?>
@@ -155,7 +155,7 @@ $action = static function (string $name, string $back, string $label, string $ic
 
 <nav class="reader-actions" aria-label="<?= e(t('reader.reply_actions')) ?>">
   <?php $ref = ['folder' => $folder->path, 'uid' => $message->uid]; ?>
-  <a class="btn btn--primary reader-actions__main" href="<?= e('/compose?' . http_build_query(['reply' => 1] + $ref)) ?>"><?= icon('reply', 20) ?><?= e(t('reader.reply')) ?></a>
-  <a class="btn btn--outline" href="<?= e('/compose?' . http_build_query(['reply_all' => 1] + $ref)) ?>"><?= e(t('reader.reply_all')) ?></a>
-  <a class="btn btn--outline" href="<?= e('/compose?' . http_build_query(['forward' => 1] + $ref)) ?>"><?= e(t('reader.forward')) ?></a>
+  <a class="btn btn--primary reader-actions__main" data-key="r" href="<?= e('/compose?' . http_build_query(['reply' => 1] + $ref)) ?>"><?= icon('reply', 20) ?><?= e(t('reader.reply')) ?></a>
+  <a class="btn btn--outline" data-key="a" href="<?= e('/compose?' . http_build_query(['reply_all' => 1] + $ref)) ?>"><?= e(t('reader.reply_all')) ?></a>
+  <a class="btn btn--outline" data-key="f" href="<?= e('/compose?' . http_build_query(['forward' => 1] + $ref)) ?>"><?= e(t('reader.forward')) ?></a>
 </nav>

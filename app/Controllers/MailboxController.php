@@ -69,6 +69,25 @@ final class MailboxController extends MailController
         });
     }
 
+    /** GET /mail/sidebar — folders with unread counts and the quota, for wide screens. */
+    public function sidebar(Request $request): Response
+    {
+        return $this->guard($request, function (): Response {
+            $folders = $this->folderList();
+            $store = App::mail();
+            foreach ($folders as $folder) {
+                if ($folder->selectable) {
+                    $folder->unread = $store->status($folder->path)['unread'];
+                }
+            }
+
+            return Response::html(View::render('mail/sidebar', [
+                'folders' => $folders,
+                'quota' => $store->quota(),
+            ], null));
+        });
+    }
+
     /** GET /mail/status — counts for the 60-second check of the page script. */
     public function status(Request $request): Response
     {
@@ -171,6 +190,7 @@ final class MailboxController extends MailController
             'selecting' => $request->query('select') === '1',
             'listUrl' => self::listUrl($tab, $folder, $filter),
             'notice' => self::notice(),
+            'pane' => true,
         ];
         $partial = $request->query('partial');
         if ($partial === 'rows') {
