@@ -53,6 +53,21 @@ final class RequestResponseTest extends TestCase
         self::assertSame(303, Response::redirect('/')->status());
     }
 
+    public function testRedirectTargetsWithControlCharactersAreRefused(): void
+    {
+        foreach (["/\r/evil.example.com", "/\n/evil.example.com", "/\r\n/evil.example.com", "/\t/evil.example.com", "/\0/evil.example.com"] as $target) {
+            self::assertSame('/', Response::redirect($target)->header('Location'), bin2hex($target));
+            self::assertSame('/', \App\Controllers\MailboxController::localPath($target), bin2hex($target));
+        }
+        self::assertSame('/?folder=INBOX.Sent', \App\Controllers\MailboxController::localPath('/?folder=INBOX.Sent'));
+    }
+
+    public function testResponsesDropThePhpVersionHeader(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/app/Http/Response.php');
+        self::assertStringContainsString("header_remove('X-Powered-By')", $source);
+    }
+
     public function testHeaderValuesCannotInjectNewLines(): void
     {
         $r = (new Response())->withHeader('X-Test', "a\r\nSet-Cookie: x=1");
