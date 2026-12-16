@@ -7,6 +7,21 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [0.9.0] - 2026-12-16
+
+### Eklendi
+- Ana ekrana eklenebilen uygulama (PWA): manifest, logodan üretilen ikonlar, iOS meta etiketleri.
+- Service worker: yalnızca uygulama dosyalarını ve çevrimdışı sayfasını önbelleğe alır; mail içeriği saklanmaz. Bağlantı yokken "Bağlantı yok" ekranı.
+- Tek tuşlu klavye kısayolları kapatılabilir (kısayol penceresi; masaüstünde Ayarlar'dan açılır).
+- Apache'de CSS, JS ve SVG için gzip sıkıştırması.
+
+### Düzeltildi
+- Koyu temada okunmamış sayısı rozetleri ve hata / çıkış metinleri WCAG AA kontrastına getirildi.
+
+### Güvenlik
+- Kontrol karakteri içeren yönlendirme hedefleri reddedilir (CR/LF ile dış siteye yönlendirme açığı kapatıldı).
+- `X-Powered-By` başlığı gönderilmez.
+
 ## [0.8.0] - 2026-12-16
 
 ### Eklendi
