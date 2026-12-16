@@ -1,38 +1,63 @@
+<p align="center"><img src="public_html/assets/icons/icon-192.png" width="96" height="96" alt="BKmail ikonu"></p>
 <h1 align="center"><strong>BK</strong>mail</h1>
-<p align="center"><strong>Kendi alan adın için webmail</strong> · Self-hosted webmail</p>
-<p align="center"><em>by BKroboTech</em></p>
+<p align="center"><strong>Kendi alan adın için webmail</strong><br><em>by BKroboTech</em></p>
+<p align="center"><strong>Türkçe</strong> · <a href="README.en.md">English</a></p>
 
-> **Geliştirme aşamasında (v0.0.0).** Henüz kullanıma hazır değildir.
+BKmail, kendi alan adındaki posta kutuları (ör. `info@ornek.com`) için kendi hostingine kurduğun bir
+webmail uygulamasıdır. Hostingin hazır webmail'inin yerine kullanılır; telefonda ana ekrana eklenip
+uygulama gibi çalışır.
 
-## Ne işe yarar?
+<p align="center">
+  <img src="docs/screenshots/inbox.png" width="230" alt="Gelen kutusu">
+  <img src="docs/screenshots/message.png" width="230" alt="Mail okuma">
+  <img src="docs/screenshots/compose.png" width="230" alt="Yeni mail">
+  <img src="docs/screenshots/settings-dark.png" width="230" alt="Ayarlar, koyu tema">
+</p>
+<p align="center"><img src="docs/screenshots/desktop.png" width="940" alt="Masaüstünde üç sütunlu görünüm"></p>
 
-BKmail, kendi alan adındaki posta kutuları (ör. `info@ornek.com`) için sıfırdan yazılmış,
-kendi sunucuna kurulan bir webmail uygulamasıdır (PWA). Hostinglerin hazır webmail'inin yerine
-kullanılır; telefonda ana ekrana eklenip uygulama gibi çalışır.
+<p align="center"><em>Görüntülerdeki kişiler ve mailler örnek veridir.</em></p>
 
-- Mail şifrenle doğrudan IMAP sunucusuna giriş; ayrı kullanıcı hesabı yok.
-- Klasörler, gelen kutusu, mail okuma, yazma / cevap / iletme, ekler.
-- Arama ve otomatik kaydedilen taslaklar, imza.
-- Zararlı mail HTML'ine karşı temizleme ve sandbox; dış resimler varsayılan olarak engelli.
-- Türkçe ve İngilizce. Açık / koyu tema.
-- Sonraki sürüm (v1.1): iPhone anlık bildirimi.
+## Özellikler
 
-Ayrıntılı özellik listesi ve teknik şartname: [docs/SPEC.md](docs/SPEC.md).
+- Mail adresin ve şifrenle doğrudan IMAP sunucusuna giriş; ayrı kullanıcı hesabı yok.
+- Klasörler, okunmamış sayıları, yıldız, toplu işlemler, kaydırma hareketleri.
+- Yazma, cevaplama, iletme, ekler, imza, göndermeyi 5 saniye içinde geri alma.
+- Otomatik kaydedilen taslaklar ve arama.
+- Masaüstünde üç sütunlu görünüm ve klavye kısayolları.
+- PWA: ana ekrana eklenir, açık / koyu tema, Türkçe ve İngilizce.
+- Açık cihazları görme, tüm oturumları kapatma, son girişler.
 
-## Kendi sunucuna kur (self-hosted)
+## Kurulum
 
-BKmail merkezi bir hizmet değildir; herkes kendi hostingine kurar.
+1. [Son sürümden](https://github.com/BKroboTech/BKmail/releases/latest) `bkmail-x.y.z.zip` dosyasını indir.
+2. Hostinginde bir alt alan (ör. `mail.ornek.com`), SSL sertifikası ve boş bir MySQL veritabanı aç.
+3. ZIP'i yükleyip aç, alt alanın kök klasörünü `public_html/` yap.
+4. `https://mail.ornek.com/setup` adresini aç ve sihirbazı izle.
 
-**Gereksinimler:** PHP ≥ 8.2 (openssl, sodium, mbstring, pdo_mysql, fileinfo, iconv),
-MySQL / MariaDB, HTTPS, IMAP + SMTP erişimi olan bir posta kutusu.
-SSH, Composer veya Node.js gerekmez — sürüm paketleri `vendor/` ile birlikte gelir.
+**Gereksinimler:** PHP ≥ 8.2, MySQL 8 / MariaDB, HTTPS, IMAP + SMTP erişimi.
+SSH, Composer, Node.js ve zamanlanmış görev (cron) gerekmez.
 
-Kurulum rehberi (`docs/INSTALL.md`) v1.0.0 ile birlikte yayınlanacaktır.
+## Belgeler
+
+- [Kurulum rehberi](docs/INSTALL.md): DirectAdmin, cPanel, Plesk, güncelleme, sorun giderme
+- [Kullanım kılavuzu](docs/USER_GUIDE.md)
+- [Değişiklikler](CHANGELOG.md) · [Teknik şartname](docs/SPEC.md)
+
+## Sık sorulanlar
+
+**Maillerim nerede durur?** Kendi posta sunucunda. BKmail onları IMAP ile okur, kopyasını tutmaz.
+
+**Gmail / Outlook hesabımı ekleyebilir miyim?** Hayır. BKmail, kurulumda tanımladığın tek mail sunucusu ve alan adları içindir.
+
+**Birden fazla kişi kullanabilir mi?** Evet. İzin verilen alan adındaki her posta kutusu kendi adresi ve şifresiyle girer.
+
+**iPhone'a bildirim gelir mi?** Henüz değil; v1.1'de planlanıyor.
 
 ## Gizlilik
 
-- Mailler senin posta sunucunda kalır; BKmail mail içeriğini önbelleğe almaz.
-- Harici CDN, analitik veya izleme kodu kullanılmaz; yazı tipleri ve kütüphaneler yereldir.
+- Mail içeriği sunucuda veya tarayıcı önbelleğinde saklanmaz.
+- Dış resimler (takip pikselleri) sen izin verene kadar yüklenmez.
+- Harici CDN, analitik veya izleme kodu yok; yazı tipleri ve kütüphaneler yerel.
 
 ## Geliştirici
 
@@ -40,4 +65,4 @@ Bahadır KONDUR · *by BKroboTech*
 
 ## Lisans
 
-[MIT](LICENSE) © Bahadır KONDUR / BKroboTech
+[MIT](LICENSE) © Bahadır KONDUR / BKroboTech. Poppins yazı tipi: [OFL](public_html/assets/fonts/poppins/OFL.txt).

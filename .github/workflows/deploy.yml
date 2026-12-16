@@ -1,0 +1,49 @@
+name: Deploy (FTPS)
+
+# Optional and started by hand. Needs the repository secrets FTP_HOST, FTP_USER,
+# FTP_PASSWORD and FTP_DIR. Never uploads config.php or anything under storage/
+# (install.lock included) and never deletes files on the server (SPEC §12).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_DIR: ${{ secrets.FTP_DIR }}
+    steps:
+      - name: Check the secrets
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ] || [ -z "$FTP_DIR" ]; then
+            echo "FTP_HOST, FTP_USER, FTP_PASSWORD and FTP_DIR must be set as repository secrets."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: ctype, fileinfo, iconv, libxml, mbstring, openssl, pdo_mysql, sodium, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Build the package
+        run: bash build/package.sh
+
+      - name: Upload over FTPS
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+          lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "
+            set cmd:fail-exit yes;
+            set ftp:ssl-force yes;
+            set ftp:ssl-protect-data yes;
+            set ssl:verify-certificate yes;
+            mirror --reverse --exclude '^storage/' --exclude '^config/config\.php$' build/out/bkmail/ \"$FTP_DIR\";
+            bye"

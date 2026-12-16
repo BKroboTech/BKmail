@@ -15,7 +15,8 @@
 /vendor/*
 !/vendor/.htaccess
 /.phpunit.cache/
-/build/
+/build/*
+!/build/package.sh
 *.zip
 .DS_Store
 Thumbs.db

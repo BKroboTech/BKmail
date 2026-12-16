@@ -1,0 +1,45 @@
+name: Release
+
+# On a v* tag: build the installation ZIP and publish it as a GitHub Release,
+# with the notes of that version from CHANGELOG.md (SPEC §12).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: ctype, fileinfo, iconv, libxml, mbstring, openssl, pdo_mysql, sodium, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Check that the tag matches VERSION
+        run: test "v$(tr -d '[:space:]' < VERSION)" = "$GITHUB_REF_NAME"
+
+      - name: Build the ZIP
+        run: bash build/package.sh
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > build/out/notes.md
+          test -s build/out/notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/out/*.zip build/out/*.zip.sha256 \
+            --verify-tag --title "BKmail $GITHUB_REF_NAME" --notes-file build/out/notes.md
