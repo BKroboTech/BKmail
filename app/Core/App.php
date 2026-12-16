@@ -8,6 +8,8 @@ use App\Http\Request;
 use App\Services\Authenticator;
 use App\Services\ImapMailStore;
 use App\Services\MailStore;
+use App\Services\SmtpMailSender;
+use App\Services\MailSender;
 use App\Services\MailStoreException;
 use App\Services\SessionManager;
 use App\Setup\LiveMailServerTester;
@@ -30,6 +32,8 @@ final class App
     private static ?MailStore $mail = null;
     /** @var (Closure(string, string): MailStore)|null */
     private static ?Closure $mailFactory = null;
+    /** @var (Closure(string, string): MailSender)|null */
+    private static ?Closure $senderFactory = null;
 
     public static function init(Config $config, I18n $i18n): void
     {
@@ -42,6 +46,7 @@ final class App
         self::$theme = 'auto';
         self::closeMail();
         self::$mailFactory = null;
+        self::$senderFactory = null;
     }
 
     public static function config(): Config
@@ -149,6 +154,40 @@ final class App
     {
         self::$mail?->close();
         self::$mail = null;
+    }
+
+    /** Sends as the signed-in user with the session password (SPEC §8.4). */
+    public static function mailSender(): MailSender
+    {
+        $request = self::request();
+        $email = self::auth()->user($request);
+        $password = SessionManager::password($request);
+        if ($email === null || $password === null) {
+            throw new MailStoreException(MailStoreException::AUTH, 'not signed in');
+        }
+        $factory = self::$senderFactory
+            ?? static fn (string $user, string $secret): MailSender => new SmtpMailSender(self::smtpServer(), $user, $secret);
+
+        return $factory($email, $password);
+    }
+
+    /** @param (Closure(string, string): MailSender)|null $factory receives e-mail and password */
+    public static function setSenderFactory(?Closure $factory): void
+    {
+        self::$senderFactory = $factory;
+    }
+
+    /** @return array{host: string, port: int, encryption: string, verify_tls: bool} */
+    public static function smtpServer(): array
+    {
+        $config = self::config();
+
+        return [
+            'host' => $config->string('mail.smtp.host'),
+            'port' => (int) $config->string('mail.smtp.port', '465'),
+            'encryption' => $config->string('mail.smtp.encryption', 'ssl'),
+            'verify_tls' => $config->bool('mail.smtp.verify_tls', true),
+        ];
     }
 
     /** @return array{host: string, port: int, encryption: string, verify_tls: bool} */
