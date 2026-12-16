@@ -92,10 +92,17 @@ final class AuthPageTest extends TestCase
 
     public function testSignedInUserIsSentAwayFromTheSignInPage(): void
     {
+        // An open session is checked against the mailbox's session state (SPEC §8.6).
+        $db = \App\Core\Database::connect(\Tests\Support\TestDatabase::configOrSkip($this));
+        \Tests\Support\TestDatabase::dropTables($db);
+        (new \App\Core\Migrator($db, \App\Core\Paths::migrations()))->migrate();
+        App::setDb($db);
         $this->kernel->handle(new Request('GET', '/login'));
         SessionManager::login('info@ornek.com', 'secret', false);
         $key = (string) \App\Http\Cookies::drain()[0]['value'];
         self::assertSame('/', $this->kernel->handle(new Request('GET', '/login', cookies: ['bkm_key' => $key]))->header('Location'));
+        \Tests\Support\TestDatabase::dropTables($db);
+        App::setDb(null);
     }
 
     public function testSignInPageHasAThemeButton(): void

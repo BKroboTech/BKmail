@@ -10,6 +10,7 @@ use App\Core\Database;
 use App\Http\Cookies;
 use App\Http\Request;
 use App\Http\Session;
+use App\Models\UserPrefs;
 use App\Setup\MailServerTester;
 use App\Setup\MailSettings;
 
@@ -46,7 +47,17 @@ final class Authenticator
             return $this->user;
         }
         $this->resolved = true;
+        $state = null;
+        $known = SessionManager::peek();
+        if ($known !== null) {
+            $state = $this->prefs()->sessionState($known);
+            SessionManager::setTimeout($state['timeout']);
+        }
         $email = SessionManager::email($request);
+        if ($email !== null && $state !== null && !$this->stillValid($email, $state['epoch'])) {
+            SessionManager::logout($request->isHttps());
+            $email = null;
+        }
         $timedOut = SessionManager::takeTimedOut();
         if ($email === null && $timedOut !== null) {
             $this->audit()->record(AuditLog::TIMEOUT, $timedOut, $request);
@@ -91,10 +102,8 @@ final class Authenticator
         }
 
         $limiter->hit($ip, $email, true);
-        SessionManager::login($email, $password, $request->isHttps());
-        if ($remember) {
-            $this->remember($request, $email, $password);
-        }
+        $device = $remember ? $this->remember($request, $email, $password) : null;
+        $this->startSession($request, $email, $password, $device);
         $this->audit()->record(AuditLog::LOGIN_OK, $email, $request);
         $this->resolved = true;
         $this->user = $email;
@@ -157,15 +166,86 @@ final class Authenticator
             return null;
         }
 
-        SessionManager::login($email, $password, $https);
+        $this->startSession($request, $email, $password, (int) $row['id']);
         $this->remember($request, $email, $password, $expires, (int) $row['id']);
         $this->audit()->record(AuditLog::LOGIN_REMEMBERED, $email, $request);
 
         return $email;
     }
 
-    /** Issues a new device token; replaces the token of an existing row when $id is given. */
-    private function remember(Request $request, string $email, string $password, ?int $expires = null, ?int $id = null): void
+    /**
+     * Remembered devices of a mailbox, most recently used first (SPEC §8.6).
+     *
+     * @return list<array{id: int, label: ?string, used: int, current: bool}>
+     */
+    public function devices(string $email): array
+    {
+        $rows = $this->db()->all(
+            'SELECT id, device_label, last_used_at FROM ' . $this->db()->table('remember_tokens')
+            . ' WHERE email = ? AND expires_at > ? ORDER BY last_used_at DESC, id DESC',
+            [$email, Clock::sql()]
+        );
+
+        return array_map(static fn (array $row): array => [
+            'id' => (int) $row['id'],
+            'label' => is_string($row['device_label']) ? $row['device_label'] : null,
+            'used' => is_string($row['last_used_at']) ? (int) strtotime($row['last_used_at'] . ' UTC') : 0,
+            'current' => (int) $row['id'] === SessionManager::device(),
+        ], $rows);
+    }
+
+    /** Forgets one device; its open session ends on that device's next request. */
+    public function removeDevice(Request $request, string $email, int $id): bool
+    {
+        $table = $this->db()->table('remember_tokens');
+        if ($this->db()->first("SELECT id FROM {$table} WHERE id = ? AND email = ?", [$id, $email]) === null) {
+            return false;
+        }
+        $this->db()->execute("DELETE FROM {$table} WHERE id = ? AND email = ?", [$id, $email]);
+        $this->audit()->record(AuditLog::DEVICE_REMOVED, $email, $request);
+
+        return true;
+    }
+
+    /** Ends every session of the mailbox, this one included, and forgets all devices. */
+    public function closeAllSessions(Request $request, string $email): void
+    {
+        $this->prefs()->bumpSessionEpoch($email);
+        $this->db()->execute('DELETE FROM ' . $this->db()->table('remember_tokens') . ' WHERE email = ?', [$email]);
+        Cookies::forget(self::REMEMBER_COOKIE, $request->isHttps());
+        SessionManager::logout($request->isHttps());
+        $this->audit()->record(AuditLog::SESSIONS_CLOSED, $email, $request);
+        $this->user = null;
+        Session::flash(self::NOTICE_FLASH, 'logged_out');
+    }
+
+    private function startSession(Request $request, string $email, string $password, ?int $device): void
+    {
+        $state = $this->prefs()->sessionState($email);
+        SessionManager::login($email, $password, $request->isHttps(), $state['timeout'], $state['epoch'], $device);
+    }
+
+    /** False after "sign out everywhere" or when the session's remembered device was removed. */
+    private function stillValid(string $email, int $epoch): bool
+    {
+        if (SessionManager::epoch() !== $epoch) {
+            return false;
+        }
+        $device = SessionManager::device();
+
+        return $device === null || $this->db()->first(
+            'SELECT id FROM ' . $this->db()->table('remember_tokens') . ' WHERE id = ? AND email = ?',
+            [$device, $email]
+        ) !== null;
+    }
+
+    private function prefs(): UserPrefs
+    {
+        return new UserPrefs($this->db());
+    }
+
+    /** Issues a new device token (replaces the token of row $id when given) and returns the row id. */
+    private function remember(Request $request, string $email, string $password, ?int $expires = null, ?int $id = null): int
     {
         $token = random_bytes(32);
         $hash = hash('sha256', $token);
@@ -185,6 +265,11 @@ final class Authenticator
             );
         }
         Cookies::set(self::REMEMBER_COOKIE, Crypto::b64encode($token), $expires, $request->isHttps());
+        if ($id !== null) {
+            return $id;
+        }
+
+        return (int) ($this->db()->first("SELECT id FROM {$table} WHERE token_hash = ?", [$hash])['id'] ?? 0);
     }
 
     private function rememberToken(Request $request): ?string
