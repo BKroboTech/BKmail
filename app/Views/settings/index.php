@@ -1,6 +1,8 @@
 <?php
 /** @var string $email */
 /** @var string $theme */
+/** @var string $signature */
+/** @var bool $saved */
 $locale = \App\Core\App::i18n()->locale();
 ?>
 <header class="app-header app-header--plain">
@@ -30,6 +32,19 @@ $locale = \App\Core\App::i18n()->locale();
       <?php endforeach; ?>
     </nav>
   </div>
+</section>
+
+<section class="panel" aria-labelledby="signature">
+  <h2 class="panel__title" id="signature"><?= e(t('settings.signature')) ?></h2>
+  <form method="post" action="/settings/signature" class="stack">
+    <?= csrf_field() ?>
+    <label class="sr-only" for="signature-text"><?= e(t('settings.signature')) ?></label>
+    <textarea id="signature-text" name="signature" class="input textarea" rows="4" maxlength="2000" placeholder="<?= e(t('settings.signature_hint')) ?>"><?= e($signature) ?></textarea>
+    <div class="panel__row">
+      <?php if ($saved): ?><span class="hint" role="status"><?= e(t('settings.saved')) ?></span><?php else: ?><span></span><?php endif; ?>
+      <button type="submit" class="btn btn--primary"><?= e(t('common.save')) ?></button>
+    </div>
+  </form>
 </section>
 
 <section class="panel panel--list">

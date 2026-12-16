@@ -18,6 +18,7 @@ final class UserPrefs
     public const THEMES = ['auto', 'light', 'dark'];
     public const PAGE_SIZE = 50;
     public const MAX_IMAGE_SENDERS = 1000;
+    public const MAX_SIGNATURE = 2000;
 
     public function __construct(private Database $db)
     {
@@ -46,6 +47,36 @@ final class UserPrefs
         $size = $row === null ? self::PAGE_SIZE : (int) $row['page_size'];
 
         return max(10, min(200, $size));
+    }
+
+    /** Signature HTML, or '' (SPEC §8.4). */
+    public function signature(string $email): string
+    {
+        $row = $this->db->first('SELECT signature_html FROM ' . $this->db->table('user_prefs') . ' WHERE email = ?', [$email]);
+
+        return $row === null ? '' : (string) $row['signature_html'];
+    }
+
+    /**
+     * Saves the signature typed as plain text (stored as HTML).
+     *
+     * @param Prefs $defaults used when the mailbox has no row yet
+     */
+    public function saveSignature(string $email, string $text, array $defaults): void
+    {
+        $text = trim(str_replace("\r\n", "\n", mb_substr($text, 0, self::MAX_SIGNATURE)));
+        $html = $text === '' ? '' : nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), false);
+        $table = $this->db->table('user_prefs');
+        $now = Clock::sql();
+        if ($this->get($email) === null) {
+            $this->db->execute(
+                "INSERT INTO {$table} (email, lang, theme, signature_html, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+                [$email, $defaults['lang'], $defaults['theme'], $html, $now, $now]
+            );
+
+            return;
+        }
+        $this->db->execute("UPDATE {$table} SET signature_html = ?, updated_at = ? WHERE email = ?", [$html, $now, $email]);
     }
 
     /**

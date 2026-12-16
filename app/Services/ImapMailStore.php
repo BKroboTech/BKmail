@@ -162,7 +162,11 @@ final class ImapMailStore implements MailStore
             return;
         }
         $this->select($folder);
-        $name = $flag === 'flagged' ? '\\Flagged' : '\\Seen';
+        $name = match ($flag) {
+            'flagged' => '\\Flagged',
+            'answered' => '\\Answered',
+            default => '\\Seen',
+        };
         $this->uidCommand('STORE', [self::set($uids), ($on ? '+' : '-') . 'FLAGS.SILENT', '(' . $name . ')']);
     }
 
@@ -201,6 +205,52 @@ final class ImapMailStore implements MailStore
         if ($ok !== true) {
             $this->run(fn (ImapProtocol $imap): mixed => $imap->expunge()->validatedData(), 'EXPUNGE');
         }
+    }
+
+    public function append(string $folder, string $raw, bool $seen = true): void
+    {
+        $raw = (string) preg_replace("/\r?\n/", "\r\n", $raw);
+        $this->run(
+            fn (ImapProtocol $imap): mixed => $imap->appendMessage($folder, $raw, $seen ? ['\\Seen'] : [], null)->validatedData(),
+            'APPEND',
+            MailStoreException::FOLDER
+        );
+    }
+
+    public function recipients(string $folder, int $limit): array
+    {
+        $this->select($folder);
+        $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search(['ALL'])->data(), 'SEARCH');
+        $uids = array_values(array_filter(array_map('intval', is_array($found) ? $found : []), static fn (int $u): bool => $u > 0));
+        rsort($uids);
+        $uids = array_slice($uids, 0, $limit);
+        if ($uids === []) {
+            return [];
+        }
+        $rows = $this->run(fn (ImapProtocol $imap): mixed => $imap->fetch(['UID', 'RFC822.HEADER'], $uids)->data(), 'FETCH');
+        $seen = [];
+        $list = [];
+        foreach ($uids as $uid) {
+            $row = is_array($rows) ? ($rows[$uid] ?? $rows[(string) $uid] ?? null) : null;
+            if (!is_array($row)) {
+                continue;
+            }
+            $header = '';
+            foreach ($row as $key => $value) {
+                if (in_array(strtoupper((string) $key), ['RFC822.HEADER', 'BODY[HEADER]'], true)) {
+                    $header = (string) $value;
+                }
+            }
+            $headers = MailHeader::parse($header);
+            foreach ([...MailHeader::addresses($headers['to'] ?? ''), ...MailHeader::addresses($headers['cc'] ?? '')] as $address) {
+                if ($address['email'] !== '' && !isset($seen[$address['email']])) {
+                    $seen[$address['email']] = true;
+                    $list[] = $address;
+                }
+            }
+        }
+
+        return $list;
     }
 
     public function close(): void

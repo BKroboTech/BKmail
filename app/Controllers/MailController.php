@@ -34,7 +34,7 @@ abstract class MailController
         }
         [$key, $count] = explode(':', $flash, 2);
 
-        return in_array($key, [...self::ACTIONS, 'purge'], true) ? ['key' => $key, 'count' => (int) $count] : null;
+        return in_array($key, [...self::ACTIONS, 'purge', 'sent', 'sent_nocopy'], true) ? ['key' => $key, 'count' => (int) $count] : null;
     }
 
     /**

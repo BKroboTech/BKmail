@@ -192,6 +192,35 @@ final class ImapMailStoreTest extends TestCase
         self::assertSame($uids[3], $left->messages[0]->uid);
     }
 
+    public function testAppendStoresACopyWithTheSeenFlag(): void
+    {
+        $this->store->append($this->folder, self::mail('test@ornek.com', 'Giden kopya', 'govde'));
+        $this->store->append($this->folder, self::mail('test@ornek.com', 'Okunmadi', 'govde'), false);
+
+        $page = $this->store->messages($this->folder, 1, 50);
+        self::assertSame(2, $page->total);
+        $bySubject = [];
+        foreach ($page->messages as $message) {
+            $bySubject[$message->subject] = $message->seen;
+        }
+        self::assertTrue($bySubject['Giden kopya']);
+        self::assertFalse($bySubject['Okunmadi']);
+    }
+
+    public function testRecipientsAreReadNewestFirstWithoutDuplicates(): void
+    {
+        self::assertSame([], $this->store->recipients($this->folder, 200));
+        $head = static fn (string $to, string $cc): string => "From: test@ornek.com\nTo: {$to}\nCc: {$cc}\nSubject: x\n\ngovde\n";
+        $this->append($this->folder, $head('en-eski@ornek.com', 'en-eski@ornek.com'));
+        $this->append($this->folder, $head('=?UTF-8?B?' . base64_encode('Ayşe Yılmaz') . '?= <ayse@ornek.com>', 'ece@ornek.com'));
+        $this->append($this->folder, $head('can@ornek.com', 'ayse@ornek.com'));
+
+        $this->store->close(); // a fresh SELECT sees what the seeding connection appended
+        $emails = array_column($this->store->recipients($this->folder, 2), 'email');
+        self::assertSame(['can@ornek.com', 'ayse@ornek.com', 'ece@ornek.com'], $emails);
+        self::assertContains('en-eski@ornek.com', array_column($this->store->recipients($this->folder, 200), 'email'));
+    }
+
     public function testHundredsOfMessagesListQuickly(): void
     {
         for ($i = 1; $i <= 300; $i++) {

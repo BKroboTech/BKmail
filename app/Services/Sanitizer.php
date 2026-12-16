@@ -74,6 +74,47 @@ final class Sanitizer
         return (string) preg_replace('# (?:href|src)="' . preg_quote(self::BASE, '#') . '[^"]*"#', '', $clean);
     }
 
+    /**
+     * What the compose editor sends (SPEC §8.4): only its own formatting survives.
+     */
+    public static function compose(string $html): string
+    {
+        $key = 'compose|' . Paths::storage('cache/htmlpurifier');
+        if (!isset(self::$purifiers[$key])) {
+            $config = self::baseConfig();
+            $config->set('HTML.Allowed', 'p,br,div,b,strong,i,em,u,ul,ol,li,a[href],blockquote');
+            $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
+            self::$purifiers[$key] = new HTMLPurifier($config);
+        }
+
+        return trim(self::$purifiers[$key]->purify($html));
+    }
+
+    /** The plain text alternative of an HTML body: lines kept, links written out. */
+    public static function toText(string $html): string
+    {
+        $html = (string) preg_replace('#<(style|script|head|title)\b[^>]*>.*?</\1>#is', '', $html);
+        $html = (string) preg_replace_callback(
+            '#<a\b[^>]*href="(https?://[^"]+|mailto:[^"]+)"[^>]*>(.*?)</a>#is',
+            static function (array $m): string {
+                $label = trim(strip_tags($m[2]));
+                $url = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+                return $label === '' || $label === $url || 'mailto:' . $label === $url ? $url : $label . ' (' . $url . ')';
+            },
+            $html
+        );
+        $html = (string) preg_replace('#<br\s*/?>(?:\r?\n)?#i', "\n", $html);
+        $html = (string) preg_replace('#<li\b[^>]*>#i', "\n- ", $html);
+        $html = (string) preg_replace('#</(p|div|li|h[1-6]|blockquote|tr|table|ul|ol)>#i', "\n", $html);
+        $html = (string) preg_replace('#<(p|div|blockquote|ul|ol|table)\b[^>]*>#i', "\n", $html);
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = (string) preg_replace('/[ \t\x{00A0}]+\n/u', "\n", $text);
+        $text = (string) preg_replace("/\n{3,}/", "\n\n", $text);
+
+        return trim($text);
+    }
+
     /** Plain text as safe HTML: escaped, web links made clickable. */
     public static function text(string $text): string
     {
@@ -104,9 +145,7 @@ final class Sanitizer
         if (isset(self::$purifiers[$key])) {
             return self::$purifiers[$key];
         }
-        $config = HTMLPurifier_Config::createDefault();
-        $config->set('Core.Encoding', 'UTF-8');
-        $config->set('HTML.Doctype', 'XHTML 1.0 Transitional');
+        $config = self::baseConfig();
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true]);
         $config->set('URI.Base', self::BASE);
         $config->set('URI.MakeAbsolute', true);
@@ -116,13 +155,23 @@ final class Sanitizer
         $config->set('HTML.TargetNoreferrer', true);
         $config->set('Attr.AllowedFrameTargets', ['_blank']);
         $config->set('HTML.ForbiddenElements', ['form', 'input', 'button', 'select', 'textarea', 'iframe', 'object', 'embed', 'applet', 'base', 'meta', 'link']);
+
+        return self::$purifiers[$key] = new HTMLPurifier($config);
+    }
+
+    private static function baseConfig(): HTMLPurifier_Config
+    {
+        $config = HTMLPurifier_Config::createDefault();
+        $config->set('Core.Encoding', 'UTF-8');
+        $config->set('HTML.Doctype', 'XHTML 1.0 Transitional');
         $config->set('Core.RemoveProcessingInstructions', true);
+        $cache = Paths::storage('cache/htmlpurifier');
         if (is_dir($cache) || @mkdir($cache, 0775, true)) {
             $config->set('Cache.SerializerPath', $cache);
         } else {
             $config->set('Cache.DefinitionImpl', null);
         }
 
-        return self::$purifiers[$key] = new HTMLPurifier($config);
+        return $config;
     }
 }

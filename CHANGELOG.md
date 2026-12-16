@@ -7,6 +7,27 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [0.6.0] - 2026-12-16
+
+### Eklendi
+- **Mail yazma ve gönderme:** yeni mail, Cevapla, Tümünü cevapla, İlet; Kime / Bilgi / Gizli alanları,
+  adres doğrulama (en fazla 100 alıcı). Gönderim oturumdaki hesapla SMTP üzerinden yapılır, kopyası
+  Giden klasörüne kaydedilir.
+- **Zengin metin düzenleyici:** kalın, italik, altı çizili, liste, bağlantı, alıntı; gövde sunucuda
+  temizlenir ve düz metin alternatifiyle gönderilir. JavaScript yoksa düz metin kutusu.
+- Alıntılı cevap (`In-Reply-To` / `References`, orijinal mail "cevaplandı" işaretlenir) ve ekleri
+  seçilebilir iletme.
+- **Ekler:** dosya seçici ve sürükle-bırak, yükleme ilerleme çubuğu, sunucu boyut sınırı uyarısı;
+  dosya türü içerikten belirlenir, geçici dosyalar istek sonunda silinir.
+- **Geri al:** Gönder'e bastıktan sonra 5 saniye içinde gönderimden vazgeçilebilir.
+- Alıcı önerileri Giden klasöründen okunur, hiçbir yerde saklanmaz.
+- **İmza:** Ayarlar'da düzenlenir, yeni mail ve cevaplara eklenir.
+- Testler: yazma ekranı, başlık enjeksiyonu, gövde temizliği, yüklemeler; CI'da Dovecot'a karşı
+  `APPEND` ve Mailpit'e karşı gerçek SMTP gönderimi.
+
+### Güvenlik
+- `symfony/http-foundation` 7.4.27'ye yükseltildi (yayınlanan güvenlik uyarıları).
+
 ## [0.5.0] - 2026-12-12
 
 ### Eklendi
@@ -150,7 +171,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - `CLAUDE.md`, `docs/SPEC.md` (teknik şartname), `docs/design/` (onaylı ekran taslakları).
 - `README.md` taslağı, MIT `LICENSE`, `VERSION`.
 
-[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.5.0...HEAD
+[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/BKroboTech/BKmail/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/BKroboTech/BKmail/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/BKroboTech/BKmail/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/BKroboTech/BKmail/compare/v0.2.0...v0.3.0

@@ -2,7 +2,7 @@
 
 > **BKmail · by BKroboTech** · Geliştirici: Bahadır KONDUR
 > **Repo:** `github.com/BKroboTech/BKmail` (v1.0.0'a kadar private, sonra public) · **Lisans:** MIT
-> **SPEC sürümü:** 1.7 · 2026-12-12
+> **SPEC sürümü:** 1.8 · 2026-12-12
 >
 > Bu belge herkese açık depoda durur: **içinde hiçbir kişisel bilgi yoktur** (alan adı, e-posta, sunucu, hosting firması). Geliştiricinin kendi kurulumuna ait bilgiler yalnızca git'e girmeyen `local/` klasöründe tutulur (Bölüm 17).
 
@@ -255,6 +255,19 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 - **Gönderilen mail IMAP `APPEND` ile "Giden" klasörüne kaydedilir** (SMTP bunu kendisi yapmaz).
 - **Taslaklar:** 30 saniyede bir ve sayfadan çıkarken otomatik kayıt (Taslak klasörüne `APPEND`, eskisi silinir).
 - Gönder düğmesinden sonra 5 saniyelik "Geri al" penceresi.
+- **v0.6.0 ayrıntıları:**
+  - Adres `/compose`; cevap / tümünü cevapla / iletme için `?reply=1` / `?reply_all=1` / `?forward=1` ile `folder` ve `uid`. Kimden: oturumdaki adres.
+  - Alıcı alanlarında adresler virgülle ayrılır; her adres doğrulanır, toplam en fazla 100 alıcı. Konu ve adlardaki satır sonları silinir (başlık enjeksiyonu). BCC alanı "CC / BCC" ile açılır.
+  - Otomatik tamamlama: Giden klasöründeki son 200 mailin alıcıları yazma ekranı açıldığında okunur (`/compose/contacts`); hiçbir yerde saklanmaz.
+  - Düzenleyici `contenteditable` + araç çubuğu (kalın, italik, altı çizili, liste, bağlantı, alıntı); JavaScript yoksa düz metin kutusu. Sunucu gelen HTML'i HTMLPurifier ile yalnızca bu etiketlere izin vererek temizler; düz metin alternatifi HTML'den üretilir.
+  - Cevap konusu "Ynt: …" / "Re: …", iletme "İlt: …" / "Fwd: …" (dile göre; önek zaten varsa eklenmez). Cevap: Reply-To varsa ona, yoksa gönderene; Tümünü cevapla: ayrıca diğer alıcılar CC'ye (kendi adresin hariç).
+  - Alıntı: orijinal mail gönderim anında sunucudan yeniden okunur ve gövdenin sonuna eklenir ("… tarihinde … yazdı:" + `blockquote`); yazma ekranında düz metin önizlemesi ve "Alıntıyı ekle" kutusu vardır. Cevapta `In-Reply-To` / `References` başlıkları eklenir ve orijinal `\Answered` işaretlenir. İletmede orijinal ekler seçili gelir, kaldırılabilir.
+  - İmza: `user_prefs.signature_html`; yeni mail / cevap açılırken düzenleyicinin sonuna "-- " ayıracıyla eklenir (silinebilir). İmza Ayarlar'da düz metin olarak girilir (bu sürümde Ayarlar'a "İmza" bölümü eklenir).
+  - Ekler: dosya seçici + sürükle-bırak; dosyalar gönderimle birlikte yüklenir (ilerleme çubuğu). Sınır sunucunun `upload_max_filesize` / `post_max_size` değerlerinden küçüğüdür, yazma ekranında gösterilir; aşılırsa gönderilmeden uyarı verilir. Yüklenen dosyalar `storage/tmp`'ye alınır ve istek sonunda silinir.
+  - Gönderim PHPMailer + SMTP (oturumdaki şifreyle). Gönderilen ham mail Giden klasörüne `\Seen` ile `APPEND` edilir; Giden klasörü yoksa kaydedilmez ve bildirilir.
+  - "Geri al": JavaScript ile Gönder'e basınca 5 saniye geri sayım; süre dolmadan "Geri al" denirse hiçbir şey gönderilmez. JavaScript yoksa hemen gönderilir.
+  - Hata olursa (geçersiz adres, SMTP hatası) form yazılanlarla yeniden gösterilir; seçilen ekler yeniden seçilmelidir.
+  - Başarıdan sonra cevaplanan maile ya da Gelen kutusuna "Mail gönderildi" bildirimiyle dönülür.
 
 ### 8.5 Arama
 - Etkin klasörde ya da tüm klasörlerde; gönderen, konu, gövde, tarih aralığı, ekli olanlar filtresi (IMAP `SEARCH`).
@@ -385,7 +398,7 @@ Sihirbaz ayrıntıları:
 
 - **PHPUnit birim testleri:** Crypto (şifreleme/çözme, yanlış anahtar), RateLimiter, Csrf, Sanitizer (bilinen XSS örnekleri listesi), I18n, adres ayrıştırma, MIME/charset çözme (Türkçe karakterler, `ISO-8859-9`, `windows-1254`, `UTF-8`), tarih biçimlendirme.
 - **Entegrasyon testleri:** test posta kutusuna karşı giriş, listeleme, okuma, gönderme, Giden'e kayıt, taslak, taşıma, silme.
-  - CI'da gerçek IMAP testleri Dovecot 2.4 sunucusuyla (servis konteyneri; DirectAdmin'in IMAP sunucusu) çalışır; yerelde `BKM_TEST_IMAP_*` tanımlı değilse atlanır. Ekran testleri sahte bir `MailStore` ile yapılır.
+  - CI'da gerçek IMAP testleri Dovecot 2.4 sunucusuyla (servis konteyneri; DirectAdmin'in IMAP sunucusu), SMTP gönderim testleri Mailpit ile (gelen maili API'den okuyarak) çalışır; yerelde `BKM_TEST_IMAP_*` tanımlı değilse atlanır. Ekran testleri sahte bir `MailStore` ile yapılır.
 - **PHPStan** seviye 6+ temiz.
 - **Elle test listesi** (her sürümde): iPhone Safari + ana ekran uygulaması, masaüstü Chrome/Edge/Firefox, açık/koyu tema, TR/EN, büyük ek, uzun konu, yüzlerce mail olan klasör, bozuk HTML mail, oturum zaman aşımı, kilitlenme.
 - Erişilebilirlik: klavyeyle tam gezinme, odak halkaları, ekran okuyucu etiketleri.

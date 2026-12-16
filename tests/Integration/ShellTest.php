@@ -93,7 +93,7 @@ final class ShellTest extends TestCase
             self::assertStringContainsString('href="' . $href . '"', $html);
             self::assertSame(200, $this->send('GET', $href)->status());
         }
-        self::assertStringContainsString('v0.6.0', $this->send('GET', '/compose')->body());
+        self::assertStringContainsString('data-compose', $this->send('GET', '/compose')->body());
         self::assertStringNotContainsString('style="', $html);
         self::assertStringContainsString('/assets/css/fonts.css', $html);
     }

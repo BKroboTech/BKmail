@@ -17,6 +17,7 @@ final class Request
      * @param array<string, mixed> $post
      * @param array<string, mixed> $server
      * @param array<string, mixed> $cookies
+     * @param array<string, mixed> $files like $_FILES
      */
     public function __construct(
         private string $method,
@@ -25,6 +26,7 @@ final class Request
         private array $post = [],
         private array $server = [],
         private array $cookies = [],
+        private array $files = [],
     ) {
         $this->method = strtoupper($method);
         $this->path = self::normalizePath($path);
@@ -43,6 +45,8 @@ final class Request
         $server = $_SERVER;
         /** @var array<string, mixed> $cookie */
         $cookie = $_COOKIE;
+        /** @var array<string, mixed> $files */
+        $files = $_FILES;
 
         return new self(
             (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
@@ -51,6 +55,7 @@ final class Request
             $post,
             $server,
             $cookie,
+            $files,
         );
     }
 
@@ -105,6 +110,36 @@ final class Request
         }
 
         return array_values(array_filter($value, 'is_string'));
+    }
+
+    /**
+     * Uploaded files of a multiple file field (name="files[]"), errors included.
+     *
+     * @return list<array{name: string, type: string, tmp: string, size: int, error: int}>
+     */
+    public function files(string $key): array
+    {
+        $field = $this->files[$key] ?? null;
+        if (!is_array($field) || !isset($field['name'])) {
+            return [];
+        }
+        $names = (array) $field['name'];
+        $list = [];
+        foreach ($names as $i => $name) {
+            $error = (int) (((array) ($field['error'] ?? []))[$i] ?? UPLOAD_ERR_NO_FILE);
+            if ($error === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $list[] = [
+                'name' => is_string($name) ? $name : '',
+                'type' => (string) (((array) ($field['type'] ?? []))[$i] ?? ''),
+                'tmp' => (string) (((array) ($field['tmp_name'] ?? []))[$i] ?? ''),
+                'size' => (int) (((array) ($field['size'] ?? []))[$i] ?? 0),
+                'error' => $error,
+            ];
+        }
+
+        return $list;
     }
 
     /** True for fetch() calls of the page scripts, which want JSON back. */

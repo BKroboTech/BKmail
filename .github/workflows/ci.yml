@@ -39,6 +39,16 @@ jobs:
           USER_PASSWORD: test-secret
         ports:
           - 31993:31993
+      smtp:
+        # Mailpit for the real SMTP send test (STARTTLS with a generated certificate, any login).
+        image: axllent/mailpit:v1.34.1
+        env:
+          MP_SMTP_TLS_CERT: "sans:localhost"
+          MP_SMTP_TLS_KEY: "sans:localhost"
+          MP_SMTP_AUTH_ACCEPT_ANY: "1"
+        ports:
+          - 1025:1025
+          - 8025:8025
 
     steps:
       - uses: actions/checkout@v4
@@ -84,8 +94,11 @@ jobs:
           done
           echo "Dovecot did not start"; exit 1
 
-      - name: PHPUnit (unit, MySQL and IMAP integration, repository hygiene)
+      - name: PHPUnit (unit, MySQL, IMAP and SMTP integration, repository hygiene)
         env:
+          BKM_TEST_MAILPIT_URL: http://127.0.0.1:8025
+          BKM_TEST_SMTP_HOST: 127.0.0.1
+          BKM_TEST_SMTP_PORT: "1025"
           BKM_TEST_IMAP_HOST: 127.0.0.1
           BKM_TEST_IMAP_PORT: "31993"
           BKM_TEST_IMAP_ENCRYPTION: ssl

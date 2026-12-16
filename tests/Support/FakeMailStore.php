@@ -118,7 +118,11 @@ final class FakeMailStore implements MailStore
         foreach ($uids as $uid) {
             $message = $this->folder($folder)[$uid] ?? null;
             if ($message !== null) {
-                $flag === 'seen' ? $message->seen = $on : $message->flagged = $on;
+                if ($flag === 'seen') {
+                    $message->seen = $on;
+                } elseif ($flag === 'flagged') {
+                    $message->flagged = $on;
+                }
             }
         }
     }
@@ -156,6 +160,33 @@ final class FakeMailStore implements MailStore
         foreach ($uids as $uid) {
             unset($this->messages[$folder][$uid]);
         }
+    }
+
+    public function append(string $folder, string $raw, bool $seen = true): void
+    {
+        $this->hit('append ' . $folder);
+        $this->folder($folder);
+        $this->addRaw($folder, $raw, $seen);
+    }
+
+    public function recipients(string $folder, int $limit): array
+    {
+        $this->hit('recipients ' . $folder);
+        $list = [];
+        $uids = array_keys($this->folder($folder));
+        rsort($uids);
+        foreach (array_slice($uids, 0, $limit) as $uid) {
+            $raw = $this->raws[$folder][$uid] ?? null;
+            if ($raw === null) {
+                continue;
+            }
+            $message = \App\Models\Message::fromRaw($uid, $raw, true, false, 0);
+            foreach ([...$message->to, ...$message->cc] as $address) {
+                $list[$address['email']] ??= $address;
+            }
+        }
+
+        return array_values($list);
     }
 
     public function close(): void

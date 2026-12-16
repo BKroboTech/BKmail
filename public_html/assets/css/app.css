@@ -544,6 +544,82 @@ a.attachment__name { color: var(--primary-ink); }
 .reader-actions .reader-actions__main { flex: 1.5; }
 .btn--outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
 
+/* ---------- Compose (SPEC §8.4, design: Yaz) ---------- */
+.compose { display: flex; flex-direction: column; gap: var(--space-3); }
+.compose-bar { display: flex; align-items: center; gap: var(--space-3); }
+.compose-bar__title { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-18); font-weight: var(--fw-bold); }
+.compose-bar__send { gap: var(--space-2); border: 0; cursor: pointer; }
+.compose-fields { background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-1) var(--space-4); }
+.compose-field { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 52px; border-bottom: 1px solid var(--line); }
+.compose-fields > :last-child, .compose-copies > :last-child { border-bottom: 0; }
+.compose-copies { border-bottom: 1px solid var(--line); }
+.compose-copies[hidden] { display: none; }
+.compose-field__label { flex: 0 0 64px; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--muted); }
+.compose-field__value { flex: 1; min-width: 0; font-weight: var(--fw-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compose-field__input { flex: 1; min-width: 0; min-height: var(--tap-min); border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: var(--fw-medium); }
+.compose-field__input:focus { outline: none; }
+.compose-field:focus-within { border-bottom-color: var(--primary); }
+.compose-field__input--subject { font-weight: var(--fw-semibold); }
+.compose-field__toggle {
+  flex: none; min-height: 32px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill);
+  background: var(--chip); color: var(--primary-ink); font: inherit; font-size: var(--fs-12); font-weight: var(--fw-bold); cursor: pointer;
+}
+.compose-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.compose-tools[hidden] { display: none; }
+.compose-tool {
+  display: inline-flex; align-items: center; justify-content: center; width: var(--tap-min); height: var(--tap-min);
+  border: 0; border-radius: var(--radius-btn); background: var(--surface); box-shadow: var(--shadow-card);
+  color: var(--ink); font: inherit; font-size: var(--fs-18); cursor: pointer;
+}
+.compose-tool:hover, .compose-tool:focus-within { color: var(--primary-ink); }
+.compose-tool--bold { font-weight: var(--fw-black); }
+.compose-tool--italic { font-style: italic; font-weight: var(--fw-semibold); }
+.compose-tool--underline { text-decoration: underline; font-weight: var(--fw-semibold); }
+.compose-body {
+  display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4);
+  background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+}
+.compose-body.is-dropping { box-shadow: inset 0 0 0 2px var(--primary), var(--shadow-card); }
+.compose-body__text, .compose-body__editor {
+  width: 100%; min-height: 240px; border: 0; background: transparent; color: var(--ink);
+  font: inherit; font-size: var(--fs-15); line-height: 1.6; resize: vertical;
+}
+.compose-body__text:focus, .compose-body__editor:focus { outline: none; }
+.compose-body__editor p { margin: 0 0 var(--space-2); }
+.compose-body__editor blockquote { margin: 0 0 var(--space-2); padding-left: var(--space-3); border-left: 3px solid var(--line); color: var(--muted); }
+.compose-body__editor a { color: var(--primary-ink); }
+.compose-files { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.compose-files:empty { display: none; }
+.compose-file {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-1) 0 var(--space-3);
+  border-radius: var(--radius-pill); background: var(--chip); font-size: var(--fs-13); font-weight: var(--fw-semibold);
+}
+.compose-file__remove {
+  width: 32px; height: 32px; border: 0; border-radius: var(--radius-pill); background: transparent;
+  color: var(--muted); font: inherit; font-size: var(--fs-18); cursor: pointer;
+}
+.compose-files__limit, .compose-files__fallback { margin: 0; }
+.compose-forward { border: 0; margin: 0; padding: 0; }
+.compose-forward legend { padding: 0; font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--muted); }
+.compose-quote { border-top: 1px solid var(--line); padding-top: var(--space-2); }
+.compose-quote summary { min-height: var(--tap-min); display: flex; align-items: center; color: var(--primary-ink); font-size: var(--fs-14); font-weight: var(--fw-semibold); cursor: pointer; }
+.compose-quote__text {
+  margin: 0; max-height: 240px; overflow: auto; padding: var(--space-3); border-radius: var(--radius-btn);
+  background: var(--field); color: var(--muted); font: inherit; font-size: var(--fs-13); white-space: pre-wrap; word-break: break-word;
+}
+.compose-progress { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-13); color: var(--muted); }
+.compose-progress[hidden] { display: none; }
+.compose-progress progress { width: 100%; height: 8px; accent-color: var(--primary); }
+.suggest {
+  position: absolute; z-index: 25; left: 0; right: 0; top: 100%; margin: 0; padding: var(--space-1) 0; list-style: none;
+  background: var(--surface); border-radius: var(--radius-btn); box-shadow: var(--shadow-nav); max-height: 240px; overflow: auto;
+}
+.suggest[hidden] { display: none; }
+.suggest__item { padding: var(--space-2) var(--space-4); font-size: var(--fs-14); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest__item[aria-selected="true"], .suggest__item:hover { background: var(--field); color: var(--primary-ink); }
+.textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+
 @media print {
   .page--reader { padding: 0; background: var(--mail-paper); color: var(--mail-ink); }
   .reader-bar, .reader-actions, .notice-bar, .reader-switch, .attachment__download, .skip-link, .toast { display: none !important; }
