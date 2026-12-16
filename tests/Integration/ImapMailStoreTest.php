@@ -246,7 +246,7 @@ final class ImapMailStoreTest extends TestCase
         $old = strtotime('2026-01-10 12:00 UTC');
         $new = strtotime('2026-06-10 12:00 UTC');
         $this->append('INBOX', self::mail('Ayse <ayse@ornek.com>', '=?UTF-8?B?' . base64_encode('Toplantı notları') . '?=', 'Robot kolu hazır'), false, $old);
-        $this->append('INBOX', self::mail('Can <can@ornek.com>', 'Fatura', 'Ekte çizelge var', 'multipart/mixed; boundary=x'), false, $new);
+        $this->append('INBOX', self::mail('Can <can@ornek.com>', 'Fatura', "--x\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nEkte çizelge var\r\n--x--", 'multipart/mixed; boundary=x'), false, $new);
         $this->store->close();
 
         $subjects = fn (\App\Models\SearchQuery $q): array => array_map(
