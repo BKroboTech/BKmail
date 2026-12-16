@@ -69,6 +69,7 @@ if (!function_exists('icon')) {
             'mail-open' => '<path d="M3 10l9-6 9 6v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M3 10l9 6 9-6"></path>',
             'alert' => '<path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.01"></path>',
             'trash' => '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path>',
+            'search' => '<circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.9-3.9"></path>',
             'clip' => '<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"></path>',
             'edit' => '<path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path>',
             'send' => '<path d="M21 3L10 14"></path><path d="M21 3l-7 18-4-7-7-4z"></path>',

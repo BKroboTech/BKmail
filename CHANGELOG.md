@@ -7,6 +7,19 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [0.7.0] - 2026-12-16
+
+### Eklendi
+- **Taslaklar:** yazılan mail 30 saniyede bir, sekme gizlenince ve sayfadan çıkarken Taslaklar
+  klasörüne kaydedilir; JavaScript yoksa "Taslak kaydet" düğmesiyle. Taslağı açınca alıcılar, metin,
+  ekler ve cevap / iletme bağlamı kaldığı yerden gelir. Başka bir programda yazılmış taslaklar da
+  açılır. Gönderilince taslak silinir; "Taslağı sil" ile elle de silinebilir.
+- **Arama:** liste ekranlarında arama alanı; gönderen, konu, içerik, tarih aralığı ve "yalnızca ekli
+  olanlar" filtreleri; bu klasörde ya da tüm klasörlerde (IMAP `SEARCH`, Türkçe karakterlerle).
+  Arama metni sunucuya literal olarak gönderilir; hiçbir sonuç saklanmaz.
+- Testler: taslak kaydı, yeniden açma, ekler, silme, arama ekranı; CI'da Dovecot'a karşı taslak
+  sürümleri ve `SEARCH`.
+
 ## [0.6.0] - 2026-12-16
 
 ### Eklendi
@@ -171,7 +184,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 - `CLAUDE.md`, `docs/SPEC.md` (teknik şartname), `docs/design/` (onaylı ekran taslakları).
 - `README.md` taslağı, MIT `LICENSE`, `VERSION`.
 
-[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.6.0...HEAD
+[Yayınlanmamış]: https://github.com/BKroboTech/BKmail/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/BKroboTech/BKmail/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/BKroboTech/BKmail/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/BKroboTech/BKmail/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/BKroboTech/BKmail/compare/v0.3.0...v0.4.0

@@ -37,6 +37,9 @@ final class MessageController extends MailController
             if ($folder === null || $message === null) {
                 return $this->missing();
             }
+            if ($folder->role === 'drafts') {
+                return Response::redirect(ComposeController::draftUrl($message->uid));
+            }
             if (!$message->seen) {
                 App::mail()->setFlag($folder->path, [$message->uid], 'seen', true);
                 $message->seen = true;

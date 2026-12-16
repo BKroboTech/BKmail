@@ -8,6 +8,7 @@ use App\Core\Logger;
 use App\Models\Folder;
 use App\Models\MessagePage;
 use App\Models\MessageSummary;
+use App\Models\SearchQuery;
 use Throwable;
 use Webklex\PHPIMAP\Client;
 use Webklex\PHPIMAP\ClientManager;
@@ -106,8 +107,52 @@ final class ImapMailStore implements MailStore
             'flagged' => ['FLAGGED'],
             default => ['ALL'],
         };
-        $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($criteria)->data(), 'SEARCH');
-        $uids = array_values(array_filter(array_map('intval', is_array($found) ? $found : []), static fn (int $u): bool => $u > 0));
+        return $this->page($criteria, $page, $size);
+    }
+
+    public function search(string $folder, SearchQuery $query, int $page, int $size): MessagePage
+    {
+        $this->select($folder);
+        $result = $this->page(self::criteria($query), $page, $size);
+
+        return $result;
+    }
+
+    /**
+     * IMAP SEARCH keys of a query; keys are combined with AND by the server.
+     *
+     * @return list<string|array{0: string, 1: string}>
+     */
+    public static function criteria(SearchQuery $query): array
+    {
+        $keys = ['CHARSET', 'UTF-8'];
+        if ($query->text !== '') {
+            $text = self::literal($query->text);
+            array_push($keys, 'OR', 'OR', 'FROM', $text, 'SUBJECT', $text, 'BODY', $text);
+        }
+        foreach (['FROM' => $query->from, 'SUBJECT' => $query->subject, 'BODY' => $query->body] as $key => $value) {
+            if ($value !== '') {
+                array_push($keys, $key, self::literal($value));
+            }
+        }
+        if ($query->since !== null) {
+            array_push($keys, 'SINCE', $query->since->format('j-M-Y'));
+        }
+        if ($query->until !== null) {
+            array_push($keys, 'BEFORE', $query->until->modify('+1 day')->format('j-M-Y'));
+        }
+        if ($query->attachment) {
+            array_push($keys, 'HEADER', 'Content-Type', '"multipart/mixed"');
+        }
+
+        return count($keys) > 2 ? $keys : ['ALL'];
+    }
+
+    /** @param list<string|array{0: string, 1: string}> $criteria of the selected folder */
+    private function page(array $criteria, int $page, int $size): MessagePage
+    {
+        $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($criteria)->validatedData(), 'SEARCH');
+        $uids = self::uids($found);
         rsort($uids);
         $total = count($uids);
         $pageUids = array_slice($uids, max(0, ($page - 1) * $size), $size);
@@ -207,14 +252,43 @@ final class ImapMailStore implements MailStore
         }
     }
 
-    public function append(string $folder, string $raw, bool $seen = true): void
+    public function append(string $folder, string $raw, bool $seen = true, bool $draft = false): void
     {
         $raw = (string) preg_replace("/\r?\n/", "\r\n", $raw);
+        $flags = [...($seen ? ['\\Seen'] : []), ...($draft ? ['\\Draft'] : [])];
         $this->run(
-            fn (ImapProtocol $imap): mixed => $imap->appendMessage($folder, $raw, $seen ? ['\\Seen'] : [], null)->validatedData(),
+            fn (ImapProtocol $imap): mixed => $imap->appendMessage($folder, $raw, $flags, null)->validatedData(),
             'APPEND',
             MailStoreException::FOLDER
         );
+        $this->selected = null; // the next command re-selects and sees the new message
+    }
+
+    public function findByHeader(string $folder, string $header, string $value): array
+    {
+        $this->select($folder);
+        $tokens = ['HEADER', $header, self::literal($value)];
+        $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($tokens)->data(), 'SEARCH');
+        $uids = self::uids($found);
+        sort($uids);
+
+        return $uids;
+    }
+
+    /**
+     * A search string sent as an IMAP literal: any bytes, nothing to escape.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function literal(string $value): array
+    {
+        return ['{' . strlen($value) . '}', $value];
+    }
+
+    /** @return list<int> */
+    private static function uids(mixed $found): array
+    {
+        return array_values(array_filter(array_map('intval', is_array($found) ? $found : []), static fn (int $u): bool => $u > 0));
     }
 
     public function recipients(string $folder, int $limit): array

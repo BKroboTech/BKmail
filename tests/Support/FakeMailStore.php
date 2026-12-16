@@ -7,6 +7,7 @@ namespace Tests\Support;
 use App\Models\Folder;
 use App\Models\MessagePage;
 use App\Models\MessageSummary;
+use App\Models\SearchQuery;
 use App\Services\MailStore;
 use App\Services\MailStoreException;
 
@@ -112,6 +113,24 @@ final class FakeMailStore implements MailStore
         return new MessagePage(array_slice($list, ($page - 1) * $size, $size), count($list), $page, $size);
     }
 
+    public function search(string $folder, SearchQuery $query, int $page, int $size): MessagePage
+    {
+        $this->hit('search ' . $folder);
+        $has = static fn (string $haystack, string $needle): bool => $needle === '' || mb_stripos($haystack, $needle) !== false;
+        $list = array_filter($this->folder($folder), static fn (MessageSummary $m): bool => ($query->text === ''
+                || $has($m->fromName . ' ' . $m->fromEmail, $query->text) || $has($m->subject, $query->text) || $has($m->preview, $query->text))
+            && $has($m->fromName . ' ' . $m->fromEmail, $query->from)
+            && $has($m->subject, $query->subject)
+            && $has($m->preview, $query->body)
+            && ($query->since === null || $m->date >= $query->since->getTimestamp())
+            && ($query->until === null || $m->date < $query->until->modify('+1 day')->getTimestamp())
+            && (!$query->attachment || $m->attachment));
+        krsort($list);
+        $list = array_values($list);
+
+        return new MessagePage(array_slice($list, ($page - 1) * $size, $size), count($list), $page, $size);
+    }
+
     public function setFlag(string $folder, array $uids, string $flag, bool $on): void
     {
         $this->hit('flag ' . $folder . ' ' . $flag . ' ' . ($on ? '+' : '-') . ' ' . implode(',', $uids));
@@ -162,9 +181,24 @@ final class FakeMailStore implements MailStore
         }
     }
 
-    public function append(string $folder, string $raw, bool $seen = true): void
+    public function findByHeader(string $folder, string $header, string $value): array
     {
-        $this->hit('append ' . $folder);
+        $this->hit('find ' . $folder . ' ' . $header);
+        $uids = [];
+        foreach (array_keys($this->folder($folder)) as $uid) {
+            $headers = \App\Services\MailHeader::parse(explode("\n\n", str_replace("\r\n", "\n", $this->raws[$folder][$uid] ?? ''), 2)[0]);
+            if (str_contains($headers[strtolower($header)] ?? "\0", $value)) {
+                $uids[] = $uid;
+            }
+        }
+        sort($uids);
+
+        return $uids;
+    }
+
+    public function append(string $folder, string $raw, bool $seen = true, bool $draft = false): void
+    {
+        $this->hit('append ' . $folder . ($draft ? ' draft' : ''));
         $this->folder($folder);
         $this->addRaw($folder, $raw, $seen);
     }

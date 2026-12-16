@@ -23,6 +23,15 @@ $heading = $tab === 'starred' ? t('nav.starred') : $folder->label();
   <a class="icon-btn" href="<?= e($listUrl) ?>" aria-label="<?= e(t('inbox.refresh')) ?>" title="<?= e(t('inbox.refresh')) ?>" data-refresh><?= icon('refresh', 22) ?></a>
 </header>
 
+<form class="search-form search-form--inline" method="get" action="/search" role="search">
+  <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
+  <div class="search-field">
+    <?= icon('search', 20) ?>
+    <label class="sr-only" for="search-q"><?= e(t('search.placeholder')) ?></label>
+    <input id="search-q" name="q" type="search" maxlength="200" placeholder="<?= e(t('search.placeholder')) ?>">
+  </div>
+</form>
+
 <?php if ($notice !== null): ?>
   <p class="toast" role="status" data-toast><?= e(t('mail.done.' . $notice['key'], ['count' => $notice['count']])) ?></p>
 <?php endif; ?>

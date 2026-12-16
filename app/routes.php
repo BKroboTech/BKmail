@@ -6,6 +6,7 @@ use App\Controllers\AuthController;
 use App\Controllers\ComposeController;
 use App\Controllers\MailboxController;
 use App\Controllers\MessageController;
+use App\Controllers\SearchController;
 use App\Controllers\SettingsController;
 use App\Http\Router;
 
@@ -24,6 +25,7 @@ return static function (Router $r): void {
     $r->get('/starred', [MailboxController::class, 'starred']);
     $r->get('/mail/status', [MailboxController::class, 'status']);
     $r->post('/mail/action', [MailboxController::class, 'action']);
+    $r->get('/search', [SearchController::class, 'index']);
     $r->get('/message', [MessageController::class, 'show']);
     $r->get('/message/body', [MessageController::class, 'body']);
     $r->get('/message/attachment', [MessageController::class, 'attachment']);
@@ -31,6 +33,8 @@ return static function (Router $r): void {
     $r->post('/message/images', [MessageController::class, 'allowImages']);
     $r->get('/compose', [ComposeController::class, 'show']);
     $r->post('/compose/send', [ComposeController::class, 'send']);
+    $r->post('/compose/draft', [ComposeController::class, 'saveDraft']);
+    $r->post('/compose/discard', [ComposeController::class, 'discard']);
     $r->get('/compose/contacts', [ComposeController::class, 'contacts']);
     $r->post('/settings/signature', [SettingsController::class, 'signature']);
     $r->get('/settings', [SettingsController::class, 'index']);
