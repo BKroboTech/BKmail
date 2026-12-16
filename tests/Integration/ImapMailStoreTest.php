@@ -215,6 +215,7 @@ final class ImapMailStoreTest extends TestCase
         $this->append($this->folder, $head('=?UTF-8?B?' . base64_encode('Ayşe Yılmaz') . '?= <ayse@ornek.com>', 'ece@ornek.com'));
         $this->append($this->folder, $head('can@ornek.com', 'ayse@ornek.com'));
 
+        $this->store->close(); // a fresh SELECT sees what the seeding connection appended
         $emails = array_column($this->store->recipients($this->folder, 2), 'email');
         self::assertSame(['can@ornek.com', 'ayse@ornek.com', 'ece@ornek.com'], $emails);
         self::assertContains('en-eski@ornek.com', array_column($this->store->recipients($this->folder, 200), 'email'));
