@@ -271,7 +271,7 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 - **v0.7.0 ayrıntıları (taslaklar):**
   - Kayıt `POST /compose/draft`: JavaScript ile form değiştiyse ve boş değilse 30 saniyede bir, sekme gizlenince ve sayfadan çıkarken; JavaScript yoksa "Taslak kaydet" düğmesiyle. Son kayıt saati yazma ekranında gösterilir.
   - Taslak, Taslak klasörüne `\Seen \Draft` ile `APPEND` edilen normal bir maildir. Aynı taslağın sürümleri `X-BKmail-Draft` başlığındaki rastgele anahtarla tanınır; yeni sürüm yazıldıktan **sonra** eskileri kalıcı silinir (Çöp'e gitmez). Yazıldığı gibi alıcı alanları, mod (cevap / iletme), orijinal mailin adresi ve alıntı seçimi `X-BKmail-Compose` başlığında tutulur; bu başlıklar gönderilen maile girmez. Veritabanına ya da diske taslak yazılmaz.
-  - Taslak klasöründeki bir maili açmak yazma ekranını açar (`/compose?folder=…&draft=UID`): alanlar, gövde, ekler ve cevap / iletme bağlamı kaldığı yerden gelir. Başka bir programda yazılmış taslaklar da açılır; kaydedilince o taslağın yerine geçer.
+  - Taslak klasöründeki bir maili açmak yazma ekranını açar (`/compose?draft=UID`): alanlar, gövde, ekler ve cevap / iletme bağlamı kaldığı yerden gelir. Başka bir programda yazılmış taslaklar da açılır; kaydedilince o taslağın yerine geçer.
   - Ekler taslağa kaydedilir: yeni seçilen dosya bir kez yüklenir, sonraki kayıtlarda sunucu onu önceki taslak sürümünden alır. Sayfadan çıkarken yapılan kayıt dosya yüklemez.
   - Mail gönderilince taslağın bütün sürümleri silinir. Yazma ekranındaki "Taslağı sil" düğmesi onay sorup taslağı kalıcı siler.
   - Taslak klasörü yoksa kayıt yapılmaz ve yazma ekranında bildirilir; gönderim etkilenmez.
