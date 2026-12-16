@@ -327,6 +327,32 @@ final class ImapMailStore implements MailStore
         return $list;
     }
 
+    public function quota(): ?array
+    {
+        try {
+            $lines = $this->connection()->requestAndResponse('GETQUOTAROOT', ['INBOX'], true)->data();
+        } catch (\Throwable) {
+            return null; // no QUOTA extension
+        }
+
+        return self::parseQuota($lines);
+    }
+
+    /**
+     * @param mixed $lines raw response lines of GETQUOTAROOT
+     * @return array{used: int, limit: int}|null
+     */
+    public static function parseQuota(mixed $lines): ?array
+    {
+        foreach (is_array($lines) ? $lines : [] as $line) {
+            if (is_string($line) && preg_match('/^QUOTA\b.*\bSTORAGE (\d+) (\d+)/i', $line, $m) === 1 && (int) $m[2] > 0) {
+                return ['used' => (int) $m[1], 'limit' => (int) $m[2]];
+            }
+        }
+
+        return null;
+    }
+
     public function close(): void
     {
         if ($this->client !== null) {

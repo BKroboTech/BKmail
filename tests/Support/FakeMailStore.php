@@ -29,6 +29,15 @@ final class FakeMailStore implements MailStore
     public array $calls = [];
     public ?string $failWith = null;
     public int $closed = 0;
+    /** @var array{used: int, limit: int}|null */
+    public ?array $quota = null;
+
+    public function quota(): ?array
+    {
+        $this->hit('quota');
+
+        return $this->quota;
+    }
 
     /** @param list<Folder>|null $folders */
     public function __construct(?array $folders = null)
