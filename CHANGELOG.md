@@ -7,6 +7,20 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [0.8.0] - 2026-12-16
+
+### Eklendi
+- **Ayarlar ekranı:** sayfa başına mail (25 / 50 / 100), oturum zaman aşımı (15 / 30 / 60 dk), imza,
+  dış resimleri gösterilen gönderenler listesi, Hakkında (sürüm).
+- **Açık oturumlar:** hatırlanan cihazlar tek tek kaldırılır, "Tüm oturumları kapat" bütün
+  cihazlardaki oturumları sonlandırır; son 10 giriş olayı listelenir.
+- **Masaüstü düzeni:** 1024 px ve üstünde klasörler | mail listesi | okuma alanı. Okunmamış sayıları,
+  sunucu bildiriyorsa kota; sütun genişlikleri ayarlanır ve tarayıcıda hatırlanır.
+- **Klavye kısayolları:** `c` yeni mail, `r` cevapla, `a` tümünü cevapla, `f` ilet, `e` / `Del` sil,
+  `j` / `k` sonraki / önceki, `/` ara, `?` kısayol listesi.
+- Migration `003_session_settings.sql` (güncellemede kendiliğinden uygulanır).
+- Testler: ayarlar, cihaz kaldırma, tüm oturumları kapatma, zaman aşımı, masaüstü uç noktaları.
+
 ## [0.7.0] - 2026-12-16
 
 ### Eklendi
