@@ -1,7 +1,7 @@
 # Git ve sürüm düzeni
 
 **BKroboTech standardı.** Tüm BKroboTech projeleri (BKmail, BKtiroid, BKhealth, BKstok) aynı düzeni izler.
-English: [GIT_WORKFLOW.en.md](GIT_WORKFLOW.en.md)
+English: [GIT_WORKFLOW.en.md](GIT_WORKFLOW.en.md) · Deutsch: [GIT_WORKFLOW.de.md](GIT_WORKFLOW.de.md)
 
 ## Kavramlar
 
@@ -94,9 +94,15 @@ Release metni `CHANGELOG.md`'deki ilgili bölümden üretilir. Başlık: `<Proje
 
 ## Her depoda bulunması gerekenler
 
-`README.md` (+ `README.en.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog, Türkçe),
-`VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md`, `.gitignore`, `.gitleaks.toml`,
+`README.md` (+ `README.en.md`, `README.de.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog, Türkçe),
+`VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md` (her biri TR/EN/DE), `.gitignore`, `.gitleaks.toml`,
 `.github/workflows/ci.yml` ve `release.yml`.
+
+## Diller
+
+Her proje **Türkçe (varsayılan), İngilizce ve Almanca** yayınlanır: arayüz (`lang/tr.json`, `lang/en.json`,
+`lang/de.json`) ve belgeler (`*.md`, `*.en.md`, `*.de.md`). Bir test, tüm dil dosyalarının aynı anahtarlara
+sahip olduğunu denetler.
 
 ## Gizlilik
 

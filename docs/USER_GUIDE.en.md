@@ -1,6 +1,6 @@
 # BKmail user guide
 
-[Türkçe](USER_GUIDE.md)
+[Türkçe](USER_GUIDE.md) · [Deutsch](USER_GUIDE.de.md)
 
 ## Signing in
 Use your mail address and mail password. **Keep me signed in** remembers this device for 30 days; leave it off on a shared computer. Repeated wrong attempts lock sign-in for a while.

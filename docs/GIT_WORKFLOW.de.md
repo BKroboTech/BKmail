@@ -1,0 +1,116 @@
+# Git- und Versionsablauf
+
+**Der BKroboTech-Standard.** Alle BKroboTech-Projekte (BKmail, BKtiroid, BKhealth, BKstok) folgen demselben Ablauf.
+Türkçe: [GIT_WORKFLOW.md](GIT_WORKFLOW.md) · English: [GIT_WORKFLOW.en.md](GIT_WORKFLOW.en.md)
+
+## Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| **Commit** | Ein einzelner Eintrag, der dem Verlauf hinzugefügt wird. |
+| **Branch (Zweig)** | Eine parallele Arbeitslinie, die den Hauptcode nicht stört. |
+| **`main`** | Nur **veröffentlichter, stabiler** Code. Jede Spitze davon ist ein Release. |
+| **`develop`** | Hier entsteht das nächste Release. Getestet, noch nicht veröffentlicht. |
+| **`feature/…`** | Arbeitszweig für ein Release. Wird in `develop` gemergt und dann gelöscht. |
+| **Tag** | Feste Versionsmarke an einem Commit (`v1.2.0`). |
+| **Release** | Die Seite des Tags auf GitHub: Versionshinweise und ladbares Paket. |
+
+## Ablauf
+
+```
+feature/vX.Y.Z-name → develop → main → Tag vX.Y.Z → Release
+   (hier arbeiten)   (--no-ff) (--no-ff) (annotiert)  (baut die CI)
+```
+
+1. Von `develop` einen Zweig abzweigen: `feature/vX.Y.Z-kurzer-name`.
+2. Kleine, sinnvolle Commits (Format unten).
+3. Sind Tests grün und `CHANGELOG.md` sowie `VERSION` aktuell, mit `--no-ff` nach `develop` mergen.
+4. Nach Freigabe durch den Entwickler `develop` nach `main` mergen, wieder mit `--no-ff`.
+5. Auf `main` einen annotierten Tag setzen und pushen. Die CI baut das Release.
+6. Den gemergten `feature/*`-Zweig löschen (lokal und auf GitHub). Verlauf und Tags bleiben.
+
+## Zweignamen
+
+| Art | Format | Beispiel |
+|---|---|---|
+| Release / Funktion | `feature/vX.Y.Z-kurzer-name` | `feature/v1.1.0-push` |
+| Doku, Wartung | `feature/docs-name`, `feature/chore-name` | `feature/docs-git-workflow` |
+| Fehlerbehebung | `fix/kurzer-name` | `fix/login-redirect` |
+| Dringender Patch | `hotfix/vX.Y.Z-name` | `hotfix/v1.0.1-session` |
+
+`hotfix/…` zweigt von `main` ab und wird in `main` und `develop` gemergt.
+Zweignamen sind kleingeschrieben, mit Bindestrichen, auf Englisch.
+
+## Commit-Format
+
+[Conventional Commits](https://www.conventionalcommits.org/): `typ(bereich): zusammenfassung`
+
+- Typen: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `ci`, `build`, `chore`.
+- Imperativ, kleingeschrieben, ohne Schlusspunkt; Commit-Nachrichten sind auf Englisch.
+- Release-Commit: `chore(release): vX.Y.Z` (nur `VERSION` + `CHANGELOG.md`).
+- Merge-Nachricht: `Merge feature/vX.Y.Z-name: vX.Y.Z kurze Zusammenfassung`.
+- Als Autor-E-Mail dient immer die GitHub-`noreply`-Adresse.
+
+## Versionsnummern
+
+[Semantische Versionierung](https://semver.org/lang/de/): `MAJOR.MINOR.PATCH`
+
+- Fehlerbehebung → PATCH (`1.0.1`)
+- Abwärtskompatible neue Funktion → MINOR (`1.1.0`)
+- Inkompatible Änderung → MAJOR (`2.0.0`)
+
+Die Version steht an **einer Stelle**: in der Datei `VERSION` im Stammverzeichnis. Das Projektgerüst beginnt bei `v0.0.0`.
+Tags sind immer **annotiert**: `git tag -a vX.Y.Z -m "vX.Y.Z - Zusammenfassung"`.
+
+## Release-Checkliste
+
+- [ ] Tests und statische Analyse grün, CI grün.
+- [ ] `CHANGELOG.md` und `VERSION` aktuell.
+- [ ] Prüfung auf persönliche Daten sauber (siehe unten).
+- [ ] Zusammenfassung und manuelle Testschritte dem Entwickler vorgelegt, **Freigabe erhalten**.
+- [ ] `develop` → `main` (`--no-ff`), annotierter Tag, Push.
+- [ ] Die CI hat das Release gebaut: Paket (`.zip`) und `.sha256` angehängt.
+- [ ] Gemergter `feature/*`-Zweig gelöscht.
+
+## Vorlage für Versionshinweise
+
+Der Release-Text wird aus dem passenden Abschnitt von `CHANGELOG.md` erzeugt. Titel: `<Projekt> vX.Y.Z`.
+
+```markdown
+## Highlights
+- 2–4 Zeilen für Anwender.
+
+## Hinzugefügt / Geändert / Behoben / Sicherheit
+(Überschriften nach Keep a Changelog; nur die zutreffenden)
+
+## Installation
+- Neuinstallation: `bkmail-X.Y.Z.zip` laden, `docs/INSTALL.de.md` folgen.
+- Aktualisierung: Dateien hochladen; die Datenbank aktualisiert sich selbst.
+- Prüfen: `sha256sum -c bkmail-X.Y.Z.zip.sha256`
+
+## Bekannte Einschränkungen
+- Nur falls vorhanden; sonst diese Überschrift weglassen.
+```
+
+## Jedes Repository enthält
+
+`README.md` (+ `README.en.md`, `README.de.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog),
+`VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md` (jeweils TR/EN/DE), `.gitignore`, `.gitleaks.toml`,
+`.github/workflows/ci.yml` und `release.yml`.
+
+## Sprachen
+
+Jedes Projekt erscheint auf **Türkisch (Standard), Englisch und Deutsch**: Benutzeroberfläche
+(`lang/tr.json`, `lang/en.json`, `lang/de.json`) und Dokumentation (`*.md`, `*.en.md`, `*.de.md`).
+Ein Test stellt sicher, dass alle Sprachdateien dieselben Schlüssel haben.
+
+## Datenschutz
+
+Ob das Repository öffentlich ist oder nicht: Arbeiten Sie, **als wäre es öffentlich**.
+
+- Nie im Repository: echte Domainnamen, Server-/Hostingnamen, private E-Mail-Adressen, Passwörter, Schlüssel,
+  `config/config.php`, `.env`, FTP-Daten, echte Nutzerdaten, lokale Pfade des Entwicklers.
+- Beispiele verwenden nur `example.com`, `ornek.com` und erfundene Personen.
+- Einzige Ausnahme: eine **offizielle Kontaktadresse**, veröffentlicht in README und `SECURITY.md`.
+- Der Ordner `local/` wird nie committet; sein Inhalt gehört nie in Code, Doku, Changelog oder Commit-Nachrichten.
+- Vor der Veröffentlichung wird der gesamte Verlauf geprüft (Dateinamen, Commit-Nachrichten, Autor-E-Mails).

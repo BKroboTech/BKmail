@@ -1,0 +1,44 @@
+# BKmail-Benutzerhandbuch
+
+[Türkçe](USER_GUIDE.md) · [English](USER_GUIDE.en.md)
+
+## Anmelden
+Verwenden Sie Ihre Mailadresse und Ihr Mailpasswort. **Auf diesem Gerät angemeldet bleiben** merkt sich das Gerät 30 Tage; lassen Sie es an einem gemeinsam genutzten Computer aus. Mehrere falsche Versuche sperren die Anmeldung für eine Weile.
+
+## Zum Smartphone hinzufügen
+- **iPhone:** BKmail in Safari öffnen → Teilen → **Zum Home-Bildschirm**.
+- **Android:** in Chrome öffnen → Menü → **App installieren**.
+
+## Nachrichten
+- Die orange Karte zeigt die Zahl ungelesener Nachrichten; Sie können Ungelesenes auflisten oder alles als gelesen markieren.
+- Tippen Sie auf **Auswählen**, um mehrere Nachrichten zu bearbeiten. Auf dem Smartphone können Sie auch eine Zeile wischen.
+- Gelöschte Nachrichten landen im Papierkorb. Das Löschen aus dem Papierkorb ist endgültig und fragt vorher nach.
+- Externe Bilder sind blockiert. Zeigen Sie sie einmal oder immer für einen Absender; diese Liste pflegen Sie in den Einstellungen.
+
+## Schreiben
+- **+** öffnet eine neue Nachricht. Antworten, Allen antworten und Weiterleiten finden Sie unter einer geöffneten Nachricht.
+- Entwürfe werden beim Schreiben automatisch gespeichert; setzen Sie im Ordner **Entwürfe** fort.
+- Nach **Senden** haben Sie 5 Sekunden zum Rückgängigmachen.
+- Ihre Signatur schreiben Sie unter **Einstellungen → Signatur**.
+
+## Suche
+Tippen Sie in das Feld über der Liste. Die Suche läuft auf Ihrem Mailserver.
+
+## Einstellungen
+Design, Sprache, Nachrichten pro Seite, Sitzungs-Zeitlimit, Signatur, Bilderfreigaben. In der Sitzungsansicht entfernen Sie gespeicherte Geräte, melden sich überall ab und prüfen die letzten Anmeldungen.
+
+## Tastenkürzel (Desktop)
+
+| Taste | Aktion |
+|---|---|
+| `c` | Neue Nachricht |
+| `r` / `a` / `f` | Antworten / Allen antworten / Weiterleiten |
+| `e` oder `Entf` | Löschen |
+| `j` / `k` | Nächste / vorherige Nachricht |
+| `/` | Suche |
+| `?` | Liste der Tastenkürzel |
+
+Tastenkürzel schalten Sie unter **Einstellungen → Tastenkürzel** ab.
+
+## Wenn Sie offline sind
+BKmail speichert keine Mails auf dem Gerät; ohne Verbindung sehen Sie eine Offline-Seite.
