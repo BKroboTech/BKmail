@@ -1,7 +1,7 @@
 <p align="center"><img src="public_html/assets/icons/icon-192.png" width="96" height="96" alt="BKmail ikonu"></p>
 <h1 align="center"><strong>BK</strong>mail</h1>
 <p align="center"><strong>Kendi alan adın için webmail</strong><br><em>by BKroboTech</em></p>
-<p align="center"><strong>Türkçe</strong> · <a href="README.en.md">English</a></p>
+<p align="center"><strong>Türkçe</strong> · <a href="README.en.md">English</a> · <a href="README.de.md">Deutsch</a></p>
 
 BKmail, kendi alan adındaki posta kutuları (ör. `info@ornek.com`) için kendi hostingine kurduğun bir
 webmail uygulamasıdır. Hostingin hazır webmail'inin yerine kullanılır; telefonda ana ekrana eklenip
@@ -42,6 +42,7 @@ SSH, Composer, Node.js ve zamanlanmış görev (cron) gerekmez.
 - [Kurulum rehberi](docs/INSTALL.md): DirectAdmin, cPanel, Plesk, güncelleme, sorun giderme
 - [Kullanım kılavuzu](docs/USER_GUIDE.md)
 - [Değişiklikler](CHANGELOG.md) · [Teknik şartname](docs/SPEC.md) · [Git ve sürüm düzeni](docs/GIT_WORKFLOW.md)
+- [Güvenlik açığı bildirimi](SECURITY.md)
 
 ## Sık sorulanlar
 
@@ -58,6 +59,10 @@ SSH, Composer, Node.js ve zamanlanmış görev (cron) gerekmez.
 - Mail içeriği sunucuda veya tarayıcı önbelleğinde saklanmaz.
 - Dış resimler (takip pikselleri) sen izin verene kadar yüklenmez.
 - Harici CDN, analitik veya izleme kodu yok; yazı tipleri ve kütüphaneler yerel.
+
+## İletişim
+
+Sorular ve öneriler için [GitHub Issues](https://github.com/BKroboTech/BKmail/issues) veya [info@bahadirkondur.com](mailto:info@bahadirkondur.com). Güvenlik açıkları için [SECURITY.md](SECURITY.md).
 
 ## Geliştirici
 

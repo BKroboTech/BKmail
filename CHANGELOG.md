@@ -7,6 +7,21 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.0.1] - 2026-12-20
+
+Almanca dil desteği, belgeler ve ortak BKroboTech git düzeni.
+
+### Eklendi
+- Arayüz Almancası (`lang/de.json`); kurulum sihirbazında, girişte ve ayarlarda dil seçiciye DE eklendi.
+- Almanca belgeler: `README.de.md`, `docs/INSTALL.de.md`, `docs/USER_GUIDE.de.md`, `docs/GIT_WORKFLOW.de.md`.
+- `SECURITY.md` (TR / EN / DE): güvenlik açığı bildirimi için tek resmî iletişim adresi.
+- `docs/GIT_WORKFLOW.md` (+ `.en.md`, `.de.md`): dal adları, commit biçimi, release notu şablonu, sürüm kontrol listesi.
+
+### Değişti
+- Dil dosyası testleri tüm diller için aynı anahtarları ve yer tutucuları denetliyor.
+- Dosya boyutlarında ondalık ayırıcı Almanca için virgül.
+- SPEC §17: tek resmî iletişim adresi, gizlilik kuralının bilinçli istisnasıdır.
+
 ## [1.0.0] - 2026-12-16
 
 İlk kararlı sürüm.

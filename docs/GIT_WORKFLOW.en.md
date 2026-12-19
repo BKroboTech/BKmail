@@ -1,7 +1,7 @@
 # Git and versioning workflow
 
 **The BKroboTech standard.** All BKroboTech projects (BKmail, BKtiroid, BKhealth, BKstok) follow the same workflow.
-Türkçe: [GIT_WORKFLOW.md](GIT_WORKFLOW.md)
+Türkçe: [GIT_WORKFLOW.md](GIT_WORKFLOW.md) · Deutsch: [GIT_WORKFLOW.de.md](GIT_WORKFLOW.de.md)
 
 ## Concepts
 
@@ -94,9 +94,15 @@ The release text is generated from the matching `CHANGELOG.md` section. Title: `
 
 ## Every repository must contain
 
-`README.md` (+ `README.en.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog),
-`VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md`, `.gitignore`, `.gitleaks.toml`,
+`README.md` (+ `README.en.md`, `README.de.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog),
+`VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md` (each in TR/EN/DE), `.gitignore`, `.gitleaks.toml`,
 `.github/workflows/ci.yml` and `release.yml`.
+
+## Languages
+
+Every project ships in **Turkish (default), English and German**: the interface (`lang/tr.json`,
+`lang/en.json`, `lang/de.json`) and the documentation (`*.md`, `*.en.md`, `*.de.md`). A test checks that
+all language files have the same keys.
 
 ## Privacy
 

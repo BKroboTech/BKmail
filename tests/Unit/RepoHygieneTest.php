@@ -19,6 +19,9 @@ final class RepoHygieneTest extends TestCase
     private const ALLOWED_MAIL = '/@(([a-z0-9-]+\.)*ornek\.com|([a-z0-9-]+\.)*example\.(com|org|net)|users\.noreply\.github\.com)$/i';
 
     /** Binary-ish or third-party paths that are not scanned for content. */
+    /** The one published contact address (SPEC §17), allowed only in these files. */
+    private const PUBLIC_CONTACT = 'info@bahadirkondur.com';
+    private const CONTACT_FILES = '#^(README(\.[a-z]{2})?\.md|SECURITY\.md|tests/Unit/RepoHygieneTest\.php)$#';
     private const SKIP = '#^(composer\.lock|public_html/assets/(fonts|icons|img)/)#';
 
     private static function root(): string
@@ -94,6 +97,9 @@ final class RepoHygieneTest extends TestCase
             }
             if (preg_match('/-----BEGIN [A-Z ]*PRIVATE KEY-----/', $text) === 1) {
                 $problems[] = $f . ': private key block';
+            }
+            if (preg_match(self::CONTACT_FILES, $f) === 1) {
+                $text = str_ireplace(self::PUBLIC_CONTACT, 'contact@example.com', $text);
             }
             if (preg_match_all('/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/', $text, $m) > 0) {
                 foreach (array_unique($m[0]) as $mail) {

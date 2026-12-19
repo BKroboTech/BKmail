@@ -1,7 +1,7 @@
 <p align="center"><img src="public_html/assets/icons/icon-192.png" width="96" height="96" alt="BKmail icon"></p>
 <h1 align="center"><strong>BK</strong>mail</h1>
 <p align="center"><strong>Self-hosted webmail for your own domain</strong><br><em>by BKroboTech</em></p>
-<p align="center"><a href="README.md">Türkçe</a> · <strong>English</strong></p>
+<p align="center"><a href="README.md">Türkçe</a> · <strong>English</strong> · <a href="README.de.md">Deutsch</a></p>
 
 BKmail is a webmail app you install on your own hosting, for mailboxes on your own domain
 (e.g. `info@example.com`). It replaces the webmail that comes with your hosting and can be added
@@ -24,7 +24,7 @@ to a phone's home screen.
 - Compose, reply, forward, attachments, signature, 5-second undo send.
 - Auto-saved drafts and search.
 - Three-column desktop layout and keyboard shortcuts.
-- PWA with light / dark theme, in Turkish and English.
+- PWA with light / dark theme, in Turkish, English and German.
 - See remembered devices, sign out everywhere, review recent sign-ins.
 
 ## Install
@@ -42,6 +42,7 @@ No SSH, Composer, Node.js or cron job needed.
 - [Installation guide](docs/INSTALL.en.md): DirectAdmin, cPanel, Plesk, updating, troubleshooting
 - [User guide](docs/USER_GUIDE.en.md)
 - [Changelog](CHANGELOG.md) (Turkish) · [Specification](docs/SPEC.md) (Turkish) · [Git and versioning workflow](docs/GIT_WORKFLOW.en.md)
+- [Reporting a vulnerability](SECURITY.md)
 
 ## FAQ
 
@@ -58,6 +59,10 @@ No SSH, Composer, Node.js or cron job needed.
 - Mail content is not stored by BKmail or in the browser cache.
 - Remote images (tracking pixels) stay blocked until you allow them.
 - No CDN, analytics or tracking; fonts and libraries are local.
+
+## Contact
+
+Questions and ideas: [GitHub Issues](https://github.com/BKroboTech/BKmail/issues) or [info@bahadirkondur.com](mailto:info@bahadirkondur.com). Security reports: see [SECURITY.md](SECURITY.md).
 
 ## Author
 

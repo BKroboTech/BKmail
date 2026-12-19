@@ -10,7 +10,7 @@ namespace App\Core;
  */
 final class I18n
 {
-    public const LOCALES = ['tr', 'en'];
+    public const LOCALES = ['tr', 'en', 'de'];
     public const FALLBACK = 'tr';
 
     /** @var array<string, array<string, string>> */
