@@ -60,6 +60,10 @@ SSH, Composer, Node.js ve zamanlanmış görev (cron) gerekmez.
 - Dış resimler (takip pikselleri) sen izin verene kadar yüklenmez.
 - Harici CDN, analitik veya izleme kodu yok; yazı tipleri ve kütüphaneler yerel.
 
+## İletişim
+
+Sorular ve öneriler için [GitHub Issues](https://github.com/BKroboTech/BKmail/issues) veya [info@bahadirkondur.com](mailto:info@bahadirkondur.com). Güvenlik açıkları için [SECURITY.md](SECURITY.md).
+
 ## Geliştirici
 
 Bahadır KONDUR · *by BKroboTech*

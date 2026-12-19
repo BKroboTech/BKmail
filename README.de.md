@@ -60,6 +60,10 @@ Kein SSH, Composer, Node.js oder Cronjob nötig.
 - Externe Bilder (Tracking-Pixel) bleiben blockiert, bis Sie sie erlauben.
 - Kein CDN, keine Analyse, kein Tracking; Schriften und Bibliotheken liegen lokal.
 
+## Kontakt
+
+Fragen und Ideen: [GitHub Issues](https://github.com/BKroboTech/BKmail/issues) oder [info@bahadirkondur.com](mailto:info@bahadirkondur.com). Sicherheitsmeldungen: siehe [SECURITY.md](SECURITY.md).
+
 ## Autor
 
 Bahadır KONDUR · *von BKroboTech*

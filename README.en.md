@@ -60,6 +60,10 @@ No SSH, Composer, Node.js or cron job needed.
 - Remote images (tracking pixels) stay blocked until you allow them.
 - No CDN, analytics or tracking; fonts and libraries are local.
 
+## Contact
+
+Questions and ideas: [GitHub Issues](https://github.com/BKroboTech/BKmail/issues) or [info@bahadirkondur.com](mailto:info@bahadirkondur.com). Security reports: see [SECURITY.md](SECURITY.md).
+
 ## Author
 
 Bahadır KONDUR · *by BKroboTech*
