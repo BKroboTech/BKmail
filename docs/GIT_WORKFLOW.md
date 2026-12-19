@@ -1,0 +1,110 @@
+# Git ve sürüm düzeni
+
+**BKroboTech standardı.** Tüm BKroboTech projeleri (BKmail, BKtiroid, BKhealth, BKstok) aynı düzeni izler.
+English: [GIT_WORKFLOW.en.md](GIT_WORKFLOW.en.md)
+
+## Kavramlar
+
+| Kavram | Anlamı |
+|---|---|
+| **Commit** | Geçmişe eklenen tek bir kayıt. |
+| **Branch (dal)** | Ana kodu bozmadan paralel çalışma hattı. |
+| **`main`** | Yalnızca **yayınlanmış, kararlı** kod. İçindeki her uç nokta bir sürümdür. |
+| **`develop`** | Sıradaki sürümün birleştirildiği hat. Test edilmiş, henüz yayınlanmamış iş. |
+| **`feature/…`** | Tek bir sürümün çalışma dalı. Bitince `develop`'a birleşir, sonra silinir. |
+| **Tag (etiket)** | Geçmişte belli bir commit'e yapıştırılmış sabit sürüm işareti (`v1.2.0`). |
+| **Release** | Tag'in GitHub'daki vitrini: sürüm notu ve indirilebilir paket. |
+
+## Akış
+
+```
+feature/vX.Y.Z-ad → develop → main → tag vX.Y.Z → release
+   (çalışılır)     (--no-ff)  (--no-ff) (açıklamalı)  (CI üretir)
+```
+
+1. `develop`'tan dal aç: `feature/vX.Y.Z-kisa-ad`.
+2. Küçük, anlamlı commit'ler at (aşağıdaki biçim).
+3. Testler yeşil, `CHANGELOG.md` ve `VERSION` güncel olunca `develop`'a `--no-ff` ile birleştir.
+4. Geliştirici onaylayınca `develop` → `main`, yine `--no-ff`.
+5. `main` üzerinde açıklamalı tag at ve gönder. Release'i CI üretir.
+6. Birleşen `feature/*` dalını sil (yerelde ve GitHub'da). Geçmiş ve tag'ler korunur.
+
+## Dal adları
+
+| Tür | Biçim | Örnek |
+|---|---|---|
+| Sürüm / özellik | `feature/vX.Y.Z-kisa-ad` | `feature/v1.1.0-push` |
+| Belge, bakım | `feature/docs-ad`, `feature/chore-ad` | `feature/docs-git-workflow` |
+| Hata düzeltme | `fix/kisa-ad` | `fix/login-redirect` |
+| Acil yama | `hotfix/vX.Y.Z-ad` | `hotfix/v1.0.1-session` |
+
+`hotfix/…` doğrudan `main`'den açılır, hem `main`'e hem `develop`'a birleşir.
+Dal adları küçük harf, kısa çizgiyle, İngilizcedir.
+
+## Commit biçimi
+
+[Conventional Commits](https://www.conventionalcommits.org/): `tür(alan): özet`
+
+- Türler: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `ci`, `build`, `chore`.
+- Özet emir kipinde, küçük harfle, noktasız; commit mesajı İngilizce.
+- Sürüm commit'i: `chore(release): vX.Y.Z` (yalnızca `VERSION` + `CHANGELOG.md`).
+- Birleştirme mesajı: `Merge feature/vX.Y.Z-ad: vX.Y.Z kısa özet`.
+- Yazar e-postası her zaman GitHub `noreply` adresidir.
+
+## Sürüm numarası
+
+[Semantik Sürümleme](https://semver.org/lang/tr/): `MAJOR.MINOR.PATCH`
+
+- Hata düzeltmesi → PATCH (`1.0.1`)
+- Geriye uyumlu yeni özellik → MINOR (`1.1.0`)
+- Geriye uyumsuz değişiklik → MAJOR (`2.0.0`)
+
+Sürüm **tek yerde** tutulur: kökteki `VERSION` dosyası. Depo iskeleti `v0.0.0` ile başlar.
+Tag her zaman **açıklamalı** olur: `git tag -a vX.Y.Z -m "vX.Y.Z - özet"`.
+
+## Sürüm kontrol listesi
+
+- [ ] Testler ve statik analiz yeşil, CI yeşil.
+- [ ] `CHANGELOG.md` ve `VERSION` güncel.
+- [ ] Kişisel bilgi taraması temiz (aşağıya bakın).
+- [ ] Geliştirici özeti ve elle test adımları paylaşıldı, **onay alındı**.
+- [ ] `develop` → `main` (`--no-ff`), açıklamalı tag, push.
+- [ ] CI release'i üretti: paket (`.zip`) ve `.sha256` ekli.
+- [ ] Birleşen `feature/*` dalı silindi.
+
+## Release notu şablonu
+
+Release metni `CHANGELOG.md`'deki ilgili bölümden üretilir. Başlık: `<Proje> vX.Y.Z`.
+
+```markdown
+## Öne çıkanlar
+- Tek cümlelik, kullanıcıya dönük 2–4 madde.
+
+## Eklendi / Değişti / Düzeltildi / Güvenlik
+(Keep a Changelog başlıkları; yalnızca dolu olanlar)
+
+## Kurulum
+- Yeni kurulum: `bkmail-X.Y.Z.zip` indir, `docs/INSTALL.md`'yi izle.
+- Güncelleme: dosyaları yükle; veritabanı kendiliğinden güncellenir.
+- Doğrulama: `sha256sum -c bkmail-X.Y.Z.zip.sha256`
+
+## Bilinen sınırlar
+- Varsa; yoksa bu başlık yazılmaz.
+```
+
+## Her depoda bulunması gerekenler
+
+`README.md` (+ `README.en.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog, Türkçe),
+`VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md`, `.gitignore`, `.gitleaks.toml`,
+`.github/workflows/ci.yml` ve `release.yml`.
+
+## Gizlilik
+
+Depo public olsun ya da olmasın, **herkese açıkmış gibi** çalışılır.
+
+- Depoya **girmez**: gerçek alan adı, sunucu/hosting adı, kişisel e-posta, şifre, anahtar,
+  `config/config.php`, `.env`, FTP bilgisi, gerçek kullanıcı verisi, geliştiricinin yerel yolları.
+- Örnekler yalnızca `example.com`, `ornek.com` ve uydurma kişilerle yazılır.
+- Tek istisna: README ve `SECURITY.md`'de yayınlanan **bir resmî iletişim adresi**.
+- `local/` klasörü git'e girmez; içeriği koda, belgeye, CHANGELOG'a ve commit mesajına yazılmaz.
+- Yayınlamadan önce tüm geçmiş taranır (dosya adları, commit mesajları, yazar e-postaları).

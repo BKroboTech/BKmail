@@ -32,6 +32,7 @@ Değişiklikler önce SPEC'e işlenir, sonra koda yansıtılır. Onaylı ekranla
 - Commit e-postası: GitHub `noreply` adresi (SPEC §17).
 - SemVer, **`v0.0.0`'dan başlar**; sürüm tek yerde: `VERSION`. Her sürümde git tag (`v0.x.0`).
 - CHANGELOG: Keep a Changelog, Türkçe.
+- Dal adları, commit biçimi, release notu şablonu ve sürüm kontrol listesi: **[docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md)** (tüm BKroboTech projeleri için ortak standart). Birleşen `feature/*` dalları silinir.
 
 ## Yol haritası (SPEC §14)
 v0.0.0 depo + iskelet ✔ · v0.1.0 çekirdek + kurulum sihirbazı ✔ · v0.2.0 güvenlik + giriş ✔ · v0.3.0 tasarım sistemi + tema + dil ✔

@@ -41,7 +41,7 @@ No SSH, Composer, Node.js or cron job needed.
 
 - [Installation guide](docs/INSTALL.en.md): DirectAdmin, cPanel, Plesk, updating, troubleshooting
 - [User guide](docs/USER_GUIDE.en.md)
-- [Changelog](CHANGELOG.md) (Turkish) · [Specification](docs/SPEC.md) (Turkish)
+- [Changelog](CHANGELOG.md) (Turkish) · [Specification](docs/SPEC.md) (Turkish) · [Git and versioning workflow](docs/GIT_WORKFLOW.en.md)
 
 ## FAQ
 
