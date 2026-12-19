@@ -41,7 +41,7 @@ SSH, Composer, Node.js ve zamanlanmış görev (cron) gerekmez.
 
 - [Kurulum rehberi](docs/INSTALL.md): DirectAdmin, cPanel, Plesk, güncelleme, sorun giderme
 - [Kullanım kılavuzu](docs/USER_GUIDE.md)
-- [Değişiklikler](CHANGELOG.md) · [Teknik şartname](docs/SPEC.md)
+- [Değişiklikler](CHANGELOG.md) · [Teknik şartname](docs/SPEC.md) · [Git ve sürüm düzeni](docs/GIT_WORKFLOW.md)
 
 ## Sık sorulanlar
 
