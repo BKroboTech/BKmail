@@ -5,6 +5,7 @@
   "common.language": "Language",
   "lang.tr": "Türkçe",
   "lang.en": "English",
+  "lang.de": "Deutsch",
   "error.404.title": "Page not found",
   "error.404.message": "The page you are looking for does not exist or has moved.",
   "error.405.title": "Request not allowed",
