@@ -176,7 +176,7 @@ final class SetupControllerTest extends TestCase
         self::assertStringNotContainsString('mail-secret', serialize($_SESSION), 'The test password is never stored');
 
         self::assertSame('/setup/4', $this->post(4, ['name' => '', 'lang' => 'tr', 'timezone' => 'Europe/Istanbul'])->header('Location'));
-        self::assertSame('/setup/4', $this->post(4, ['name' => 'BKmail', 'lang' => 'de', 'timezone' => 'Europe/Istanbul'])->header('Location'));
+        self::assertSame('/setup/4', $this->post(4, ['name' => 'BKmail', 'lang' => 'xx', 'timezone' => 'Europe/Istanbul'])->header('Location'));
         self::assertSame('/setup/5', $this->post(4, ['name' => 'Ofis Postası', 'lang' => 'en', 'timezone' => 'Europe/Berlin'])->header('Location'));
 
         $summary = $this->get(5)->body();

@@ -5,6 +5,7 @@
   "common.language": "Dil",
   "lang.tr": "Türkçe",
   "lang.en": "English",
+  "lang.de": "Deutsch",
   "error.404.title": "Sayfa bulunamadı",
   "error.404.message": "Aradığın sayfa yok ya da taşınmış.",
   "error.405.title": "İzin verilmeyen istek",

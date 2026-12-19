@@ -1,6 +1,6 @@
 # BKmail installation guide
 
-[Türkçe](INSTALL.md)
+[Türkçe](INSTALL.md) · [Deutsch](INSTALL.de.md)
 
 Examples use the domain `example.com` and `mail.example.com` for BKmail. Replace them with your own.
 

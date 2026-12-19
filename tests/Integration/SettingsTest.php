@@ -113,9 +113,9 @@ final class SettingsTest extends TestCase
         return count((new AuditLog($this->db))->recent(self::EMAIL, 100, [$event]));
     }
 
-    public function testEveryPageRendersInBothLanguages(): void
+    public function testEveryPageRendersInAllLanguages(): void
     {
-        foreach (['tr', 'en'] as $lang) {
+        foreach (['tr', 'en', 'de'] as $lang) {
             $this->send('GET', '/settings?lang=' . $lang);
             foreach (['', '/signature', '/images', '/security', '/about'] as $page) {
                 $response = $this->send('GET', '/settings' . $page);

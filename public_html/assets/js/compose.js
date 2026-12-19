@@ -395,5 +395,5 @@ function formatSize(bytes) {
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1; }
   const number = value >= 10 ? Math.round(value) : value.toFixed(1);
-  return `${String(number).replace('.', document.documentElement.lang === 'tr' ? ',' : '.')} ${units[unit]}`;
+  return `${String(number).replace('.', ['tr', 'de'].includes(document.documentElement.lang) ? ',' : '.')} ${units[unit]}`;
 }

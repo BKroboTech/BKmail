@@ -14,13 +14,13 @@ final class I18nTest extends TestCase
     {
         $i18n = new I18n(Paths::root('lang'));
         $tr = $i18n->catalog('tr');
-        $en = $i18n->catalog('en');
         self::assertNotEmpty($tr);
-        self::assertSame([], array_values(array_diff(array_keys($tr), array_keys($en))), 'Missing in en.json');
-        self::assertSame([], array_values(array_diff(array_keys($en), array_keys($tr))), 'Missing in tr.json');
-        foreach ([$tr, $en] as $catalog) {
+        foreach (I18n::LOCALES as $code) {
+            $catalog = $i18n->catalog($code);
+            self::assertSame([], array_values(array_diff(array_keys($tr), array_keys($catalog))), 'Missing in ' . $code . '.json');
+            self::assertSame([], array_values(array_diff(array_keys($catalog), array_keys($tr))), 'Extra in ' . $code . '.json');
             foreach ($catalog as $key => $text) {
-                self::assertNotSame('', trim($text), 'Empty text: ' . $key);
+                self::assertNotSame('', trim($text), 'Empty text in ' . $code . ': ' . $key);
             }
         }
     }
@@ -28,13 +28,15 @@ final class I18nTest extends TestCase
     public function testPlaceholdersMatchBetweenLanguages(): void
     {
         $i18n = new I18n(Paths::root('lang'));
-        $en = $i18n->catalog('en');
-        foreach ($i18n->catalog('tr') as $key => $text) {
-            preg_match_all('/\{[a-z_]+\}/', $text, $a);
-            preg_match_all('/\{[a-z_]+\}/', $en[$key] ?? '', $b);
-            sort($a[0]);
-            sort($b[0]);
-            self::assertSame($a[0], $b[0], 'Placeholders differ: ' . $key);
+        foreach (['en', 'de'] as $code) {
+            $other = $i18n->catalog($code);
+            foreach ($i18n->catalog('tr') as $key => $text) {
+                preg_match_all('/\{[a-z_]+\}/', $text, $a);
+                preg_match_all('/\{[a-z_]+\}/', $other[$key] ?? '', $b);
+                sort($a[0]);
+                sort($b[0]);
+                self::assertSame($a[0], $b[0], 'Placeholders differ in ' . $code . ': ' . $key);
+            }
         }
     }
 
@@ -98,6 +100,8 @@ final class I18nTest extends TestCase
         self::assertSame('Adım 2 / 6', $i18n->t('setup.progress', ['step' => 2, 'steps' => 6]));
         $i18n->setLocale('en');
         self::assertSame('Step 2 of 6', $i18n->t('setup.progress', ['step' => 2, 'steps' => 6]));
+        $i18n->setLocale('de');
+        self::assertSame('Schritt 2 von 6', $i18n->t('setup.progress', ['step' => 2, 'steps' => 6]));
         self::assertSame('no.such.key', $i18n->t('no.such.key'));
     }
 }

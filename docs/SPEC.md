@@ -13,7 +13,7 @@
 1. Bu dosya (`docs/SPEC.md`) projenin **tek doğruluk kaynağıdır**; kısa çalışma kuralları `CLAUDE.md`'de. Plan dışına çıkman gerekirse önce sor, onay al, sonra bu dosyayı güncelle.
 2. İşleri **Bölüm 14'teki sürüm sırasıyla** yap (v0.0.0 → v1.0.0 → v1.1.0). Her sürümün sonunda: çalışan kod, testler, CHANGELOG + `VERSION`, git etiketi, geliştiriciye özet ve elle test adımları. **Onay alınmadan sonraki sürüme geçilmez.**
 3. Beklenen kalite: **hatasız, eksiksiz, uçtan uca çalışan iş.** "Sonra düzeltiriz" diye yarım bırakılan güvenlik veya hata yönetimi kabul edilmez.
-4. Arayüz metinleri **Türkçe ve İngilizce** (i18n dosyalarından); kod, değişken ve commit mesajları **İngilizce**; yorumlar kısa ve İngilizce.
+4. Arayüz metinleri **Türkçe, İngilizce ve Almanca** (v1.0.1'den itibaren) (i18n dosyalarından); kod, değişken ve commit mesajları **İngilizce**; yorumlar kısa ve İngilizce.
 5. Her anlamlı değişiklik bir git commit'idir (Conventional Commits: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`). Sürümler **SemVer** (`v1.0.0`, `v1.1.0`…), `CHANGELOG.md` her sürümde güncellenir.
 6. **Kişisel ve gizli bilgi asla repoya girmez:** gerçek şifreler, anahtarlar, `config.php`, `.env`, FTP bilgisi, geliştiricinin alan adı, gerçek e-posta adresleri, hosting firması, gerçek mail içerikleri. Örneklerde yalnızca `ornek.com` / `example.com` ve uydurma kişiler kullanılır. `.gitignore` ve depo hijyeni taraması en baştan kurulur (Bölüm 17).
 7. "Herkese açıkmış gibi" çalış: depo şu an private olsa da her commit public olacakmış gibi yazılır.
@@ -208,7 +208,7 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 
 ### 8.1 Giriş ekranı
 - Taslaktaki gibi: üstte TR/EN seçici ve tema düğmesi, ortada BKmail ikonu ve "Tekrar hoş geldin" başlığı, altında beyaz giriş kartı. Masaüstünde kart ortalanır.
-- Alanlar: e-posta, şifre (göster/gizle), "oturumu açık tut", Giriş yap. Dil seçici (TR/EN).
+- Alanlar: e-posta, şifre (göster/gizle), "oturumu açık tut", Giriş yap. Dil seçici (TR/EN/DE).
 - Bekleme durumu, hata mesajları, kilitlenme süresi geri sayımı.
 
 ### 8.2 Ana ekran
@@ -292,7 +292,7 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
   - Sonuçlar hiçbir yerde saklanmaz; arama mailleri okundu işaretlemez.
 
 ### 8.6 Ayarlar
-- Dil (TR/EN), tema (otomatik/açık/koyu), sayfa boyutu, oturum zaman aşımı.
+- Dil (TR/EN/DE), tema (otomatik/açık/koyu), sayfa boyutu, oturum zaman aşımı.
   - Görünüm bölümü (tema + dil) v0.3.0 ile gelir; diğer bölümler v0.8.0'da. Tercihler `user_prefs` tablosuna e-posta adresine bağlı yazılır; misafirde (giriş ekranı) `bkm_theme` / `bkm_lang` çerezleri kullanılır. Tema düğmesi ve seçimi JavaScript olmadan da çalışır (`POST /theme`).
 - İmza düzenleyici.
 - "Resimlerini her zaman göster" gönderen listesi.
@@ -433,7 +433,7 @@ Sihirbaz ayrıntıları:
 - **Entegrasyon testleri:** test posta kutusuna karşı giriş, listeleme, okuma, gönderme, Giden'e kayıt, taslak, taşıma, silme.
   - CI'da gerçek IMAP testleri Dovecot 2.4 sunucusuyla (servis konteyneri; DirectAdmin'in IMAP sunucusu), SMTP gönderim testleri Mailpit ile (gelen maili API'den okuyarak) çalışır; yerelde `BKM_TEST_IMAP_*` tanımlı değilse atlanır. Ekran testleri sahte bir `MailStore` ile yapılır.
 - **PHPStan** seviye 6+ temiz.
-- **Elle test listesi** (her sürümde): iPhone Safari + ana ekran uygulaması, masaüstü Chrome/Edge/Firefox, açık/koyu tema, TR/EN, büyük ek, uzun konu, yüzlerce mail olan klasör, bozuk HTML mail, oturum zaman aşımı, kilitlenme.
+- **Elle test listesi** (her sürümde): iPhone Safari + ana ekran uygulaması, masaüstü Chrome/Edge/Firefox, açık/koyu tema, TR/EN/DE, büyük ek, uzun konu, yüzlerce mail olan klasör, bozuk HTML mail, oturum zaman aşımı, kilitlenme.
 - Erişilebilirlik: klavyeyle tam gezinme, odak halkaları, ekran okuyucu etiketleri.
 - Performans hedefi: liste ilk görüntüleme < 1,5 sn (50 mail), JS + CSS toplamı < 200 KB.
 
@@ -458,6 +458,7 @@ SemVer, **v0.0.0'dan başlar**. Sürüm tek yerde: kökteki `VERSION` dosyası (
 | **v0.8.0** | Ayarlar ekranı + masaüstü 3 bölmeli düzen + klavye kısayolları. | Tüm ayarlar kalıcı; masaüstü taslağa uygun. |
 | **v0.9.0** | PWA (manifest, ikonlar, service worker, çevrimdışı sayfası), erişilebilirlik, performans, güvenlik denetimi (securityheaders.com ≥ A). | Bölüm 15'teki maddeler. |
 | **v1.0.0** | Belgeler: `docs/INSTALL.md` + `.en.md` (DirectAdmin, cPanel, Plesk, SSL, güncelleme, sorun giderme), `docs/USER_GUIDE.md` + `.en.md`, README (TR/EN), örnek veriyle ekran görüntüleri, `release.yml`, `deploy.yml`. Geliştiricinin kendi hostinginde kurulum rehberiyle gerçek kurulum testi. **Son hijyen taraması (tüm git geçmişi dahil) → depo public.** | Bölüm 15 tamamı. |
+| **v1.0.1** | Almanca (DE) arayüz ve belgeler, `SECURITY.md`, `docs/GIT_WORKFLOW*.md`. | `I18nTest` üç dil için yeşil. |
 
 ### Faz 2 — v1.1.0
 
@@ -477,7 +478,7 @@ Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılma
 - [ ] Taslak otomatik kaydediliyor ve kaldığı yerden açılıyor.
 - [ ] 5 hatalı girişten sonra kilitlenme çalışıyor; CSRF tokensız istek reddediliyor.
 - [ ] Güvenlik başlıkları mevcut (securityheaders.com en az A).
-- [ ] Açık/koyu tema ve TR/EN her ekranda eksiksiz.
+- [ ] Açık/koyu tema ve TR/EN/DE her ekranda eksiksiz.
 - [ ] Kurulum sihirbazı başka bir alan adında sıfırdan çalışıyor (açık sürüm testi).
 - [ ] Depo hijyeni: tüm git geçmişinde kişisel bilgi, gerçek e-posta, sır yok.
 - [ ] Tüm testler ve PHPStan temiz; README ve CHANGELOG güncel.
@@ -493,12 +494,13 @@ Etiketler ve kart görünümü · hazır cevap şablonları · kişi rehberi · 
 ## 17. GitHub, yayın ve gizlilik
 
 ### Depo
-- Uzak depo: `https://github.com/BKroboTech/BKmail.git`, **v1.0.0'a kadar private**. Dallar: `main` (yayındaki), `develop`, `feature/<konu>`.
+- Uzak depo: `https://github.com/BKroboTech/BKmail.git`, **v1.0.0'a kadar private** (v1.0.0 sonrası public). Dallar: `main` (yayındaki), `develop`, `feature/<konu>`.
 - Commit yazar e-postası olarak **GitHub'ın `noreply` adresi** kullanılır (`<id>+<kullanıcı>@users.noreply.github.com`); kişisel e-posta commit geçmişine girmez. Claude Code v0.0.0'da bunu `git config user.email` ile kontrol eder ve geliştiriciye sorar.
 - CHANGELOG: Keep a Changelog, Türkçe.
 
 ### Depoda bulunabilecek kişisel bilgi
-- Yalnızca **geliştirici kimliği**: README, LICENSE ve "Hakkında" ekranında "Bahadır KONDUR / BKroboTech" ve BKroboTech logosu. Başka hiçbir kişisel bilgi yok.
+- **Geliştirici kimliği**: README, LICENSE ve "Hakkında" ekranında "Bahadır KONDUR / BKroboTech" ve BKroboTech logosu.
+- **Tek resmî iletişim adresi** (README ve `SECURITY.md`): güvenlik bildirimleri ve genel sorular için bir `info@` adresi. Bu, kişisel gizlilik kuralının tek ve bilinçli istisnasıdır; başka hiçbir kişisel bilgi yok.
 
 ### Depoya asla girmeyecekler
 Geliştiricinin alan adı ve alt alanı, gerçek e-posta adresleri, hosting firması ve sunucu adları, FTP/IMAP/SMTP bilgileri, `config.php`, `.env`, anahtarlar (VAPID özel anahtarı dahil), gerçek mail içerikleri ve gerçek ekran görüntüleri, yerel bilgisayar yolları.

@@ -1,6 +1,6 @@
 # BKmail kurulum rehberi
 
-[English](INSTALL.en.md)
+[English](INSTALL.en.md) · [Deutsch](INSTALL.de.md)
 
 Örneklerde alan adı `ornek.com`, BKmail'in adresi `mail.ornek.com`. Kendi değerlerinle değiştir.
 

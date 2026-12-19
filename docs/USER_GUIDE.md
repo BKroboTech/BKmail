@@ -1,6 +1,6 @@
 # BKmail kullanım kılavuzu
 
-[English](USER_GUIDE.en.md)
+[English](USER_GUIDE.en.md) · [Deutsch](USER_GUIDE.de.md)
 
 ## Giriş
 Mail adresin ve mail şifrenle girersin. **Oturumu açık tut** bu cihazı 30 gün hatırlar; ortak bilgisayarda işaretleme. Üst üste hatalı denemelerde giriş bir süre kilitlenir.
