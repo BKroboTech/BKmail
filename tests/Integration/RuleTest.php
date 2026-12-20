@@ -137,14 +137,14 @@ final class RuleTest extends TestCase
 
     public function testConditionOperatorsAreCaseInsensitiveAndUnicodeSafe(): void
     {
-        $m = self::message('Fatura Ödemesi', 'muhasebe@sirket.com');
+        $m = self::message('Fatura Ödemesi', 'muhasebe@example.com');
         self::assertTrue(self::rule([['field' => 'subject', 'op' => 'contains', 'value' => 'ÖDEME']])->matches($m));
         self::assertTrue(self::rule([['field' => 'subject', 'op' => 'starts', 'value' => 'fatura']])->matches($m));
         self::assertTrue(self::rule([['field' => 'subject', 'op' => 'ends', 'value' => 'ödemesi']])->matches($m));
         self::assertTrue(self::rule([['field' => 'subject', 'op' => 'not_contains', 'value' => 'sipariş']])->matches($m));
         self::assertFalse(self::rule([['field' => 'subject', 'op' => 'not_contains', 'value' => 'fatura']])->matches($m));
-        self::assertTrue(self::rule([['field' => 'from', 'op' => 'equals', 'value' => 'MUHASEBE@sirket.com']])->matches($m));
-        self::assertTrue(self::rule([['field' => 'from', 'op' => 'contains', 'value' => '@sirket.com']])->matches($m));
+        self::assertTrue(self::rule([['field' => 'from', 'op' => 'equals', 'value' => 'MUHASEBE@example.com']])->matches($m));
+        self::assertTrue(self::rule([['field' => 'from', 'op' => 'contains', 'value' => '@example.com']])->matches($m));
     }
 
     public function testToCcAndAttachmentConditions(): void
@@ -262,9 +262,9 @@ final class RuleTest extends TestCase
 
     public function testNewMailIsSortedAutomaticallyAndOldMailIsLeftAlone(): void
     {
-        $old = $this->store->add('INBOX', 'Muhasebe', 'muhasebe@sirket.com', 'Eski fatura', self::NOW - 900);
+        $old = $this->store->add('INBOX', 'Muhasebe', 'muhasebe@example.com', 'Eski fatura', self::NOW - 900);
         $this->saveRule('Faturalar', 'from', 'contains', 'muhasebe@', ['act_move' => '1', 'move_to' => 'INBOX.Projeler', 'act_read' => '1']);
-        $new = $this->store->add('INBOX', 'Muhasebe', 'muhasebe@sirket.com', 'Yeni fatura', self::NOW - 5);
+        $new = $this->store->add('INBOX', 'Muhasebe', 'muhasebe@example.com', 'Yeni fatura', self::NOW - 5);
         $other = $this->store->add('INBOX', 'Ayşe', 'ayse@ornek.com', 'Selam', self::NOW - 4);
         $this->poll();
         self::assertArrayHasKey($old, $this->store->messages['INBOX'], 'Mail that arrived before the rule is not touched');
@@ -303,8 +303,8 @@ final class RuleTest extends TestCase
 
     public function testApplyToExistingMailRunsOneRuleOverTheInbox(): void
     {
-        $a = $this->store->add('INBOX', 'M', 'muhasebe@sirket.com', 'Fatura 1', self::NOW - 300);
-        $b = $this->store->add('INBOX', 'M', 'muhasebe@sirket.com', 'Fatura 2', self::NOW - 200);
+        $a = $this->store->add('INBOX', 'M', 'muhasebe@example.com', 'Fatura 1', self::NOW - 300);
+        $b = $this->store->add('INBOX', 'M', 'muhasebe@example.com', 'Fatura 2', self::NOW - 200);
         $c = $this->store->add('INBOX', 'Ayşe', 'ayse@ornek.com', 'Selam', self::NOW - 100);
         $this->saveRule('Faturalar', 'from', 'contains', 'muhasebe@', ['act_move' => '1', 'move_to' => 'INBOX.Projeler']);
         $id = $this->store()->all('info@ornek.com')[0]->id;
