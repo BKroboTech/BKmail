@@ -13,6 +13,10 @@ Use your mail address and mail password. **Keep me signed in** remembers this de
 - The orange card shows the unread count; you can list unread mail or mark everything as read.
 - Tap **Select** to act on several messages. On a phone you can also swipe a row.
 - Deleted mail goes to Trash. Deleting from Trash is permanent and asks first.
+- The selection bar has **Select all**; when a folder spans several pages, "Select all messages in this folder" applies an action to everything at once. Search results can be selected too.
+- Trash and Spam have an **Empty** button; after you confirm, it deletes everything in that folder for good.
+- After delete, move and spam, **Undo** stays visible for 6 seconds.
+- On the **Folders** screen, **Edit** lets you create, rename and delete folders (system folders are protected).
 - Remote images are blocked. Show them once or always for a sender; edit that list in Settings.
 
 ## Writing

@@ -13,6 +13,10 @@ Mail adresin ve mail şifrenle girersin. **Oturumu açık tut** bu cihazı 30 g�
 - Turuncu kart okunmamış sayısını gösterir; **Okunmamışlar** listeyi süzer, **Tümü okundu** hepsini işaretler.
 - Birden çok mail için **Seç**'e dokun. Telefonda satırı kaydırarak da işlem yapabilirsin.
 - Silinen mail Çöp'e gider. Çöp'te silmek kalıcıdır ve önce onay ister.
+- Seçim çubuğunda **Tümünü seç** vardır; klasörde birden çok sayfa varsa "Klasördeki tüm iletileri seç" ile hepsine tek seferde işlem yaparsın. Arama sonuçlarında da seçebilirsin.
+- Çöp ve Spam klasörlerinde **Boşalt** düğmesi vardır; onaydan sonra klasördeki her şeyi kalıcı siler.
+- Sil, taşı ve spam işlemlerinden sonra 6 saniye boyunca **Geri al** görünür.
+- **Klasörler** ekranında **Düzenle** ile yeni klasör açar, adını değiştirir ya da silersin (sistem klasörleri korunur).
 - Mail içindeki dış resimler kapalı gelir. **Resimleri göster** ya da göndericiye her zaman izin ver; listeyi Ayarlar'dan düzenlersin.
 
 ## Yazma

@@ -11,6 +11,7 @@ let observer = null; // infinite scroll; declared before init runs
 
 if (region && bulk) {
   initSelection();
+  initSelectAll();
   initSwipe();
   initMore();
   initPolling();
@@ -21,7 +22,7 @@ function field(name) {
   return bulk.querySelector(`input[name="${name}"]`)?.value ?? '';
 }
 
-function showToast(text, actionLabel, onAction) {
+function showToast(text, actionLabel, onAction, ms) {
   document.querySelector('.toast--fixed')?.remove();
   const toast = document.createElement('p');
   toast.className = 'toast toast--fixed';
@@ -35,9 +36,8 @@ function showToast(text, actionLabel, onAction) {
     button.textContent = actionLabel;
     button.addEventListener('click', () => { toast.remove(); onAction(); });
     toast.append(button);
-  } else {
-    setTimeout(() => toast.remove(), 4000);
   }
+  if (!actionLabel || ms) setTimeout(() => toast.remove(), ms ?? 4000);
   document.body.append(toast);
 }
 
@@ -70,6 +70,8 @@ function setSelecting(on) {
   document.body.classList.toggle('is-selecting', on);
   if (!on) {
     for (const box of document.querySelectorAll('[data-select]')) box.checked = false;
+    const scope = bulk.querySelector('[data-scope-field]');
+    if (scope) scope.value = '';
   }
   updateCount();
 }
@@ -79,7 +81,31 @@ function updateCount() {
   for (const box of boxes) box.closest('.mail-item')?.classList.toggle('is-selected', box.checked);
   const count = boxes.filter((box) => box.checked).length;
   const label = bulk.querySelector('[data-bulk-count]');
-  if (label && count > 0) label.textContent = label.dataset.template.replace('{count}', String(count));
+  const all = bulk.querySelector('[data-select-all]');
+  if (all) all.checked = boxes.length > 0 && count === boxes.length;
+  const banner = bulk.querySelector('[data-scope-banner]');
+  const scope = bulk.querySelector('[data-scope-field]');
+  if (scope && count < boxes.length) scope.value = '';
+  if (banner) banner.hidden = !(all?.checked && scope?.value !== 'all' && Number(banner.dataset.total) > boxes.length);
+  if (label && scope?.value === 'all') {
+    label.textContent = label.dataset.templateAll.replace('{count}', banner?.dataset.total ?? String(count));
+  } else if (label && count > 0) {
+    label.textContent = label.dataset.template.replace('{count}', String(count));
+  }
+}
+
+function initSelectAll() {
+  const all = bulk.querySelector('[data-select-all]');
+  all?.addEventListener('change', () => {
+    for (const box of document.querySelectorAll('[data-select]')) box.checked = all.checked;
+    const scope = bulk.querySelector('[data-scope-field]');
+    if (scope) scope.value = '';
+    updateCount();
+  });
+  bulk.querySelector('[data-scope-all]')?.addEventListener('click', () => {
+    bulk.querySelector('[data-scope-field]').value = 'all';
+    updateCount();
+  });
 }
 
 function initSelection() {
@@ -111,7 +137,8 @@ function initSelection() {
   bulk.addEventListener('submit', (event) => {
     const button = event.submitter;
     const chosen = document.querySelectorAll('[data-select]:checked').length;
-    if (chosen === 0 || (button?.value === 'move' && !bulk.elements.target.value)) {
+    const everything = bulk.querySelector('[data-scope-field]')?.value === 'all';
+    if ((chosen === 0 && !everything) || (button?.value === 'move' && !bulk.elements.target.value)) {
       event.preventDefault();
       return;
     }
@@ -121,6 +148,9 @@ function initSelection() {
         return;
       }
       bulk.querySelector('[data-confirm-field]').value = '1';
+    } else if (button?.dataset.undoable !== undefined && window.fetch) {
+      event.preventDefault();
+      deferBulk(button.value);
     }
   });
 }
@@ -133,7 +163,8 @@ function initSwipe() {
     const row = event.target.closest('.mail-row');
     if (!row || event.pointerType === 'mouse' || selecting()) return;
     const item = row.closest('.mail-item');
-    drag = { row, item, x: event.clientX, y: event.clientY, dx: 0, active: false };
+    const swipeable = item.hasAttribute('data-uid');
+    drag = { row, item, x: event.clientX, y: event.clientY, dx: 0, active: false, swipeable };
     drag.timer = setTimeout(() => {
       if (!drag || drag.active) return;
       row.dataset.suppressClick = '1';
@@ -151,6 +182,7 @@ function initSwipe() {
     if (!drag.active) {
       if (Math.abs(dy) > 10) { clearTimeout(drag.timer); drag = null; return; }
       if (Math.abs(dx) < 10) return;
+      if (!drag.swipeable) { clearTimeout(drag.timer); drag = null; return; }
       clearTimeout(drag.timer);
       drag.active = true;
       drag.item.classList.add('is-dragging');
@@ -176,7 +208,11 @@ function initSwipe() {
       const confirmField = bulk.querySelector('[data-confirm-field]');
       const purgeButton = bulk.querySelector('button[value="delete"][data-confirm]');
       if (confirmField && purgeButton && !window.confirm(purgeButton.dataset.confirm)) return;
-      if (await post('delete', [uid], confirmField ? { confirm: '1' } : {})) removeItem(item);
+      if (confirmField) {
+        if (await post('delete', [uid], { confirm: '1' })) removeItem(item);
+      } else {
+        deferAction('delete', [item], formData('delete', [uid]), 1);
+      }
     } else if (dx > limit) {
       const unread = item.classList.contains('is-unread');
       if (await post(unread ? 'read' : 'unread', [uid])) item.classList.toggle('is-unread', !unread);
@@ -197,6 +233,70 @@ function removeItem(item) {
     }, 300);
   });
 }
+
+// ---------- Undo: delete, move and spam wait a few seconds (SPEC §9A) ----------
+const UNDO_MS = 6000;
+let pending = null;
+
+function formData(action, uids, extra = {}) {
+  const body = new FormData();
+  body.set('_csrf', field('_csrf'));
+  body.set('folder', field('folder'));
+  body.set('action', action);
+  for (const uid of uids) body.append('uids[]', uid);
+  for (const [key, value] of Object.entries(extra)) body.set(key, value);
+  return body;
+}
+
+function deferBulk(action) {
+  const everything = bulk.querySelector('[data-scope-field]')?.value === 'all';
+  const items = [...document.querySelectorAll('[data-select]:checked')].map((box) => box.closest('.mail-item'));
+  const body = new FormData(bulk);
+  body.set('action', action);
+  const count = everything ? Number(bulk.querySelector('[data-scope-banner]')?.dataset.total ?? items.length) : items.length;
+  setSelecting(false);
+  deferAction(action, items, body, count);
+}
+
+function deferAction(action, items, body, count) {
+  commitPending();
+  for (const item of items) item.classList.add('is-pending');
+  const message = (bulk.dataset['msg' + action.charAt(0).toUpperCase() + action.slice(1)] ?? '').replace('{count}', String(count));
+  const entry = { items, body, timer: null };
+  entry.timer = setTimeout(() => commitPending(), UNDO_MS);
+  pending = entry;
+  showToast(message, bulk.dataset.msgUndo, () => {
+    clearTimeout(entry.timer);
+    pending = null;
+    for (const item of items) item.classList.remove('is-pending');
+  }, UNDO_MS);
+}
+
+async function commitPending(keepalive = false) {
+  const entry = pending;
+  if (!entry) return;
+  pending = null;
+  clearTimeout(entry.timer);
+  document.querySelector('.toast--fixed')?.remove();
+  try {
+    const response = await fetch('/mail/action', {
+      method: 'POST', body: entry.body, credentials: 'same-origin', keepalive, headers: { Accept: 'application/json' },
+    });
+    if (response.status === 401) { location.href = '/login'; return; }
+    if (!response.ok) throw new Error(String(response.status));
+    for (const item of entry.items) {
+      const group = item.closest('.mail-group');
+      item.remove();
+      if (group && !group.querySelector('.mail-item')) group.remove();
+    }
+  } catch {
+    for (const item of entry.items) item.classList.remove('is-pending');
+    showToast(region.dataset.msgError);
+  }
+}
+
+addEventListener('pagehide', () => { commitPending(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) commitPending(true); });
 
 // ---------- Infinite scroll ----------
 

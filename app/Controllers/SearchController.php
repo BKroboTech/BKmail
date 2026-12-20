@@ -61,6 +61,8 @@ final class SearchController extends MailController
                 'results' => $results,
                 'total' => array_sum(array_map(static fn (array $r): int => $r['page']->total, $results)),
                 'now' => Clock::now(),
+                'selecting' => $request->query('select') === '1',
+                'folders' => $this->folderList(),
                 'closeUrl' => MailboxController::listUrl('inbox', $folder, 'all'),
             ], 'layouts/app'));
         });

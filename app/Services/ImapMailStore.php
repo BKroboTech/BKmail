@@ -31,6 +31,7 @@ final class ImapMailStore implements MailStore
     /** Kept alive on purpose: webklex logs out when its Client object is destroyed. */
     private ?Client $client = null;
     private ?string $selected = null;
+    private ?string $delimiter = null;
 
     /** @param Server $server */
     public function __construct(private array $server, private string $email, private string $password)
@@ -56,6 +57,9 @@ final class ImapMailStore implements MailStore
         foreach ($entries as $path => $info) {
             $path = (string) $path;
             $delimiter = (string) ($info['delimiter'] ?? '/');
+            if ($this->delimiter === null && $delimiter !== '' && $delimiter !== 'NIL') {
+                $this->delimiter = $delimiter;
+            }
             $flags = array_map('strtolower', array_map('strval', (array) ($info['flags'] ?? [])));
             $segments = $delimiter !== '' && $delimiter !== 'NIL' ? explode($delimiter, $path) : [$path];
             if (count($segments) > 1 && strtoupper($segments[0]) === 'INBOX') {
@@ -152,7 +156,7 @@ final class ImapMailStore implements MailStore
     private function page(array $criteria, int $page, int $size): MessagePage
     {
         $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($criteria)->validatedData(), 'SEARCH');
-        $uids = self::uids($found);
+        $uids = self::parseUids($found);
         rsort($uids);
         $total = count($uids);
         $pageUids = array_slice($uids, max(0, ($page - 1) * $size), $size);
@@ -215,6 +219,70 @@ final class ImapMailStore implements MailStore
         $this->uidCommand('STORE', [self::set($uids), ($on ? '+' : '-') . 'FLAGS.SILENT', '(' . $name . ')']);
     }
 
+    public function uids(string $folder, string $filter = 'all'): array
+    {
+        $this->select($folder);
+        $criteria = match ($filter) {
+            'unread' => ['UNSEEN'],
+            'flagged' => ['FLAGGED'],
+            default => ['ALL'],
+        };
+        $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($criteria)->validatedData(), 'SEARCH');
+        $uids = self::parseUids($found);
+        rsort($uids);
+
+        return $uids;
+    }
+
+    public function emptyFolder(string $folder): int
+    {
+        $uids = $this->uids($folder);
+        if ($uids === []) {
+            return 0;
+        }
+        foreach (array_chunk($uids, 500) as $chunk) {
+            $this->uidCommand('STORE', [self::set($chunk), '+FLAGS.SILENT', '(\\Deleted)']);
+        }
+        $this->run(fn (ImapProtocol $imap): mixed => $imap->expunge()->validatedData(), 'EXPUNGE');
+
+        return count($uids);
+    }
+
+    public function createFolder(string $path): void
+    {
+        $ok = $this->run(fn (ImapProtocol $imap): mixed => $imap->createFolder($path)->boolean(), 'CREATE', MailStoreException::FOLDER);
+        if ($ok !== true) {
+            throw new MailStoreException(MailStoreException::FOLDER, 'CREATE failed');
+        }
+    }
+
+    public function renameFolder(string $from, string $to): void
+    {
+        $this->selected = null;
+        $ok = $this->run(fn (ImapProtocol $imap): mixed => $imap->renameFolder($from, $to)->boolean(), 'RENAME', MailStoreException::FOLDER);
+        if ($ok !== true) {
+            throw new MailStoreException(MailStoreException::FOLDER, 'RENAME failed');
+        }
+    }
+
+    public function deleteFolder(string $path): void
+    {
+        $this->selected = null;
+        $ok = $this->run(fn (ImapProtocol $imap): mixed => $imap->deleteFolder($path)->boolean(), 'DELETE', MailStoreException::FOLDER);
+        if ($ok !== true) {
+            throw new MailStoreException(MailStoreException::FOLDER, 'DELETE failed');
+        }
+    }
+
+    public function delimiter(): string
+    {
+        if ($this->delimiter === null) {
+            $this->folders();
+        }
+
+        return $this->delimiter ?? '/';
+    }
+
     public function markAllSeen(string $folder): int
     {
         $this->select($folder);
@@ -269,7 +337,7 @@ final class ImapMailStore implements MailStore
         $this->select($folder);
         $tokens = ['HEADER', $header, self::literal($value)];
         $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($tokens)->data(), 'SEARCH');
-        $uids = self::uids($found);
+        $uids = self::parseUids($found);
         sort($uids);
 
         return $uids;
@@ -286,7 +354,7 @@ final class ImapMailStore implements MailStore
     }
 
     /** @return list<int> */
-    private static function uids(mixed $found): array
+    private static function parseUids(mixed $found): array
     {
         return array_values(array_filter(array_map('intval', is_array($found) ? $found : []), static fn (int $u): bool => $u > 0));
     }

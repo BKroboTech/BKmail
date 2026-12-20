@@ -21,6 +21,8 @@ use App\Models\UserPrefs;
 final class MailboxController extends MailController
 {
     private const MAX_UIDS = 500;
+    private const MAX_ALL = 5000;
+    private const CHUNK = 200;
 
     /** GET / — a folder's messages; Inbox by default. */
     public function index(Request $request): Response
@@ -65,6 +67,8 @@ final class MailboxController extends MailController
                 'tab' => 'folders',
                 'folders' => $folders,
                 'email' => (string) App::auth()->user($request),
+                'edit' => $request->query('edit') === '1',
+                'notice' => self::notice(),
             ], 'layouts/app'));
         });
     }
@@ -109,59 +113,158 @@ final class MailboxController extends MailController
 
         return $this->guard($request, function () use ($request, $back): Response {
             $action = (string) $request->input('action');
-            $folder = $this->folder((string) $request->input('folder', 'INBOX'));
-            $uids = array_values(array_unique(array_filter(
-                array_map('intval', array_slice($request->inputList('uids'), 0, self::MAX_UIDS)),
-                static fn (int $uid): bool => $uid > 0
-            )));
-            if ($folder === null || !in_array($action, self::ACTIONS, true) || ($uids === [] && $action !== 'read_all')) {
+            if (!in_array($action, self::ACTIONS, true)) {
                 return $this->done($request, $back, 'none', 0, 422);
             }
             $store = App::mail();
-            $count = count($uids);
-            switch ($action) {
-                case 'read':
-                case 'unread':
-                    $store->setFlag($folder->path, $uids, 'seen', $action === 'read');
-                    break;
-                case 'star':
-                case 'unstar':
-                    $store->setFlag($folder->path, $uids, 'flagged', $action === 'star');
-                    break;
-                case 'read_all':
-                    $count = $store->markAllSeen($folder->path);
-                    break;
-                case 'move':
-                    $target = $this->folder((string) $request->input('target'));
-                    if ($target === null || !$target->selectable || $target->path === $folder->path) {
-                        return $this->done($request, $back, 'none', 0, 422);
-                    }
-                    $store->move($folder->path, $uids, $target->path);
-                    break;
-                case 'spam':
-                case 'notspam':
-                    $target = $this->byRole($action === 'spam' ? 'junk' : 'inbox');
-                    if ($target === null || $target->path === $folder->path) {
-                        return $this->done($request, $back, 'none', 0, 422);
-                    }
-                    $store->move($folder->path, $uids, $target->path);
-                    break;
-                case 'delete':
-                    $trash = $this->byRole('trash');
-                    if ($trash === null || $trash->path === $folder->path) {
-                        if ($request->input('confirm') !== '1') {
-                            return $this->done($request, $back, 'confirm', 0, 409);
-                        }
-                        $store->expunge($folder->path, $uids);
-                        $action = 'purge';
-                    } else {
-                        $store->move($folder->path, $uids, $trash->path);
-                    }
-                    break;
+            $groups = $this->targets($request, $action);
+            if ($groups === null) {
+                return $this->done($request, $back, 'none', 0, 422);
+            }
+            if ($action === 'empty') {
+                return $this->emptyFolder($request, $back, $groups);
+            }
+            $count = 0;
+            foreach ($groups as $path => $uids) {
+                $folder = $this->folder((string) $path);
+                if ($folder === null) {
+                    return $this->done($request, $back, 'none', 0, 422);
+                }
+                $done = $this->apply($request, $store, $folder, $action, $uids);
+                if ($done instanceof Response) {
+                    return $done;
+                }
+                $count += $done['count'];
+                $action = $done['action'];
             }
 
             return $this->done($request, $back, $action, $count);
         });
+    }
+
+    /**
+     * Folder path → UIDs of one request: the listed UIDs, "path|uid" items of a
+     * search result, or every UID of the folder when scope=all (SPEC §9A).
+     * Null when the request makes no sense.
+     *
+     * @return array<string, list<int>>|null
+     */
+    private function targets(Request $request, string $action): ?array
+    {
+        $groups = [];
+        $folder = $this->folder((string) $request->input('folder', 'INBOX'));
+        foreach (array_slice($request->inputList('items'), 0, self::MAX_UIDS) as $item) {
+            [$path, $uid] = array_pad(explode('|', $item, 2), 2, '');
+            if ($path !== '' && (int) $uid > 0) {
+                $groups[$path][] = (int) $uid;
+            }
+        }
+        if ($groups !== []) {
+            return array_map(static fn (array $u): array => array_values(array_unique($u)), $groups);
+        }
+        if ($folder === null) {
+            return null;
+        }
+        if ($action === 'empty') {
+            return [$folder->path => []];
+        }
+        if ($request->input('scope') === 'all' && $action !== 'read_all') {
+            $filter = in_array($request->input('filter'), ['unread', 'flagged'], true) ? (string) $request->input('filter') : 'all';
+            $uids = array_slice(App::mail()->uids($folder->path, $filter), 0, self::MAX_ALL);
+
+            return $uids === [] ? null : [$folder->path => $uids];
+        }
+        $uids = array_values(array_unique(array_filter(
+            array_map('intval', array_slice($request->inputList('uids'), 0, self::MAX_UIDS)),
+            static fn (int $uid): bool => $uid > 0
+        )));
+        if ($uids === [] && $action !== 'read_all') {
+            return null;
+        }
+
+        return [$folder->path => $uids];
+    }
+
+    /**
+     * @param list<int> $uids
+     * @return array{count: int, action: string}|Response
+     */
+    private function apply(Request $request, \App\Services\MailStore $store, Folder $folder, string $action, array $uids): array|Response
+    {
+        $back = self::localPath((string) $request->input('back', '/'));
+        $count = count($uids);
+        switch ($action) {
+            case 'read':
+            case 'unread':
+                foreach (array_chunk($uids, self::CHUNK) as $chunk) {
+                    $store->setFlag($folder->path, $chunk, 'seen', $action === 'read');
+                }
+                break;
+            case 'star':
+            case 'unstar':
+                foreach (array_chunk($uids, self::CHUNK) as $chunk) {
+                    $store->setFlag($folder->path, $chunk, 'flagged', $action === 'star');
+                }
+                break;
+            case 'read_all':
+                $count = $store->markAllSeen($folder->path);
+                break;
+            case 'move':
+                $target = $this->folder((string) $request->input('target'));
+                if ($target === null || !$target->selectable || $target->path === $folder->path) {
+                    return $this->done($request, $back, 'none', 0, 422);
+                }
+                foreach (array_chunk($uids, self::CHUNK) as $chunk) {
+                    $store->move($folder->path, $chunk, $target->path);
+                }
+                break;
+            case 'spam':
+            case 'notspam':
+                $target = $this->byRole($action === 'spam' ? 'junk' : 'inbox');
+                if ($target === null || $target->path === $folder->path) {
+                    return $this->done($request, $back, 'none', 0, 422);
+                }
+                foreach (array_chunk($uids, self::CHUNK) as $chunk) {
+                    $store->move($folder->path, $chunk, $target->path);
+                }
+                break;
+            case 'delete':
+                $trash = $this->byRole('trash');
+                if ($trash === null || $trash->path === $folder->path) {
+                    if ($request->input('confirm') !== '1') {
+                        return $this->done($request, $back, 'confirm', 0, 409);
+                    }
+                    foreach (array_chunk($uids, self::CHUNK) as $chunk) {
+                        $store->expunge($folder->path, $chunk);
+                    }
+                    $action = 'purge';
+                } else {
+                    foreach (array_chunk($uids, self::CHUNK) as $chunk) {
+                        $store->move($folder->path, $chunk, $trash->path);
+                    }
+                }
+                break;
+        }
+
+        return ['count' => $count, 'action' => $action];
+    }
+
+    /**
+     * Empties Trash or Spam for good; asks for confirmation first.
+     *
+     * @param array<string, list<int>> $groups
+     */
+    private function emptyFolder(Request $request, string $back, array $groups): Response
+    {
+        $folder = $this->folder((string) array_key_first($groups));
+        if ($folder === null || !in_array($folder->role, ['trash', 'junk'], true)) {
+            return $this->done($request, $back, 'none', 0, 422);
+        }
+        if ($request->input('confirm') !== '1') {
+            return $this->done($request, $back, 'confirm', 0, 409);
+        }
+
+        return $this->done($request, $back, 'empty', App::mail()->emptyFolder($folder->path));
     }
 
     private function listing(Request $request, Folder $folder, string $filter, string $tab): Response
