@@ -38,7 +38,7 @@ abstract class MailController
             return ['key' => $key, 'count' => 0, 'name' => mb_substr($rest, 0, 80)];
         }
 
-        return in_array($key, [...self::ACTIONS, 'purge', 'sent', 'sent_nocopy', 'draft_saved', 'draft_deleted', 'draft_missing'], true) ? ['key' => $key, 'count' => (int) $rest, 'name' => ''] : null;
+        return in_array($key, [...self::ACTIONS, 'purge', 'sent', 'sent_nocopy', 'draft_saved', 'draft_deleted', 'draft_missing', 'queued'], true) ? ['key' => $key, 'count' => (int) $rest, 'name' => ''] : null;
     }
 
     /**

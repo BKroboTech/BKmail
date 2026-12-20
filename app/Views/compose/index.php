@@ -14,6 +14,7 @@ $showCopies = $form['cc'] !== '' || $form['bcc'] !== ''; // without JavaScript C
 ?>
 <form class="compose" method="post" action="/compose/send" enctype="multipart/form-data" data-compose
       data-limit="<?= $limit ?>"
+      data-undo="<?= e((new \App\Models\UserPrefs(\App\Core\App::db()))->undoDelay($from)) ?>"
       data-msg-sending="<?= e(t('compose.sending', ['seconds' => '{seconds}'])) ?>"
       data-msg-undo="<?= e(t('compose.undo')) ?>"
       data-msg-uploading="<?= e(t('compose.uploading')) ?>"

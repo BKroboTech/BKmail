@@ -283,7 +283,13 @@ if (form) {
       return;
     }
     htmlField.value = editor.innerHTML;
-    startCountdown();
+    // 5 s: the countdown here. 0: send at once. Longer: the server keeps the mail in the outbox.
+    if (Number(form.dataset.undo ?? '5') === 5) startCountdown();
+    else {
+      pending = {};
+      form.querySelector('[data-send]').disabled = true;
+      upload();
+    }
   });
 
   function startCountdown() {

@@ -135,12 +135,28 @@ final class App
             if ($email === null || $password === null) {
                 throw new MailStoreException(MailStoreException::AUTH, 'not signed in');
             }
-            $factory = self::$mailFactory
-                ?? static fn (string $user, string $secret): MailStore => new ImapMailStore(self::imapServer(), $user, $secret);
-            self::$mail = $factory($email, $password);
+            self::$mail = self::mailFor($email, $password);
         }
 
         return self::$mail;
+    }
+
+    /** A mailbox connection for any account whose password is known (cron jobs, SPEC §9B). */
+    public static function mailFor(string $email, string $password): MailStore
+    {
+        $factory = self::$mailFactory
+            ?? static fn (string $user, string $secret): MailStore => new ImapMailStore(self::imapServer(), $user, $secret);
+
+        return $factory($email, $password);
+    }
+
+    /** A sender for any account whose password is known. */
+    public static function senderFor(string $email, string $password): MailSender
+    {
+        $factory = self::$senderFactory
+            ?? static fn (string $user, string $secret): MailSender => new SmtpMailSender(self::smtpServer(), $user, $secret);
+
+        return $factory($email, $password);
     }
 
     /** @param (Closure(string, string): MailStore)|null $factory receives e-mail and password */
@@ -165,10 +181,8 @@ final class App
         if ($email === null || $password === null) {
             throw new MailStoreException(MailStoreException::AUTH, 'not signed in');
         }
-        $factory = self::$senderFactory
-            ?? static fn (string $user, string $secret): MailSender => new SmtpMailSender(self::smtpServer(), $user, $secret);
 
-        return $factory($email, $password);
+        return self::senderFor($email, $password);
     }
 
     /** @param (Closure(string, string): MailSender)|null $factory receives e-mail and password */

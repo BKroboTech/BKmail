@@ -22,6 +22,9 @@ final class UserPrefs
     public const TIMEOUTS = [15, 30, 60];
     public const TIMEOUT = 30;
     public const MAX_IMAGE_SENDERS = 1000;
+    /** Seconds a sent mail can still be recalled (SPEC §9B). 5 = the countdown in the compose screen. */
+    public const UNDO_DELAYS = [0, 5, 10, 30, 60, 300];
+    public const UNDO_DELAY = 5;
     public const MAX_SIGNATURE = 2000;
 
     public function __construct(private Database $db)
@@ -91,6 +94,46 @@ final class UserPrefs
             . ' ON DUPLICATE KEY UPDATE page_size = ?, session_timeout = ?, updated_at = ?',
             [$email, $defaults['lang'], $defaults['theme'], $pageSize, $minutes, $now, $now, $pageSize, $minutes, $now]
         );
+
+        return true;
+    }
+
+    public function undoDelay(string $email): int
+    {
+        $row = $this->db->first('SELECT undo_delay FROM ' . $this->db->table('user_prefs') . ' WHERE email = ?', [$email]);
+        $seconds = $row === null ? self::UNDO_DELAY : (int) $row['undo_delay'];
+
+        return in_array($seconds, self::UNDO_DELAYS, true) ? $seconds : self::UNDO_DELAY;
+    }
+
+    /** Hide sender and subject in notifications (SPEC §9B). */
+    public function pushPrivacy(string $email): bool
+    {
+        $row = $this->db->first('SELECT push_privacy FROM ' . $this->db->table('user_prefs') . ' WHERE email = ?', [$email]);
+
+        return $row !== null && (int) $row['push_privacy'] === 1;
+    }
+
+    /**
+     * @param Prefs $defaults used when the mailbox has no row yet
+     */
+    public function saveSending(string $email, ?int $undoDelay, ?bool $privacy, array $defaults): bool
+    {
+        if ($undoDelay !== null && !in_array($undoDelay, self::UNDO_DELAYS, true)) {
+            return false;
+        }
+        $now = Clock::sql();
+        $this->db->execute(
+            'INSERT INTO ' . $this->db->table('user_prefs') . ' (email, lang, theme, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
+            . ' ON DUPLICATE KEY UPDATE updated_at = updated_at',
+            [$email, $defaults['lang'], $defaults['theme'], $now, $now]
+        );
+        if ($undoDelay !== null) {
+            $this->db->execute('UPDATE ' . $this->db->table('user_prefs') . ' SET undo_delay = ?, updated_at = ? WHERE email = ?', [$undoDelay, $now, $email]);
+        }
+        if ($privacy !== null) {
+            $this->db->execute('UPDATE ' . $this->db->table('user_prefs') . ' SET push_privacy = ?, updated_at = ? WHERE email = ?', [$privacy ? 1 : 0, $now, $email]);
+        }
 
         return true;
     }

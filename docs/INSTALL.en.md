@@ -70,7 +70,13 @@ Do not use BKmail without HTTPS; `public_html/.htaccess` redirects HTTP to HTTPS
 
 ## 7. Scheduled tasks
 
-v1.0 needs no cron job.
+Notifications and delayed sending (the Outbox) need one cron job. DirectAdmin: **Advanced Features → Cron Jobs**, every 15 minutes:
+
+```
+*/15 * * * * php /domains/YOURDOMAIN/mail/cron/check-mail.php
+```
+
+Adjust the path to your installation (the `cron/` folder sits next to `public_html/`). If your hosting runs cron at most every 15 minutes, a notification can be that late. Optionally give an external timer that calls it every minute the `/cron/tick?key=…` address shown in **Settings → Notifications**; the delay then drops to about a minute. Keep that address secret. Without cron, new mail and the Outbox still work while the app is open; you just get no notification while it is closed.
 
 ## 8. Troubleshooting
 

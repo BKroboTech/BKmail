@@ -7,6 +7,26 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.2.0] - 2026-12-20
+
+Arka plan altyapısı: bildirimler ve geri alınabilir gönderim.
+
+### Eklendi
+- **Bildirimler (Web Push):** yeni mail geldiğinde cihaza bildirim; ek kütüphane yok, RFC 8291 şifreleme ve RFC 8292 VAPID imzası `openssl` ile (RFC örnek vektörüyle test edilir). Cihaz ekleme/kaldırma, test bildirimi, gizlilik kipi ("Yeni mail" göster), üçten fazla mailde tek özet bildirim.
+- **Arka planda kontrol:** kullanıcının açık izniyle posta şifresi uygulama anahtarıyla şifrelenip saklanır; izin kapatılınca silinir, üç başarısız girişte kendiliğinden kapanır.
+- `cron/check-mail.php` (hosting cron'u) ve isteğe bağlı `/cron/tick?key=…` (dış zamanlayıcı, en çok 45 sn'de bir, kilitli, anahtarsız 404).
+- **Giden kutusu ve geri alma:** Göndermeyi geri alma süresi (yok, 5 sn, 10 sn, 30 sn, 1 dk, 5 dk). 5 sn'den uzunsa mail şifreli olarak bekler; **Geri al** taslağa çevirir, **Şimdi gönder** hemen yollar. Zamanı gelince açık sayfa ya da arka plan işi gönderir; Gönderilmiş'e kopya, cevaplandı işareti ve taslak temizliği yapılır.
+- Ayarlar'da Bildirimler sayfası ve Göndermeyi geri alma satırı; gelen kutusunda bekleyen mail kartı.
+- Veritabanı: `004_background` (`push_subscriptions`, `push_accounts`, `outbox`, `user_prefs.undo_delay`, `push_privacy`).
+
+### Güvenlik
+- Push uç noktaları yalnızca bilinen push servislerine (https) izin verir; sunucu rastgele adrese istek atmaz.
+- Giden kutusu içeriği ve arka plan şifresi `Crypto` ile şifrelenir; gönderildikten sonra içerik silinir.
+
+### Bilinen sınırlar
+- Hosting cron'u en sık 15 dakikada çalışıyorsa kapalı uygulamada bildirim o kadar gecikebilir; dış zamanlayıcıyla ~1 dakika.
+- iPhone'da bildirim için uygulama Ana Ekrana eklenmiş olmalı (iOS 16.4+).
+
 ## [1.1.0] - 2026-12-20
 
 Düzenleme paketi: toplu seçim, boşaltma, klasör yönetimi ve geri alma.

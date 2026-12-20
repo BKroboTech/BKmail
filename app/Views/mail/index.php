@@ -8,6 +8,7 @@
 /** @var bool $selecting */
 /** @var array{key: string, count: int, name: string}|null $notice */
 /** @var list<\App\Models\Folder> $folders */
+/** @var int $outbox */
 $heading = $tab === 'starred' ? t('nav.starred') : $folder->label();
 ?>
 <header class="app-header">
@@ -34,6 +35,10 @@ $heading = $tab === 'starred' ? t('nav.starred') : $folder->label();
 
 <?php if ($notice !== null): ?>
   <p class="toast" role="status" data-toast><?= e(t('mail.done.' . $notice['key'], ['count' => $notice['count'], 'name' => $notice['name']])) ?></p>
+<?php endif; ?>
+
+<?php if ($outbox > 0): ?>
+  <a class="outbox-card" href="/outbox"><?= icon('send', 20) ?><span><?= e(t('outbox.waiting', ['count' => $outbox])) ?></span><span class="outbox-card__go"><?= e(t('outbox.open')) ?></span></a>
 <?php endif; ?>
 
 <div class="mail-region" data-mail-region data-msg-error="<?= e(t('mail.error.action')) ?>" data-msg-new="<?= e(t('mail.new_mail')) ?>" data-msg-show="<?= e(t('mail.show_new')) ?>" data-msg-checked="<?= e(t('inbox.last_check', ['time' => '{time}'])) ?>">

@@ -14,6 +14,7 @@ use App\Http\Session;
 use App\Models\Folder;
 use App\Models\MessagePage;
 use App\Models\UserPrefs;
+use App\Services\Outbox;
 
 /**
  * Inbox, folder lists, starred messages and the list actions (SPEC §8.2).
@@ -100,6 +101,7 @@ final class MailboxController extends MailController
             if ($folder === null) {
                 return Response::json(['error' => 'folder'], 404);
             }
+            OutboxController::sendDue((string) App::auth()->user($request));
             $status = App::mail()->status($folder->path);
 
             return Response::json($status + ['checked' => DateFormat::clock(Clock::now())]);
@@ -269,9 +271,12 @@ final class MailboxController extends MailController
 
     private function listing(Request $request, Folder $folder, string $filter, string $tab): Response
     {
+        $email = (string) App::auth()->user($request);
+        if ($request->query('partial') === null) {
+            OutboxController::sendDue($email);
+        }
         $store = App::mail();
         $page = max(1, min(10000, (int) $request->query('page', '1')));
-        $email = (string) App::auth()->user($request);
         $size = (new UserPrefs(App::db()))->pageSize($email);
         $messages = $store->messages($folder->path, $page, $size, $filter);
         $status = $store->status($folder->path);
@@ -293,6 +298,7 @@ final class MailboxController extends MailController
             'selecting' => $request->query('select') === '1',
             'listUrl' => self::listUrl($tab, $folder, $filter),
             'notice' => self::notice(),
+            'outbox' => (new Outbox(App::db()))->pending($email),
             'pane' => true,
         ];
         $partial = $request->query('partial');
