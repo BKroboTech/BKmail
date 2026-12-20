@@ -31,6 +31,10 @@ Type in the box above the list. The search runs on your mail server.
 ## Settings
 Theme, language, messages per page, session timeout, signature, image permissions. The sessions screen lets you remove remembered devices, sign out everywhere and review recent sign-ins.
 
+## Notifications and taking mail back
+- **Settings → Notifications:** first allow the **Background check** (your password is stored encrypted and deleted whenever you want), then **Turn on notifications on this device**. On an iPhone add the app to the Home Screen first (iOS 16.4+). **Send a test notification** shows it works; for privacy a notification can show only "New mail".
+- **Settings → Undo sending:** Off, 5 s (countdown in the compose screen), 10 s, 30 s, 1 min or 5 min. Beyond 5 s the mail waits in the **Outbox**; **Take back** opens it again as a draft, **Send now** sends it at once.
+
 ## Keyboard shortcuts (desktop)
 
 | Key | Action |

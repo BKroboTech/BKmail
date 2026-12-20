@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\ComposeController;
+use App\Controllers\CronController;
 use App\Controllers\FolderController;
 use App\Controllers\MailboxController;
 use App\Controllers\MessageController;
+use App\Controllers\NotificationController;
+use App\Controllers\OutboxController;
 use App\Controllers\SearchController;
 use App\Controllers\SettingsController;
 use App\Core\View;
@@ -56,5 +59,15 @@ return static function (Router $r): void {
     $r->get('/settings/security', [SettingsController::class, 'security']);
     $r->post('/settings/devices', [SettingsController::class, 'removeDevice']);
     $r->post('/settings/sessions', [SettingsController::class, 'closeSessions']);
+    $r->get('/settings/notifications', [NotificationController::class, 'index']);
+    $r->post('/settings/notifications/background', [NotificationController::class, 'background']);
+    $r->post('/settings/notifications/privacy', [NotificationController::class, 'privacy']);
+    $r->post('/push/subscribe', [NotificationController::class, 'subscribe']);
+    $r->post('/push/remove', [NotificationController::class, 'remove']);
+    $r->post('/push/test', [NotificationController::class, 'test']);
+    $r->get('/outbox', [OutboxController::class, 'index']);
+    $r->post('/outbox/recall', [OutboxController::class, 'recall']);
+    $r->post('/outbox/send', [OutboxController::class, 'send']);
+    $r->get('/cron/tick', [CronController::class, 'tick'], ['auth' => false]);
     $r->get('/settings/about', [SettingsController::class, 'about']);
 };

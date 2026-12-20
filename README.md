@@ -21,6 +21,7 @@ uygulama gibi çalışır.
 
 - Mail adresin ve şifrenle doğrudan IMAP sunucusuna giriş; ayrı kullanıcı hesabı yok.
 - Klasörler (oluştur, yeniden adlandır, sil), okunmamış sayıları, yıldız, tümünü seç, toplu işlemler, geri al, Çöp/Spam boşalt.
+- Bildirimler (Web Push), arka planda kontrol, 5 dakikaya kadar göndermeyi geri alma (Giden kutusu).
 - Yazma, cevaplama, iletme, ekler, imza, göndermeyi 5 saniye içinde geri alma.
 - Otomatik kaydedilen taslaklar ve arama.
 - Masaüstünde üç sütunlu görünüm ve klavye kısayolları.

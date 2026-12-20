@@ -20,6 +20,7 @@ use App\Services\Draft;
 use App\Services\MailHeader;
 use App\Services\MailSendException;
 use App\Services\MailStoreException;
+use App\Services\Outbox;
 use App\Services\Sanitizer;
 use App\Services\Uploads;
 
@@ -377,6 +378,20 @@ final class ComposeController extends MailController
         $subject = $form['subject'] !== '' ? $form['subject'] : '';
         $outgoing = new OutgoingMessage($email, $to['valid'], $cc['valid'], $bcc['valid'], $subject,
             '<div>' . $html . '</div>', $text, $attachments, $thread['inReplyTo'], $thread['references']);
+
+        $delay = (new UserPrefs(App::db()))->undoDelay($email);
+        if ($delay > 5) {
+            $queued = (new Outbox(App::db()))->queue(
+                $email, $outgoing, $form,
+                ['mode' => $mode, 'folder' => $original !== null && $folder !== null ? $folder->path : '', 'uid' => $original !== null ? $original->uid : 0],
+                $versions, $delay
+            );
+            if ($queued !== null) {
+                Session::flash(self::NOTICE_FLASH, 'queued:' . $delay);
+
+                return $request->wantsJson() ? Response::json(['ok' => true, 'redirect' => '/']) : Response::redirect('/');
+            }
+        }
 
         try {
             $raw = App::mailSender()->send($outgoing);

@@ -70,7 +70,13 @@ BKmail HTTPS olmadan kullanılmamalı; `public_html/.htaccess` HTTP isteklerini 
 
 ## 7. Zamanlanmış görev
 
-v1.0'da cron gerekmez.
+Bildirimler ve beklemeli gönderim (Giden kutusu) için tek bir cron işi gerekir. DirectAdmin: **Gelişmiş Özellikler → Cron İşleri**, 15 dakikada bir:
+
+```
+*/15 * * * * php /domains/ALANADI/mail/cron/check-mail.php
+```
+
+Yolu kendi kurulumuna göre düzelt (`cron/` klasörü `public_html/` ile aynı düzeydedir). Hosting cron'u en sık 15 dakikada çalışıyorsa bildirim en çok o kadar gecikir. İsteğe bağlı olarak dakikada bir çağıran dış bir zamanlayıcıya **Ayarlar → Bildirimler** sayfasında yazan `/cron/tick?key=…` adresini verirsen gecikme yaklaşık 1 dakikaya iner; bu adresi gizli tut. Cron kurmasan da uygulama açıkken yeni mail ve Giden kutusu çalışır; yalnızca kapalıyken bildirim gelmez.
 
 ## 8. Sorun giderme
 
