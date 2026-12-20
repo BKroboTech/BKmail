@@ -7,6 +7,19 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.3.0] - 2026-12-20
+
+Kurallar.
+
+### Eklendi
+- **Kurallar** (Ayarlar → Kurallar): Gönderen, Alıcı, Cc, Konu ve "Eki var" koşulları; içerir, içermez, eşittir, ile başlar, ile biter işleçleri; "hepsi" ya da "biri" geçerli. İşlemler: klasöre taşı, okundu yap, yıldızla, çöp kutusuna at; "sonra kural çalıştırma" işareti.
+- Kuralları ekleme, düzenleme, sıralama, açma/kapama ve silme; kural başına **Mevcut iletilere uygula** (en yeni 2000 ileti).
+- Yeni gelen mail otomatik işlenir: açık sayfa, hosting cron'u ya da dış zamanlayıcı (arka plan erişimi açıksa) çalıştırır. Kuraldan önce gelen iletilere dokunulmaz.
+- Veritabanı: `005_rules` (`rules`, `rule_state`). Liste özetine Alıcı ve Cc başlıkları eklendi.
+
+### Güvenlik
+- Kurallar posta kutusuna aittir; başkasının kuralı görülemez, değiştirilemez. Kural girdileri doğrulanır (alan/işleç beyaz listesi, uzunluk sınırları, hedef klasör kontrolü).
+
 ## [1.2.0] - 2026-12-20
 
 Arka plan altyapısı: bildirimler ve geri alınabilir gönderim.

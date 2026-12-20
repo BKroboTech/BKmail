@@ -35,6 +35,9 @@ Theme, language, messages per page, session timeout, signature, image permission
 - **Settings → Notifications:** first allow the **Background check** (your password is stored encrypted and deleted whenever you want), then **Turn on notifications on this device**. On an iPhone add the app to the Home Screen first (iOS 16.4+). **Send a test notification** shows it works; for privacy a notification can show only "New mail".
 - **Settings → Undo sending:** Off, 5 s (countdown in the compose screen), 10 s, 30 s, 1 min or 5 min. Beyond 5 s the mail waits in the **Outbox**; **Take back** opens it again as a draft, **Send now** sends it at once.
 
+## Rules
+**Settings → Rules** sorts incoming mail for you: pick conditions (sender, recipient, subject, attachment…), then move to a folder, mark as read, star or trash. Rules run in order; a rule marked "do not run further rules" ends the chain. A rule only applies to mail that arrives **after it is saved**; use **Apply to existing mail** for older messages. To run while the app is closed, the background check under Notifications must be on.
+
 ## Keyboard shortcuts (desktop)
 
 | Key | Action |

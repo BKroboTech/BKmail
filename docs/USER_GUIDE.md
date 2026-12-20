@@ -35,6 +35,9 @@ Tema, dil, sayfa başına mail, oturum zaman aşımı, imza, resim izinleri. **A
 - **Ayarlar → Bildirimler:** önce **Arka planda kontrol**e izin ver (şifren şifreli saklanır, istediğin an silinir), sonra **Bu cihazda bildirimleri aç**. iPhone'da uygulamayı önce Ana Ekrana ekle (iOS 16.4+). **Test bildirimi** çalıştığını gösterir; gizlilik için bildirimde yalnızca "Yeni mail" gösterebilirsin.
 - **Ayarlar → Göndermeyi geri alma:** Yok, 5 sn (yazma ekranında geri sayım), 10 sn, 30 sn, 1 dk ya da 5 dk. 5 sn'den uzunsa mail **Giden kutusu**nda bekler; oradan **Geri al** dersen taslak olarak yeniden açılır, **Şimdi gönder** hemen yollar.
 
+## Kurallar
+**Ayarlar → Kurallar** ile gelen mailleri otomatik düzenlersin: koşul seç (gönderen, alıcı, konu, ek…), sonra klasöre taşı, okundu yap, yıldızla ya da çöpe at. Kurallar sırayla çalışır; "sonra kural çalıştırma" işaretli kuraldan sonrakilere geçilmez. Kural yalnızca **kaydından sonra gelen** iletilere uygulanır; eskilere **Mevcut iletilere uygula** ile uygulatırsın. Uygulama kapalıyken de çalışması için Bildirimler'deki arka plan kontrolü açık olmalı.
+
 ## Klavye kısayolları (masaüstü)
 
 | Tuş | İşlem |

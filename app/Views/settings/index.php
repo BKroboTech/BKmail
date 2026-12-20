@@ -10,6 +10,7 @@
 /** @var string $version */
 /** @var string|null $saved */
 /** @var int $undoDelay */
+/** @var int $rules */
 use App\Models\UserPrefs;
 
 $locale = \App\Core\App::i18n()->locale();
@@ -90,6 +91,7 @@ if ($devices > 0) {
 
 <section class="panel panel--list">
   <?= $row('/settings/notifications', t('notify.title'), '') ?>
+  <?= $row('/settings/rules', t('rules.title'), $rules > 0 ? (string) $rules : '') ?>
   <?= $row('/settings/signature', t('settings.signature'), $signature) ?>
   <?= $row('/settings/images', t('settings.images'), $senders > 0 ? (string) $senders : '') ?>
   <?= $row('/settings/security', t('settings.security'), $sessions) ?>
