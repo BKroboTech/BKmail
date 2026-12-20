@@ -52,6 +52,9 @@ Tema, dil, sayfa başına mail, oturum zaman aşımı, imza, resim izinleri. **A
 - **Zamanla:** yazma ekranında *Zamanla* ile 1 dakika – 30 gün sonrası seç; mail Giden kutusunda bekler, oradan geri alınır ya da hemen gönderilir.
 - **Konuşma:** okurken aynı konudaki mailler (Gelen + Gönderilen) altta listelenir; listede sayı rozeti görünür. **Ekler:** *Tümünü indir* tek ZIP verir. **Davet:** .ics eki varsa etkinlik kartı çıkar. ⋯ menüsünde *Göndericiyi ara* ve *.eml indir* de vardır.
 
+## Birden çok hesap
+- **Hesap ekle:** Ayarlar → *Hesap ekle*; adres ve şifreyi girin (en çok 5 hesap). Hesaplar arasında Ayarlar'daki *… hesabına geç* ile geçilir. Eklenen hesap yalnızca bu oturum boyunca açık kalır. *Çıkış yap* yalnızca etkin hesabı kapatır.
+
 ## Klavye kısayolları (masaüstü)
 
 | Tuş | İşlem |

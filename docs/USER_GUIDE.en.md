@@ -52,6 +52,9 @@ Theme, language, messages per page, session timeout, signature, image permission
 - **Schedule:** *Schedule* in the compose screen, from 1 minute to 30 days ahead; the mail waits in the Outbox, where you can take it back or send it now.
 - **Conversation:** while reading, mail on the same subject (Inbox + Sent) is listed below; the list shows a count badge. **Attachments:** *Download all* gives one ZIP. **Invitations:** a .ics attachment shows an event card. The ⋯ menu also has *Search sender* and *Download .eml*.
 
+## Several accounts
+- **Add account:** Settings → *Add account*; enter the address and password (up to 5 accounts). Switch with *Switch to …* in Settings. An added account stays signed in only for this session. *Sign out* ends only the active account.
+
 ## Keyboard shortcuts (desktop)
 
 | Key | Action |

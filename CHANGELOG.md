@@ -7,6 +7,16 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.6.0] - 2026-12-20
+
+Çoklu hesap.
+
+### Eklendi
+- **Çoklu hesap:** aynı oturumda en çok 5 posta kutusu; Ayarlar → *Hesap ekle* ve *… hesabına geç*. Şifreler tek oturum anahtarıyla şifrelenir. Eklenen hesap oturum boyunca açık kalır; *Çıkış yap* yalnızca etkin hesabı kapatır.
+
+### Değiştirildi
+- Önceki sürümdeki "çoklu hesap yoktur" notu kalktı.
+
 ## [1.5.0] - 2026-12-20
 
 Üst düzey özellikler.

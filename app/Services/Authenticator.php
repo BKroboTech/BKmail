@@ -23,7 +23,7 @@ use App\Setup\MailSettings;
  * token and the application key. The token is replaced on every use; the device
  * stays remembered for at most 30 days from sign-in.
  *
- * @phpstan-type Result array{status: 'ok'|'missing'|'invalid'|'locked'|'unavailable', retry: int}
+ * @phpstan-type Result array{status: 'ok'|'missing'|'invalid'|'locked'|'unavailable'|'limit', retry: int}
  * @phpstan-import-type Server from MailServerTester
  */
 final class Authenticator
@@ -55,8 +55,7 @@ final class Authenticator
         }
         $email = SessionManager::email($request);
         if ($email !== null && $state !== null && !$this->stillValid($email, $state['epoch'])) {
-            SessionManager::logout($request->isHttps());
-            $email = null;
+            $email = SessionManager::dropActive($request->isHttps());
         }
         $timedOut = SessionManager::takeTimedOut();
         if ($email === null && $timedOut !== null) {
@@ -74,6 +73,69 @@ final class Authenticator
     public function attempt(Request $request, string $email, string $password, bool $remember): array
     {
         $email = mb_strtolower(trim($email));
+        $failure = $this->check($request, $email, $password);
+        if ($failure !== null) {
+            return $failure;
+        }
+        $device = $remember ? $this->remember($request, $email, $password) : null;
+        $this->startSession($request, $email, $password, $device);
+        $this->audit()->record(AuditLog::LOGIN_OK, $email, $request);
+        $this->resolved = true;
+        $this->user = $email;
+
+        return ['status' => 'ok', 'retry' => 0];
+    }
+
+    /**
+     * Signs a further account in next to the active one (SPEC §9F). It lasts as
+     * long as this browser session; only the first account can be remembered.
+     *
+     * @return Result
+     */
+    public function addAccount(Request $request, string $email, string $password): array
+    {
+        $email = mb_strtolower(trim($email));
+        if (in_array($email, SessionManager::accounts(), true)) {
+            SessionManager::switchTo($email);
+            $this->user = $email;
+
+            return ['status' => 'ok', 'retry' => 0];
+        }
+        if (count(SessionManager::accounts()) >= SessionManager::MAX_ACCOUNTS) {
+            return ['status' => 'limit', 'retry' => 0];
+        }
+        $failure = $this->check($request, $email, $password);
+        if ($failure !== null) {
+            return $failure;
+        }
+        $state = $this->prefs()->sessionState($email);
+        if (!SessionManager::addAccount($request, $email, $password, $state['timeout'], $state['epoch'])) {
+            return ['status' => 'unavailable', 'retry' => 0];
+        }
+        $this->audit()->record(AuditLog::LOGIN_OK, $email, $request);
+        $this->user = $email;
+
+        return ['status' => 'ok', 'retry' => 0];
+    }
+
+    /** Makes another signed-in account the active one. */
+    public function switchAccount(string $email): bool
+    {
+        if (!SessionManager::switchTo(mb_strtolower($email))) {
+            return false;
+        }
+        $this->user = mb_strtolower($email);
+
+        return true;
+    }
+
+    /**
+     * Rate limit, address check and mail-server check shared by sign-in and adding an account.
+     *
+     * @return Result|null the failure, or null when the password is right
+     */
+    private function check(Request $request, string $email, string $password): ?array
+    {
         if ($email === '' || $password === '') {
             return ['status' => 'missing', 'retry' => 0];
         }
@@ -100,18 +162,23 @@ final class Authenticator
 
             return $wait > 0 ? ['status' => 'locked', 'retry' => $wait] : ['status' => 'invalid', 'retry' => 0];
         }
-
         $limiter->hit($ip, $email, true);
-        $device = $remember ? $this->remember($request, $email, $password) : null;
-        $this->startSession($request, $email, $password, $device);
-        $this->audit()->record(AuditLog::LOGIN_OK, $email, $request);
-        $this->resolved = true;
-        $this->user = $email;
 
-        return ['status' => 'ok', 'retry' => 0];
+        return null;
     }
 
-    public function logout(Request $request): void
+    /**
+     * Signed-in addresses of this browser session, the active one first.
+     *
+     * @return list<string>
+     */
+    public function accounts(): array
+    {
+        return SessionManager::accounts();
+    }
+
+    /** Signs the active account out; returns the account that takes over, or null when none is left. */
+    public function logout(Request $request): ?string
     {
         $email = SessionManager::email($request);
         $token = $this->rememberToken($request);
@@ -122,12 +189,16 @@ final class Authenticator
             );
             Cookies::forget(self::REMEMBER_COOKIE, $request->isHttps());
         }
-        SessionManager::logout($request->isHttps());
+        $next = SessionManager::dropActive($request->isHttps());
         if ($email !== null) {
             $this->audit()->record(AuditLog::LOGOUT, $email, $request);
         }
-        $this->user = null;
-        Session::flash(self::NOTICE_FLASH, 'logged_out');
+        $this->user = $next;
+        if ($next === null) {
+            Session::flash(self::NOTICE_FLASH, 'logged_out');
+        }
+
+        return $next;
     }
 
     /** Signs in from a remembered device; the mail server checks the stored password again. */
@@ -213,10 +284,11 @@ final class Authenticator
         $this->prefs()->bumpSessionEpoch($email);
         $this->db()->execute('DELETE FROM ' . $this->db()->table('remember_tokens') . ' WHERE email = ?', [$email]);
         Cookies::forget(self::REMEMBER_COOKIE, $request->isHttps());
-        SessionManager::logout($request->isHttps());
+        $this->user = SessionManager::dropActive($request->isHttps());
         $this->audit()->record(AuditLog::SESSIONS_CLOSED, $email, $request);
-        $this->user = null;
-        Session::flash(self::NOTICE_FLASH, 'logged_out');
+        if ($this->user === null) {
+            Session::flash(self::NOTICE_FLASH, 'logged_out');
+        }
     }
 
     private function startSession(Request $request, string $email, string $password, ?int $device): void

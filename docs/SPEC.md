@@ -37,7 +37,7 @@ BKmail, kendi alan adındaki posta kutuları (ör. `info@ornek.com`) için **sı
 |---|---|---|
 | **Faz 1** | v0.0.0 → **v1.0.0** | Güvenli giriş, klasörler, liste, okuma, yazma/cevap/iletme, ekler, arama, taslak, imza, açık/koyu tema, TR/EN, PWA, kurulum sihirbazı, belgeler. **Güvenlik önlemlerinin tamamı.** v1.0.0 ile depo herkese açılır. |
 | **Faz 2** | **v1.1.0** | iPhone anlık bildirimi (Web Push + zamanlanmış görev). |
-| **Sonra değerlendirilecek** | Etiketler + kart görünümü, hazır cevap şablonları, kişi rehberi, birden fazla hesap, iki adımlı doğrulama (TOTP), resim proxy'si. Kod bunlar eklenebilecek şekilde modüler kurulur ama **şimdi yapılmaz.** |
+| **Sonra değerlendirilecek** | Etiketler + kart görünümü, hazır cevap şablonları, kişi rehberi, iki adımlı doğrulama (TOTP), resim proxy'si. Kod bunlar eklenebilecek şekilde modüler kurulur ama **şimdi yapılmaz.** |
 
 ---
 
@@ -390,6 +390,14 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 - **Takvim daveti:** `.ics` eki varsa etkinliğin başlık, zaman ve yerini gösteren özet kartı (yalnızca görüntüleme).
 - **Diğer:** okuma ekranında "Bu göndericiden ara", `.eml` indir, yazdır.
 
+## 9F. Çoklu hesap (v1.6.0)
+
+- Aynı tarayıcı oturumunda en çok 5 posta kutusu açık tutulur: Ayarlar → *Hesap ekle* (adres + şifre IMAP'le doğrulanır; hız sınırı ve denetim kaydı giriş ile aynıdır) ve Ayarlar'da *{adres} hesabına geç*.
+- Oturumda etkin hesap `auth`, diğerleri `accounts` yuvasında tutulur; her şifre aynı oturum anahtarıyla (ayrı HttpOnly çerez) şifrelenir. Düz şifre hiçbir yerde saklanmaz.
+- Veriler (tercihler, etiketler, kişiler, kurallar, şablonlar, otomatik yanıt, bildirim) zaten adrese bağlı olduğundan hesap değişince kendiliğinden ayrışır.
+- Eklenen hesap yalnızca oturum boyunca açık kalır ("Beni hatırla" yalnızca ilk girişte). Boşta kalma süresi etkin hesabın ayarına uyar ve süre dolunca tüm hesaplar kapanır.
+- *Çıkış yap* yalnızca etkin hesabı kapatır; başka hesap varsa o devralır. Tümünü kapatma da etkin hesap içindir.
+
 ---
 
 ## 10. Tasarım dili
@@ -511,8 +519,8 @@ SemVer, **v0.0.0'dan başlar**. Sürüm tek yerde: kökteki `VERSION` dosyası (
 | **v1.3.0** | **Kurallar** (Bölüm 9C): koşul + eylem, sıralama, mevcut iletilere uygula, gelişte otomatik çalışma. |
 | **v1.4.0** | Arşivle, spam bildir ve göndericiyi engelle, ekli/okunmamış/yıldızlı süzgeçler, hazır cevap şablonları (Bölüm 9D). |
 | **v1.5.0** | Konuşma görünümü, zamanlanmış gönderim, otomatik yanıt, etiketler, kişi defteri, ek önizleme/toplu ek indirme, sonra hatırlat, takvim daveti (.ics) özeti (Bölüm 9E). |
+| **v1.6.0** | Çoklu hesap: oturuma hesap ekle, hesaplar arasında geç (Bölüm 9F). |
 
-Birden fazla hesap arasında geçiş, oturum modelinin yeniden tasarımını gerektirdiğinden bu fazın dışındadır (Bölüm 16).
 
 Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılmaz.
 
@@ -535,7 +543,7 @@ Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılma
 
 ## 16. Kapsam dışı (şimdilik)
 
-Kart görünümü · birden fazla hesap arasında geçiş (oturum modeli yeniden tasarımı gerekir) · iki adımlı doğrulama · resim proxy'si · takvim · PGP şifreleme · sunucu tarafı Sieve filtreleri · yapay zekâ özetleri. Bunlar için kod modüler bırakılır; eklenmeden önce bu plana yeni bir bölüm yazılır.
+Kart görünümü · iki adımlı doğrulama · resim proxy'si · takvim · PGP şifreleme · sunucu tarafı Sieve filtreleri · yapay zekâ özetleri. Bunlar için kod modüler bırakılır; eklenmeden önce bu plana yeni bir bölüm yazılır.
 
 ---
 
