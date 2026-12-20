@@ -12,6 +12,12 @@ for (const form of document.querySelectorAll('[data-theme-toggle]')) {
   });
 }
 
+// Forms that ask before they do something that cannot be undone (data-confirm-form="question").
+document.addEventListener('submit', (event) => {
+  const text = event.target?.dataset?.confirmForm;
+  if (text && !window.confirm(text)) event.preventDefault();
+});
+
 // Service worker: static files and the offline page only (SPEC §8.7). The version
 // comes from this module's own URL, so a release replaces the cache.
 if ('serviceWorker' in navigator) {

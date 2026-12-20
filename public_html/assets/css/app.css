@@ -437,6 +437,21 @@ p { margin: 0 0 var(--space-3); }
 .bulkbar__move { display: flex; gap: var(--space-2); }
 .bulkbar__move select { flex: 1; min-width: 0; }
 .page--app.is-selecting { padding-bottom: 220px; }
+.mail-item.is-pending { display: none; }
+.bulkbar__all { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--fw-semibold); cursor: pointer; }
+.bulkbar__all input { width: 20px; height: 20px; accent-color: var(--primary); }
+.bulkbar__scope { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; font-size: var(--fs-13); color: var(--muted); }
+.bulkbar__scope[hidden] { display: none; }
+.bulkbar__scope button { border: 0; background: transparent; color: var(--primary-ink); font: inherit; font-weight: var(--fw-bold); cursor: pointer; text-decoration: underline; }
+.mail-toolbar__empty { margin: 0; }
+.chip--danger { display: inline-flex; align-items: center; gap: var(--space-1); border: 0; background: var(--miss); color: var(--miss-ink); font: inherit; font-size: var(--fs-13); font-weight: var(--fw-bold); cursor: pointer; }
+.folder-new { margin-bottom: var(--space-4); }
+.folder-form { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); align-items: center; }
+.folder-form .input { flex: 1 1 160px; min-width: 0; }
+.folder-hint { margin: 0; padding: 0 var(--space-4) var(--space-3); font-size: var(--fs-13); color: var(--muted); }
+.folder-row__edit { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; padding: 0 var(--space-4) var(--space-3); }
+.folder-row__edit .folder-form { padding: 0; flex: 1 1 240px; }
+
 
 .folder-list { padding: var(--space-2) 0; }
 .folder-row + .folder-row { border-top: 1px solid var(--line); }

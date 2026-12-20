@@ -20,7 +20,7 @@ lässt sich zum Startbildschirm des Smartphones hinzufügen.
 ## Funktionen
 
 - Anmeldung mit E-Mail-Adresse und Passwort direkt gegen Ihren IMAP-Server; keine separaten Konten.
-- Ordner, Zähler für Ungelesenes, Markierungen, Massenaktionen, Wischgesten.
+- Ordner (anlegen, umbenennen, löschen), Zähler für Ungelesenes, Markierungen, Alle auswählen, Massenaktionen, Rückgängig, Papierkorb/Spam leeren.
 - Schreiben, Antworten, Weiterleiten, Anhänge, Signatur, Senden mit 5 Sekunden Rückgängig-Frist.
 - Automatisch gespeicherte Entwürfe und Suche.
 - Dreispaltiges Desktop-Layout und Tastenkürzel.

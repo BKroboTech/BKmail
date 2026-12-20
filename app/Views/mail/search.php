@@ -5,6 +5,8 @@
 /** @var list<array{folder: \App\Models\Folder, page: \App\Models\MessagePage}> $results */
 /** @var int $total */
 /** @var int $now */
+/** @var bool $selecting */
+/** @var list<\App\Models\Folder> $folders */
 /** @var string $closeUrl */
 use App\Controllers\SearchController;
 use App\Core\DateFormat;
@@ -52,6 +54,10 @@ use App\Models\SearchQuery;
 
 <?php if (!$query->isEmpty()): ?>
   <p class="mail-toolbar__info search-summary" role="status"><?= e(t($total > 0 ? 'search.total' : 'search.empty', ['count' => $total])) ?></p>
+  <div data-mail-region data-msg-error="<?= e(t('mail.error.action')) ?>">
+  <?php if ($total > 0): ?>
+    <div class="mail-toolbar"><a class="mail-toolbar__select" href="<?= e(SearchController::url($folder, $query, ['select' => 1] + ($all ? ['scope' => 'all'] : []))) ?>" data-select-toggle><?= e(t('mail.bulk.select')) ?></a></div>
+  <?php endif; ?>
   <?php foreach ($results as $result): ?>
     <?php $in = $result['folder']; $page = $result['page']; ?>
     <section class="list-card mail-group" aria-label="<?= e($in->label()) ?>">
@@ -62,6 +68,10 @@ use App\Models\SearchQuery;
       <ul class="mail-rows" role="list">
         <?php foreach ($page->messages as $m): ?>
           <li class="mail-item<?= $m->seen ? '' : ' is-unread' ?><?= $m->flagged ? ' is-flagged' : '' ?>">
+            <label class="mail-item__check<?= $selecting ? ' is-visible' : '' ?>">
+              <input type="checkbox" name="items[]" value="<?= e($in->path . '|' . $m->uid) ?>" form="bulk" data-select>
+              <span class="sr-only"><?= e(t('mail.bulk.select_one', ['subject' => $m->subject !== '' ? $m->subject : t('mail.no_subject')])) ?></span>
+            </label>
             <a class="mail-row" href="<?= e('/message?' . http_build_query(['folder' => $in->path, 'uid' => $m->uid])) ?>">
               <span class="avatar<?= $m->warmAvatar() ? ' avatar--warm' : '' ?>" aria-hidden="true"><?= e($m->initials()) ?></span>
               <span class="mail-row__body">
@@ -92,4 +102,7 @@ use App\Models\SearchQuery;
       </nav>
     <?php endif; ?>
   <?php endforeach; ?>
+  </div>
+  <?php $mode = 'search'; $filter = 'all'; $listUrl = SearchController::url($folder, $query, $all ? ['scope' => 'all'] : []); require __DIR__ . '/bulkbar.php'; ?>
+  <?php if ($selecting): ?><span hidden data-start-selecting></span><?php endif; ?>
 <?php endif; ?>

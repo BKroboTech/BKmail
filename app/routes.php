@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\ComposeController;
+use App\Controllers\FolderController;
 use App\Controllers\MailboxController;
 use App\Controllers\MessageController;
 use App\Controllers\SearchController;
@@ -28,6 +29,9 @@ return static function (Router $r): void {
 
     $r->get('/', [MailboxController::class, 'index']);
     $r->get('/folders', [MailboxController::class, 'folders']);
+    $r->post('/folders/create', [FolderController::class, 'create']);
+    $r->post('/folders/rename', [FolderController::class, 'rename']);
+    $r->post('/folders/delete', [FolderController::class, 'delete']);
     $r->get('/starred', [MailboxController::class, 'starred']);
     $r->get('/mail/sidebar', [MailboxController::class, 'sidebar']);
     $r->get('/mail/status', [MailboxController::class, 'status']);

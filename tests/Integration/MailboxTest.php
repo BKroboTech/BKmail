@@ -281,6 +281,122 @@ final class MailboxTest extends TestCase
         self::assertContains('expunge INBOX.Trash 1', $this->store->calls);
     }
 
+    public function testEmptyTrashAndSpamNeedConfirmationAndOnlyWorkThere(): void
+    {
+        $this->seedInbox();
+        $this->store->add('INBOX.Trash', 'A', 'a@example.com', 'Eski bir', self::NOW - 5000, true);
+        $this->store->add('INBOX.Trash', 'B', 'b@example.com', 'Eski iki', self::NOW - 4000, true);
+        $this->store->add('INBOX.Junk', 'C', 'c@example.com', 'Reklam', self::NOW - 3000, false);
+        $json = ['HTTP_ACCEPT' => 'application/json'];
+
+        $page = $this->send('GET', '/?folder=INBOX.Trash')->body();
+        self::assertStringContainsString('value="empty"', $page);
+        self::assertStringContainsString('Çöp kutusunu boşalt', $page);
+        self::assertStringNotContainsString('value="empty"', $this->send('GET', '/')->body(), 'No empty button in the inbox');
+
+        $refused = $this->send('POST', '/mail/action', ['folder' => 'INBOX.Trash', 'action' => 'empty'], $json);
+        self::assertSame(409, $refused->status());
+        self::assertCount(2, $this->store->messages['INBOX.Trash']);
+
+        $inbox = $this->send('POST', '/mail/action', ['folder' => 'INBOX', 'action' => 'empty', 'confirm' => '1'], $json);
+        self::assertSame(422, $inbox->status(), 'The inbox can never be emptied');
+        self::assertCount(4, $this->store->messages['INBOX']);
+
+        $done = $this->send('POST', '/mail/action', ['folder' => 'INBOX.Trash', 'action' => 'empty', 'confirm' => '1'], $json);
+        self::assertSame(['ok' => true, 'result' => 'empty', 'count' => 2], json_decode($done->body(), true));
+        self::assertCount(0, $this->store->messages['INBOX.Trash']);
+
+        $this->send('POST', '/mail/action', ['folder' => 'INBOX.Junk', 'action' => 'empty', 'confirm' => '1']);
+        self::assertCount(0, $this->store->messages['INBOX.Junk']);
+    }
+
+    public function testSelectAllScopeActsOnTheWholeFolderNotJustTheLoadedPage(): void
+    {
+        $this->seedInbox();
+        for ($i = 0; $i < 30; $i++) {
+            $this->store->add('INBOX.Projeler', 'X', 'x@example.com', 'Konu ' . $i, self::NOW - 100 * $i, false);
+        }
+        $this->send('POST', '/mail/action', ['folder' => 'INBOX.Projeler', 'action' => 'read', 'scope' => 'all', 'uids' => ['1']]);
+        self::assertSame(0, $this->store->status('INBOX.Projeler')['unread']);
+
+        $this->send('POST', '/mail/action', ['folder' => 'INBOX.Projeler', 'action' => 'move', 'target' => 'INBOX', 'scope' => 'all']);
+        self::assertCount(0, $this->store->messages['INBOX.Projeler']);
+        self::assertCount(34, $this->store->messages['INBOX']);
+
+        $this->send('POST', '/mail/action', ['folder' => 'INBOX', 'action' => 'read', 'scope' => 'all', 'filter' => 'flagged']);
+        $unread = array_filter($this->store->messages['INBOX'], static fn ($m): bool => !$m->seen);
+        self::assertCount(2, $unread, 'Everything was read first; the starred message is then read: 2 unread left');
+    }
+
+    public function testSearchResultsSupportBulkActionsAcrossFolders(): void
+    {
+        $this->seedInbox();
+        $this->store->add('INBOX.Projeler', 'P', 'p@example.com', 'Arduino projesi', self::NOW - 50, false);
+        $page = $this->send('GET', '/search?folder=INBOX&q=Arduino&scope=all&select=1')->body();
+        self::assertStringContainsString('name="items[]" value="INBOX|4"', $page);
+        self::assertStringContainsString('name="items[]" value="INBOX.Projeler|1"', $page);
+        self::assertStringContainsString('data-select-all', $page);
+
+        $this->send('POST', '/mail/action', ['action' => 'star', 'items' => ['INBOX|4', 'INBOX.Projeler|1']]);
+        self::assertTrue($this->store->messages['INBOX'][4]->flagged);
+        self::assertTrue($this->store->messages['INBOX.Projeler'][1]->flagged);
+    }
+
+    public function testFolderCreateRenameAndDelete(): void
+    {
+        $this->seedInbox();
+        $edit = $this->send('GET', '/folders?edit=1')->body();
+        self::assertStringContainsString('action="/folders/create"', $edit);
+        self::assertStringContainsString('action="/folders/rename"', $edit);
+        self::assertStringNotContainsString('/folders/delete" data-confirm-form', $this->send('GET', '/folders')->body());
+
+        $this->send('POST', '/folders/create', ['name' => 'Müşteriler', 'parent' => '']);
+        self::assertContains('create INBOX.' . mb_convert_encoding('Müşteriler', 'UTF7-IMAP', 'UTF-8'), $this->store->calls);
+
+        $this->send('POST', '/folders/create', ['name' => 'Alt', 'parent' => 'INBOX.Projeler']);
+        self::assertArrayHasKey('INBOX.Projeler.Alt', $this->store->messages);
+
+        $dup = $this->send('POST', '/folders/create', ['name' => 'alt', 'parent' => 'INBOX.Projeler']);
+        self::assertStringContainsString('Bu adda bir klasör zaten var', $this->send('GET', $dup->header('Location') ?? '/folders')->body());
+
+        $this->send('POST', '/folders/rename', ['folder' => 'INBOX.Projeler', 'name' => 'Isler']);
+        self::assertArrayNotHasKey('INBOX.Projeler', $this->store->messages);
+        self::assertArrayHasKey('INBOX.Isler', $this->store->messages);
+        self::assertArrayHasKey('INBOX.Isler.Alt', $this->store->messages, 'Subfolders follow the rename');
+    }
+
+    public function testFolderNamesAreValidatedAndSystemFoldersAreProtected(): void
+    {
+        $this->seedInbox();
+        foreach (['', 'a/b', 'a.b', 'a%b', 'a*b', 'a&b', 'a#b', 'a\\b', str_repeat('x', 61), "tab\tname"] as $bad) {
+            $before = count($this->store->messages);
+            $this->send('POST', '/folders/create', ['name' => $bad]);
+            self::assertCount($before, $this->store->messages, 'Rejected: ' . json_encode($bad));
+        }
+        $this->send('POST', '/folders/rename', ['folder' => 'INBOX.Trash', 'name' => 'Baska']);
+        $this->send('POST', '/folders/rename', ['folder' => 'INBOX', 'name' => 'Baska']);
+        $this->send('POST', '/folders/delete', ['folder' => 'INBOX.Trash', 'confirm' => '1']);
+        $this->send('POST', '/folders/delete', ['folder' => 'INBOX.Sent', 'confirm' => '1']);
+        $this->send('POST', '/folders/delete', ['folder' => 'INBOX', 'confirm' => '1']);
+        self::assertArrayHasKey('INBOX.Trash', $this->store->messages);
+        self::assertArrayHasKey('INBOX', $this->store->messages);
+        self::assertSame([], array_filter($this->store->calls, static fn (string $c): bool => str_starts_with($c, 'rename') || str_starts_with($c, 'delete-folder')));
+
+        $this->send('POST', '/folders/delete', ['folder' => 'INBOX.Projeler']);
+        self::assertArrayHasKey('INBOX.Projeler', $this->store->messages, 'Deleting needs confirm=1');
+        $this->send('POST', '/folders/delete', ['folder' => 'INBOX.Projeler', 'confirm' => '1']);
+        self::assertArrayNotHasKey('INBOX.Projeler', $this->store->messages);
+    }
+
+    public function testFolderPostsNeedCsrfAndLogin(): void
+    {
+        $guest = new Request('POST', '/folders/create', [], ['name' => 'X'], ['HTTPS' => 'on'], []);
+        self::assertContains($this->kernel->handle($guest)->status(), [302, 403, 419]);
+        $noToken = $this->kernel->handle(new Request('POST', '/folders/create', [], ['name' => 'X'], ['HTTPS' => 'on'], $this->jar->cookies));
+        self::assertContains($noToken->status(), [302, 403, 419]);
+        self::assertArrayNotHasKey('INBOX.X', $this->store->messages);
+    }
+
     public function testJsonActionsForSwipeAndStatusForPolling(): void
     {
         $this->seedInbox();

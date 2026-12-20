@@ -42,6 +42,29 @@ interface MailStore
      */
     public function setFlag(string $folder, array $uids, string $flag, bool $on): void;
 
+    /**
+     * Every UID of a folder that matches the filter, newest first (for "select all").
+     *
+     * @param 'all'|'unread'|'flagged' $filter
+     * @return list<int>
+     */
+    public function uids(string $folder, string $filter = 'all'): array;
+
+    /** Deletes every message of a folder for good (Trash and Spam, SPEC §9A); returns how many. */
+    public function emptyFolder(string $folder): int;
+
+    /** Creates a folder; $path is the server's name (modified UTF-7). */
+    public function createFolder(string $path): void;
+
+    /** Renames a folder together with its subfolders. */
+    public function renameFolder(string $from, string $to): void;
+
+    /** Deletes a folder together with its subfolders and everything in them. */
+    public function deleteFolder(string $path): void;
+
+    /** The hierarchy delimiter of the server's folder names ('/' or '.'). */
+    public function delimiter(): string;
+
     /** Marks every message of the folder as read; returns how many were unread. */
     public function markAllSeen(string $folder): int;
 

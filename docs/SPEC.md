@@ -350,6 +350,48 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 
 ---
 
+## 9A. Düzenleme paketi (v1.1.0)
+
+- **Çöp / Spam'i boşalt:** Çöp ve Spam klasörlerinin liste başlığında "Boşalt" düğmesi; onay ister, klasördeki tüm iletileri kalıcı siler (`empty` eylemi, yalnızca `trash`/`junk` rolü).
+- **Tümünü seç:** seçim çubuğunda "Tümünü seç" (yüklü satırlar). Daha fazla sayfa varsa "Klasördeki tüm N iletiyi seç" ile `scope=all` gönderilir; sunucu o klasörün (süzgeçli) UID listesini en çok 5000'e kadar alır. Her liste (klasör, yıldızlı, arama) aynı çubuğu kullanır.
+- **Klasör yönetimi** (`/folders?edit=1`): yeni klasör (isteğe bağlı üst klasör), yeniden adlandırma, silme (onaylı; içindeki ileti sayısı gösterilir). Sistem klasörleri (gelen, taslak, giden, arşiv, spam, çöp) korunur. Ad kuralları: 1–60 karakter, ayırıcı ve `% * & # \ /` yok, kontrol karakteri yok, aynı üst klasörde tekrar yok. Yol, sunucunun ad alanı ön ekine ve ayırıcısına göre kurulur.
+- **Geri al:** listede silme, taşıma, spam işaretleme kısa süre (6 sn) ertelenir ve "Geri al" gösterilir; süre dolunca ya da sayfadan çıkılırken uygulanır. Kalıcı silme (onaylı) geri alınamaz.
+
+## 9B. Arka plan altyapısı (v1.2.0)
+
+- **Arka plan erişimi:** bildirim, gecikmeli gönderim, kurallar ve otomatik yanıt için kullanıcı Ayarlar → Bildirimler'de, şifresinin sunucuda **şifreli** saklanmasını açıkça onaylar (`bkm_push_accounts`, uygulama ana anahtarı). Kapatınca şifre silinir. Şifre değişirse hesap devre dışı kalır ve bir sonraki girişte yeniden onay istenir.
+- **Tetikleyiciler:** (1) hosting cron'u `php cron/check-mail.php`, (2) isteğe bağlı dış ping: gizli anahtarlı `/cron/tick?key=…` (anahtar `bkm_settings.cron_key`, ilk kullanımda üretilir, sabit zamanlı karşılaştırma, kilit dosyası ve süre sınırı), (3) açık uygulamanın 60 sn'lik denetimi o kullanıcının işlerini de yürütür.
+- **Web Push:** `minishlink/web-push` yerine, bağımlılıksız ve yalnızca `openssl` isteyen kendi gerçeklememiz (`App\Services\WebPush`: RFC 8291 aes128gcm şifreleme, RFC 8292 VAPID ES256). VAPID anahtarları ilk kullanımda üretilip `bkm_settings` içinde saklanır (özel anahtar uygulama anahtarıyla şifreli). Bu, `gmp` gereksinimini kaldırır.
+- **Gönderimi geri alma:** Ayarlarda süre: kapalı / 10 sn / 30 sn / 1 dk / 5 dk (varsayılan 5 sn, mevcut davranış). 5 sn üstünde ileti `bkm_outbox` tablosuna (içerik şifreli) `send_at` ile yazılır; yazma ekranında geri sayım ve "Geri al" (taslağa döner). `send_at` gelince gönderim: açık uygulama, uygulamaya gelen herhangi bir istek (`status` denetimi) ya da cron/ping — hangisi önce gelirse; arka plan erişimi yoksa yalnızca oturum açıkken gönderilebilir. Giden kutusu ekranı (`/outbox`): bekleyenleri iptal et / şimdi gönder. Gönderince Giden klasörüne kopya yazılır.
+- **Bilinen sınır:** cron en sık 15 dk; dış ping ile ~1 dk. Bildirim ve gecikmeli gönderim bu aralığa bağlıdır.
+
+## 9C. Kurallar (v1.3.0)
+
+- `bkm_rules`: `email`, `name`, `enabled`, `position`, `match` (`all`/`any`), `conditions` (JSON: alan `from|to|cc|subject|attachment`, işleç `contains|not_contains|equals|starts|ends|exists`, değer), `actions` (JSON: `move` + klasör, `read`, `star`, `delete`), `stop`.
+- Kurallar sırayla çalışır; `stop` işaretliyse sonrakilere geçilmez. Ekran: `/settings/rules` (liste, ekle, düzenle, sırala, aç/kapa, sil, "Mevcut iletilere uygula").
+- Çalıştırma: gelen kutusunda `rules_last_uid`'den yeni olan iletiler için başlıklara bakılır; cron/ping (arka plan erişimi varsa) ve açık oturumun denetimi çalıştırır. Durum `bkm_rule_state` tablosunda.
+
+## 9D. Arşiv, spam, süzgeç, şablon (v1.4.0)
+
+- **Arşivle:** `archive` eylemi arşiv klasörüne taşır (yoksa "Archive" oluşturulur). Seçim çubuğunda ve okuma ekranında düğme.
+- **Spam bildir / göndericiyi engelle:** okuma ekranında "Göndericiyi engelle" → sistem kuralı (`from equals` → spam klasörüne taşı) eklenir; Ayarlar → Kurallar'da görünür ve kaldırılabilir.
+- **Süzgeçler:** tümü / okunmamış / yıldızlı / **ekli** (liste başlığında).
+- **Hazır cevap şablonları** (`bkm_templates`): Ayarlar → Şablonlar; yazma ekranında "Şablon ekle".
+
+## 9E. Üst düzey özellikler (v1.5.0)
+
+- **Konuşma görünümü:** okuma ekranında aynı (normalize) konulu iletiler Gelen+Giden'de aranıp zaman sırasıyla listelenir; listede aynı konulu iletilerin sayısı rozetle gösterilir.
+- **Zamanlanmış gönderim:** yazma ekranında "Zamanla" (tarih-saat); `bkm_outbox` aynı altyapı.
+- **Otomatik yanıt:** Ayarlar → Otomatik yanıt (aç/kapa, tarih aralığı, konu, metin). Arka plan erişimiyle her gönderene en çok 7 günde bir yanıt; liste/toplu/`noreply`/`Auto-Submitted` iletilere yanıt verilmez. Kayıt `bkm_autoreply`, `bkm_autoreply_log`.
+- **Etiketler:** `bkm_labels` (ad, renk); iletiye IMAP anahtar sözcüğü (`BKL<id>`) olarak işlenir; satırda renkli nokta, etikete göre süzme.
+- **Kişi defteri:** `bkm_contacts` (ad, e-posta, not); Ayarlar → Kişiler; yazma ekranı öneri listesi bunları da kullanır.
+- **Ekler:** resim/PDF önizlemesi (mevcut) + "Tüm ekleri indir (ZIP)" (`ZipArchive` varsa).
+- **Sonra hatırlat:** ileti "Ertelenen" klasörüne taşınır, `bkm_snooze` kaydı Message-ID ile tutulur; zamanı gelince Gelen kutusuna okunmamış olarak döner.
+- **Takvim daveti:** `.ics` eki varsa etkinliğin başlık, zaman ve yerini gösteren özet kartı (yalnızca görüntüleme).
+- **Diğer:** okuma ekranında "Bu göndericiden ara", `.eml` indir, yazdır.
+
+---
+
 ## 10. Tasarım dili
 
 **BKtiroid ile birebir aynı tema.** Renkler, yazı tipi, köşe yuvarlaklıkları ve gölgeler BKtiroid'in `public/assets/css/tokens.css` dosyasından alınır; BKmail'in `tokens.css` dosyası bunun kopyası olarak başlar. Açık ve koyu tema var: varsayılan "sistem temasını izle", kullanıcı ayarlardan sabitleyebilir (`<html data-theme="light|dark">`).
@@ -460,11 +502,17 @@ SemVer, **v0.0.0'dan başlar**. Sürüm tek yerde: kökteki `VERSION` dosyası (
 | **v1.0.0** | Belgeler: `docs/INSTALL.md` + `.en.md` (DirectAdmin, cPanel, Plesk, SSL, güncelleme, sorun giderme), `docs/USER_GUIDE.md` + `.en.md`, README (TR/EN), örnek veriyle ekran görüntüleri, `release.yml`, `deploy.yml`. Geliştiricinin kendi hostinginde kurulum rehberiyle gerçek kurulum testi. **Son hijyen taraması (tüm git geçmişi dahil) → depo public.** | Bölüm 15 tamamı. |
 | **v1.0.1** | Almanca (DE) arayüz ve belgeler, `SECURITY.md`, `docs/GIT_WORKFLOW*.md`. | `I18nTest` üç dil için yeşil. |
 
-### Faz 2 — v1.1.0
+### Faz 2 — v1.1.0 → v1.5.0 (geliştirici talebi, Aralık 2026)
 
 | Sürüm | İçerik |
 |---|---|
-| **v1.1.0** | iPhone anlık bildirimi: VAPID anahtarları, `bkm_push_*` migration'ları, abonelik uç noktaları, service worker push işleyicisi, `cron/check-mail.php`, bildirim ayarları, gizlilik modu, test bildirimi, şifreyi silme; INSTALL'a cron bölümü. iPhone'da gerçek test. |
+| **v1.1.0** | Düzenleme paketi (Bölüm 9A): çöp/spam kutusunu boşalt, her listede "tümünü seç" (klasördeki tüm iletiler dahil), klasör ekle / yeniden adlandır / sil, silme-taşıma için "Geri al". |
+| **v1.2.0** | Arka plan altyapısı (Bölüm 9B): `cron/check-mail.php` + gizli `/cron/tick` adresi, **bildirim** (Web Push, Bölüm 9), **gönderimi geri alma** (0–5 dk, Giden kutusu). |
+| **v1.3.0** | **Kurallar** (Bölüm 9C): koşul + eylem, sıralama, mevcut iletilere uygula, gelişte otomatik çalışma. |
+| **v1.4.0** | Arşivle, spam bildir ve göndericiyi engelle, ekli/okunmamış/yıldızlı süzgeçler, hazır cevap şablonları (Bölüm 9D). |
+| **v1.5.0** | Konuşma görünümü, zamanlanmış gönderim, otomatik yanıt, etiketler, kişi defteri, ek önizleme/toplu ek indirme, sonra hatırlat, takvim daveti (.ics) özeti (Bölüm 9E). |
+
+Birden fazla hesap arasında geçiş, oturum modelinin yeniden tasarımını gerektirdiğinden bu fazın dışındadır (Bölüm 16).
 
 Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılmaz.
 
@@ -487,7 +535,7 @@ Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılma
 
 ## 16. Kapsam dışı (şimdilik)
 
-Etiketler ve kart görünümü · hazır cevap şablonları · kişi rehberi · birden fazla hesap arasında geçiş · iki adımlı doğrulama · resim proxy'si · takvim · PGP şifreleme · filtre/kural yönetimi (Sieve) · yapay zekâ özetleri. Bunlar için kod modüler bırakılır; eklenmeden önce bu plana yeni bir bölüm yazılır.
+Kart görünümü · birden fazla hesap arasında geçiş (oturum modeli yeniden tasarımı gerekir) · iki adımlı doğrulama · resim proxy'si · takvim · PGP şifreleme · sunucu tarafı Sieve filtreleri · yapay zekâ özetleri. Bunlar için kod modüler bırakılır; eklenmeden önce bu plana yeni bir bölüm yazılır.
 
 ---
 
