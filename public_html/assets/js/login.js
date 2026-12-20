@@ -1,20 +1,8 @@
-// Sign-in page: show/hide password, lockout countdown, busy state (SPEC §8.1).
+// Sign-in page: lockout countdown, busy state (SPEC §8.1); show/hide password is shared.
+import './password-toggle.js';
 
 const form = document.querySelector('[data-login-form]');
 const submit = document.querySelector('[data-login-submit]');
-
-const toggle = document.querySelector('[data-password-toggle]');
-if (toggle) {
-  const input = document.getElementById(toggle.getAttribute('aria-controls'));
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    const show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    toggle.setAttribute('aria-pressed', String(show));
-    toggle.setAttribute('aria-label', show ? toggle.dataset.labelHide : toggle.dataset.labelShow);
-    input.focus();
-  });
-}
 
 const countdown = document.querySelector('[data-countdown]');
 if (countdown) {

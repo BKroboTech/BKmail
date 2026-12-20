@@ -143,6 +143,8 @@ final class AuthFlowTest extends TestCase
         $this->tester->imapResult = 'ok';
         $form = $this->send('GET', '/account/add');
         self::assertSame(200, $form->status());
+        self::assertStringContainsString('data-password-toggle', $form->body());
+        self::assertStringContainsString('/assets/js/password-toggle.js', $form->body());
 
         $added = $this->send('POST', '/account/add', ['email' => 'Satis@Ornek.com', 'password' => 'baska-sifre']);
         self::assertSame('/', $added->header('Location'));

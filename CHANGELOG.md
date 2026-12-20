@@ -7,6 +7,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.6.2] - 2026-12-20
+
+Küçük iyileştirme.
+
+### Eklendi
+- *Hesap ekle* sayfasındaki şifre alanına da giriş ekranındaki gibi göster/gizle düğmesi; ortak `password-toggle.js` modülü.
+
 ## [1.6.1] - 2026-12-20
 
 Küçük düzeltme.

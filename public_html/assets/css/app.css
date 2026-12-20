@@ -209,6 +209,8 @@ p { margin: 0 0 var(--space-3); }
 }
 .password__toggle[hidden] { display: none; }
 .password__toggle[aria-pressed="true"] { color: var(--primary); }
+.field .password { display: block; }
+.field .password__toggle { top: 50%; transform: translateY(-50%); }
 
 .pill-switch { display: flex; padding: var(--space-1); background: var(--surface); border-radius: var(--radius-pill); box-shadow: var(--shadow-card); }
 .pill-switch a {
