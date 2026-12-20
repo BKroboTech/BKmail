@@ -76,6 +76,7 @@ final class OutboxController extends MailController
     {
         try {
             (new \App\Services\RuleRunner(App::db()))->runNew($email, App::mail());
+            (new \App\Services\Snooze(App::db()))->wake($email, App::mail());
             $outbox = new Outbox(App::db());
             if ($outbox->pending($email) > 0) {
                 $outbox->sendDue($email, App::mail(), App::mailSender());

@@ -40,6 +40,14 @@
   --seg-on-ink: #FFFFFF;
   --switch-off: #8A9AB3;
   --switch-knob: #FFFFFF;
+  /* Label colors (SPEC §9E): light fills with dark ink, readable on both themes */
+  --label-1: #BFE0F7;
+  --label-2: #C9EBD3;
+  --label-3: #FFD9B3;
+  --label-4: #F6C6C2;
+  --label-5: #E0D0F2;
+  --label-6: #F7E8A6;
+  --label-ink: #14233F;
 
   /* --- On-color text --- */
   --on-primary: #FFFFFF;        /* text on the primary button */

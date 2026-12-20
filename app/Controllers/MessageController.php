@@ -16,7 +16,11 @@ use App\Models\Message;
 use App\Models\UserPrefs;
 use App\Http\Session;
 use App\Models\Rule;
+use App\Services\Calendar;
+use App\Services\LabelStore;
 use App\Services\MailHeader;
+use App\Services\Snooze;
+use App\Services\Thread;
 use App\Services\RuleRunner;
 use App\Services\RuleStore;
 use App\Services\Sanitizer;
@@ -31,6 +35,9 @@ final class MessageController extends MailController
     public const BODY_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:%s; "
         . "frame-ancestors 'self'; base-uri 'none'; form-action 'none'; "
         . 'sandbox allow-same-origin allow-popups allow-popups-to-escape-sandbox';
+    private const ZIP_LIMIT = 50_000_000;
+    private const THREAD_PER_FOLDER = 15;
+    private const THREAD_MAX = 12;
     public const FILE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; object-src 'self'; frame-ancestors 'none'";
 
     /** GET /message?folder=…&uid=… */
@@ -78,6 +85,11 @@ final class MessageController extends MailController
                 'trash' => $this->byRole('trash'),
                 'junk' => $this->byRole('junk'),
                 'notice' => self::notice(),
+                'thread' => $this->thread($folder, $message),
+                'event' => $this->event($message),
+                'labels' => (new LabelStore(App::db()))->all((string) App::auth()->user($request)),
+                'snoozeDelays' => Snooze::DELAYS,
+                'zip' => class_exists(\ZipArchive::class) && count($message->attachments) > 1,
             ], $layout));
         });
     }
@@ -134,6 +146,13 @@ final class MessageController extends MailController
                 return $this->missing();
             }
 
+            if ($request->query('download') === '1') {
+                return (new Response($data['raw'], 200, [
+                    'Content-Type' => 'message/rfc822',
+                    'Content-Disposition' => 'attachment; filename="message.eml"',
+                ]))->withHeader('Content-Security-Policy', self::FILE_CSP);
+            }
+
             return Response::text(MailHeader::toUtf8($data['raw']))
                 ->withHeader('Content-Disposition', 'inline')
                 ->withHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
@@ -174,6 +193,148 @@ final class MessageController extends MailController
         }
 
         return [$folder, Message::fromRaw($uid, $data['raw'], $data['seen'], $data['flagged'], $data['date'])];
+    }
+
+    /** GET /message/attachments — every attachment in one ZIP file. */
+    public function attachments(Request $request): Response
+    {
+        return $this->guard($request, function () use ($request): Response {
+            [, $message] = $this->load($request);
+            if ($message === null || $message->attachments === [] || !class_exists(\ZipArchive::class)) {
+                return $this->missing();
+            }
+            $path = tempnam(sys_get_temp_dir(), 'bkm');
+            if ($path === false) {
+                return $this->missing();
+            }
+            $zip = new \ZipArchive();
+            $total = 0;
+            $names = [];
+            if ($zip->open($path, \ZipArchive::OVERWRITE) !== true) {
+                @unlink($path);
+
+                return $this->missing();
+            }
+            foreach ($message->attachments as $file) {
+                $part = $message->part($file->part);
+                if ($part === null) {
+                    continue;
+                }
+                $bytes = $part->bytes();
+                $total += strlen($bytes);
+                if ($total > self::ZIP_LIMIT) {
+                    break;
+                }
+                $zip->addFromString(self::zipName($file->name, $names), $bytes);
+            }
+            $zip->close();
+            $data = (string) file_get_contents($path);
+            @unlink($path);
+
+            return (new Response($data, 200, [
+                'Content-Type' => 'application/zip',
+                'Content-Disposition' => 'attachment; filename="attachments.zip"',
+            ]))->withHeader('Content-Security-Policy', self::FILE_CSP);
+        });
+    }
+
+    /**
+     * A safe, unique file name inside the ZIP.
+     *
+     * @param array<string, true> $used
+     */
+    private static function zipName(string $name, array &$used): string
+    {
+        $name = trim((string) preg_replace('~[\x00-\x1F\x7F\\\\/:*?"<>|]+~u', '_', basename(str_replace('\\', '/', $name))), ' .');
+        $name = $name !== '' ? mb_substr($name, 0, 120) : 'file';
+        $candidate = $name;
+        for ($i = 2; isset($used[mb_strtolower($candidate)]); $i++) {
+            $dot = mb_strrpos($name, '.');
+            $candidate = $dot !== false && $dot > 0 ? mb_substr($name, 0, $dot) . ' (' . $i . ')' . mb_substr($name, $dot) : $name . ' (' . $i . ')';
+        }
+        $used[mb_strtolower($candidate)] = true;
+
+        return $candidate;
+    }
+
+    /**
+     * Other messages of the same conversation in the folder, Inbox and Sent, oldest first.
+     *
+     * @return list<array{folder: Folder, summary: \App\Models\MessageSummary}>
+     */
+    private function thread(Folder $folder, Message $message): array
+    {
+        $key = Thread::normalize($message->subject);
+        if (mb_strlen($key) < 3) {
+            return [];
+        }
+        $paths = [$folder->path => $folder];
+        foreach (['inbox', 'sent'] as $role) {
+            $found = $this->byRole($role);
+            if ($found !== null) {
+                $paths[$found->path] = $found;
+            }
+        }
+        $items = [];
+        try {
+            foreach ($paths as $candidate) {
+                $page = App::mail()->search($candidate->path, new \App\Models\SearchQuery(subject: mb_substr($key, 0, 100)), 1, self::THREAD_PER_FOLDER);
+                foreach ($page->messages as $summary) {
+                    if (Thread::normalize($summary->subject) === $key && !($candidate->path === $folder->path && $summary->uid === $message->uid)) {
+                        $items[] = ['folder' => $candidate, 'summary' => $summary];
+                    }
+                }
+            }
+        } catch (\App\Services\MailStoreException) {
+            return [];
+        }
+        usort($items, static fn (array $a, array $b): int => $a['summary']->date <=> $b['summary']->date);
+
+        return array_slice($items, -self::THREAD_MAX);
+    }
+
+    /** @return array{title: string, start: int, end: int|null, allDay: bool, location: string, organizer: string}|null */
+    private function event(Message $message): ?array
+    {
+        foreach ($message->attachments as $file) {
+            if ($file->type === 'text/calendar' || str_ends_with(strtolower($file->name), '.ics')) {
+                $part = $message->part($file->part);
+
+                return $part !== null ? Calendar::parse($part->bytes()) : null;
+            }
+        }
+
+        return null;
+    }
+
+    /** POST /mail/snooze — the message goes to the Snoozed folder and returns, unread, when its time is due. */
+    public function snooze(Request $request): Response
+    {
+        return $this->guard($request, function () use ($request): Response {
+            $folder = $this->folder((string) $request->input('folder', ''));
+            $uid = (int) $request->input('uid', '0');
+            $delay = (int) $request->input('delay', '0');
+            $data = $folder !== null && $uid > 0 && in_array($delay, Snooze::DELAYS, true) ? App::mail()->raw($folder->path, $uid) : null;
+            if ($folder === null || $data === null) {
+                return Response::redirect('/');
+            }
+            $message = Message::fromRaw($uid, $data['raw'], $data['seen'], $data['flagged'], $data['date']);
+            $back = MailboxController::listUrl('inbox', $folder, 'all');
+            if (preg_match('/<[^<>\s]+>/', $message->root->headers['message-id'] ?? '', $m) !== 1) {
+                Session::flash(self::NOTICE_FLASH, 'snooze_failed:1');
+
+                return Response::redirect(self::url($folder, $uid));
+            }
+            $target = $this->ensureFolder('snoozed', 'Snoozed');
+            if ($target === null || $target->path === $folder->path) {
+                return Response::redirect($back);
+            }
+            App::mail()->move($folder->path, [$uid], $target->path);
+            (new Snooze(App::db()))->add((string) App::auth()->user($request), $m[0], $target->path, $delay);
+            Session::flash(self::NOTICE_FLASH, 'snoozed:1');
+
+            return Response::redirect($back);
+        });
     }
 
     /** POST /mail/block — blocks the sender with a rule that sends their mail to Spam (SPEC §9D). */

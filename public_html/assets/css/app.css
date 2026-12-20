@@ -839,3 +839,29 @@ a.attachment__name { color: var(--primary-ink); }
 .filter-chips .chip { white-space: nowrap; text-decoration: none; }
 .chip--active { background: var(--seg-on-bg); color: var(--seg-on-ink); text-decoration: none; }
 .compose-template { max-width: 11rem; min-height: var(--tap-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-btn); background: var(--surface); box-shadow: var(--shadow-card); color: var(--ink); font: inherit; font-size: var(--fs-13); }
+
+/* Conversation, invitation card, ZIP button (SPEC §9E) */
+.thread { margin: var(--space-5) 0; padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.thread__title { margin: 0 0 var(--space-2); font-size: var(--fs-15); font-weight: var(--fw-black); }
+.thread__list { list-style: none; margin: 0; padding: 0; }
+.thread__item a { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.thread__item:first-child a { border-top: 0; }
+.thread__item span, .thread__item em { font-size: var(--fs-12); color: var(--muted); font-style: normal; }
+.thread-badge { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--chip); color: var(--primary-ink); font-size: var(--fs-11); font-weight: var(--fw-bold); text-align: center; }
+.event-card { margin: var(--space-4) 0; padding: var(--space-4) var(--space-5); background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius-card); }
+.event-card__title { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: var(--fs-15); font-weight: var(--fw-black); }
+.event-card__line { margin: 2px 0; font-size: var(--fs-14); }
+.attachments__zip { margin-top: var(--space-3); }
+
+/* Labels, scheduled sending (SPEC §9E) */
+.label-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--label-1); }
+.label-tag { display: inline-block; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--label-1); color: var(--label-ink); font-size: var(--fs-12); font-weight: var(--fw-bold); }
+.mail-row__labels { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
+.compose-schedule { margin: var(--space-3) 0; }
+.compose-schedule summary { cursor: pointer; font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--primary-ink); }
+.label-dot--1, .label-tag--1 { background: var(--label-1); }
+.label-dot--2, .label-tag--2 { background: var(--label-2); }
+.label-dot--3, .label-tag--3 { background: var(--label-3); }
+.label-dot--4, .label-tag--4 { background: var(--label-4); }
+.label-dot--5, .label-tag--5 { background: var(--label-5); }
+.label-dot--6, .label-tag--6 { background: var(--label-6); }

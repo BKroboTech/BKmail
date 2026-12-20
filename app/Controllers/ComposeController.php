@@ -30,6 +30,8 @@ use App\Services\Uploads;
 final class ComposeController extends MailController
 {
     private const CONTACTS = 200;
+    private const SCHEDULE_MIN = 60;
+    private const SCHEDULE_MAX = 2_592_000; // 30 days
 
     /** GET /compose */
     public function show(Request $request): Response
@@ -110,6 +112,17 @@ final class ComposeController extends MailController
         try {
             $sent = $this->byRole('sent');
             $list = $sent !== null ? App::mail()->recipients($sent->path, self::CONTACTS) : [];
+            $known = (new \App\Services\ContactStore(App::db()))->suggestions((string) App::auth()->user($request));
+            $seen = [];
+            $merged = [];
+            foreach ([...$known, ...$list] as $entry) {
+                $key = strtolower($entry['email']);
+                if (!isset($seen[$key])) {
+                    $seen[$key] = true;
+                    $merged[] = $entry;
+                }
+            }
+            $list = $merged;
         } catch (MailStoreException) {
             $list = [];
         }
@@ -352,6 +365,11 @@ final class ComposeController extends MailController
         if ($kept === null) {
             $errors[] = t('compose.error.draft_files');
         }
+        $scheduled = (int) $request->input('send_at', '0');
+        $now = Clock::now();
+        if ($scheduled !== 0 && ($scheduled < $now + self::SCHEDULE_MIN || $scheduled > $now + self::SCHEDULE_MAX)) {
+            $errors[] = t('compose.error.schedule');
+        }
         if ($errors !== []) {
             return $this->failed($request, $mode, $folder, $original, $form, $errors);
         }
@@ -379,7 +397,7 @@ final class ComposeController extends MailController
         $outgoing = new OutgoingMessage($email, $to['valid'], $cc['valid'], $bcc['valid'], $subject,
             '<div>' . $html . '</div>', $text, $attachments, $thread['inReplyTo'], $thread['references']);
 
-        $delay = (new UserPrefs(App::db()))->undoDelay($email);
+        $delay = $scheduled !== 0 ? $scheduled - $now : (new UserPrefs(App::db()))->undoDelay($email);
         if ($delay > 5) {
             $queued = (new Outbox(App::db()))->queue(
                 $email, $outgoing, $form,
@@ -387,7 +405,7 @@ final class ComposeController extends MailController
                 $versions, $delay
             );
             if ($queued !== null) {
-                Session::flash(self::NOTICE_FLASH, 'queued:' . $delay);
+                Session::flash(self::NOTICE_FLASH, ($scheduled !== 0 ? 'scheduled:' : 'queued:') . $delay);
 
                 return $request->wantsJson() ? Response::json(['ok' => true, 'redirect' => '/']) : Response::redirect('/');
             }

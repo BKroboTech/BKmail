@@ -63,6 +63,7 @@ final class SearchController extends MailController
                 'now' => Clock::now(),
                 'selecting' => $request->query('select') === '1',
                 'folders' => $this->folderList(),
+                'labels' => (new \App\Services\LabelStore(App::db()))->all((string) App::auth()->user($request)),
                 'closeUrl' => MailboxController::listUrl('inbox', $folder, 'all'),
             ], 'layouts/app'));
         });

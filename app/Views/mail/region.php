@@ -4,6 +4,7 @@
 /** @var string $filter */
 /** @var string $checked */
 /** @var array{unread: int, total: int, uidnext: int} $status */
+/** @var array<int, array{id: int, name: string, color: int}> $labels */
 /** @var \App\Models\MessagePage $page */
 /** @var string $listUrl */
 /** @var bool $selecting */
@@ -47,6 +48,9 @@ $statusUrl = '/mail/status?' . http_build_query(['folder' => $folder->path]);
   <nav class="filter-chips" aria-label="<?= e(t('mail.filter.label')) ?>">
     <?php foreach (['all', 'unread', 'flagged', 'attachment'] as $option): ?>
       <a class="chip<?= $filter === $option ? ' chip--active' : ' chip--soft' ?>" href="<?= e(\App\Controllers\MailboxController::listUrl($tab, $folder, $option)) ?>"<?= $filter === $option ? ' aria-current="true"' : '' ?>><?= e(t('mail.filter.' . $option)) ?></a>
+    <?php endforeach; ?>
+    <?php foreach ($labels as $label): ?>
+      <a class="chip<?= $filter === 'label:' . $label['id'] ? ' chip--active' : ' chip--soft' ?>" href="<?= e(\App\Controllers\MailboxController::listUrl($tab, $folder, 'label:' . $label['id'])) ?>"<?= $filter === 'label:' . $label['id'] ? ' aria-current="true"' : '' ?>><span class="label-dot label-dot--<?= e($label['color']) ?>" aria-hidden="true"></span><?= e($label['name']) ?></a>
     <?php endforeach; ?>
   </nav>
 <?php endif; ?>

@@ -12,6 +12,9 @@
 /** @var int $undoDelay */
 /** @var int $rules */
 /** @var int $templates */
+/** @var int $labelCount */
+/** @var int $contactCount */
+/** @var bool $autoReply */
 use App\Models\UserPrefs;
 
 $locale = \App\Core\App::i18n()->locale();
@@ -94,6 +97,9 @@ if ($devices > 0) {
   <?= $row('/settings/notifications', t('notify.title'), '') ?>
   <?= $row('/settings/rules', t('rules.title'), $rules > 0 ? (string) $rules : '') ?>
   <?= $row('/settings/templates', t('templates.title'), $templates > 0 ? (string) $templates : '') ?>
+  <?= $row('/settings/labels', t('labels.title'), $labelCount > 0 ? (string) $labelCount : '') ?>
+  <?= $row('/settings/contacts', t('contacts.title'), $contactCount > 0 ? (string) $contactCount : '') ?>
+  <?= $row('/settings/autoreply', t('autoreply.title'), $autoReply ? t('settings.on') : '') ?>
   <?= $row('/settings/signature', t('settings.signature'), $signature) ?>
   <?= $row('/settings/images', t('settings.images'), $senders > 0 ? (string) $senders : '') ?>
   <?= $row('/settings/security', t('settings.security'), $sessions) ?>

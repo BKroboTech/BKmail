@@ -46,6 +46,9 @@ if (form) {
     });
   }
 
+  // ---------- Scheduled sending (SPEC §9E) ----------
+  form.querySelector('[data-schedule]')?.removeAttribute('hidden');
+
   // ---------- Reply templates (SPEC §9D) ----------
   const templatePick = tools.querySelector('[data-template-pick]');
   templatePick?.addEventListener('change', () => {
@@ -294,8 +297,19 @@ if (form) {
       return;
     }
     htmlField.value = editor.innerHTML;
-    // 5 s: the countdown here. 0: send at once. Longer: the server keeps the mail in the outbox.
-    if (Number(form.dataset.undo ?? '5') === 5) startCountdown();
+    const scheduleField = form.querySelector('[data-schedule-field]');
+    const scheduleInput = form.querySelector('[data-schedule-input]');
+    if (scheduleField) scheduleField.value = '';
+    if (scheduleInput?.value) {
+      const at = Math.floor(new Date(scheduleInput.value).getTime() / 1000);
+      if (!Number.isFinite(at) || at < Date.now() / 1000 + 60) {
+        showErrors([form.dataset.msgSchedule]);
+        return;
+      }
+      scheduleField.value = String(at);
+    }
+    // 5 s: the countdown here. 0: send at once. Longer or scheduled: the server keeps the mail in the outbox.
+    if (!scheduleField?.value && Number(form.dataset.undo ?? '5') === 5) startCountdown();
     else {
       pending = {};
       form.querySelector('[data-send]').disabled = true;

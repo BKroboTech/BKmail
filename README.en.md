@@ -23,6 +23,7 @@ to a phone's home screen.
 - Folders (create, rename, delete), unread counts, stars, select all, bulk actions, undo, empty Trash/Spam.
 - Archive, block sender, filters (unread / starred / attachment), reply templates.
 - Rules: move, mark read, star or trash incoming mail automatically.
+- Labels, contacts, snooze, auto-reply, scheduled sending, conversation view, attachment ZIP, calendar invitation card.
 - Notifications (Web Push), background check, undo sending up to 5 minutes (Outbox).
 - Compose, reply, forward, attachments, signature, 5-second undo send.
 - Auto-saved drafts and search.
