@@ -48,6 +48,15 @@ $statusUrl = '/mail/status?' . http_build_query(['folder' => $folder->path]);
     <a class="chip chip--soft" href="<?= e(\App\Controllers\MailboxController::listUrl($tab, $folder, 'all')) ?>"><?= e(t('inbox.show_all')) ?></a>
   <?php endif; ?>
   <span class="mail-toolbar__info"><?= e(t('mail.total', ['count' => $page->total])) ?></span>
+  <?php if ($page->total > 0 && in_array($folder->role, ['trash', 'junk'], true) && $tab !== 'starred'): ?>
+    <form method="post" action="/mail/action" class="mail-toolbar__empty" data-confirm-form="<?= e(t('mail.confirm_empty.' . $folder->role, ['count' => $page->total])) ?>">
+      <?= csrf_field() ?>
+      <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
+      <input type="hidden" name="back" value="<?= e($listUrl) ?>">
+      <input type="hidden" name="confirm" value="1">
+      <button type="submit" name="action" value="empty" class="chip chip--danger"><?= icon('trash', 16) ?><span><?= e(t('mail.action.empty.' . $folder->role)) ?></span></button>
+    </form>
+  <?php endif; ?>
   <?php if ($page->total > 0): ?>
     <a class="mail-toolbar__select" href="<?= e(\App\Controllers\MailboxController::withQuery($listUrl, ['select' => 1])) ?>" data-select-toggle><?= e(t('mail.bulk.select')) ?></a>
   <?php endif; ?>

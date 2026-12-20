@@ -20,7 +20,7 @@ to a phone's home screen.
 ## Features
 
 - Sign in with your mail address and password against your IMAP server; no separate accounts.
-- Folders, unread counts, stars, bulk actions, swipe gestures.
+- Folders (create, rename, delete), unread counts, stars, select all, bulk actions, undo, empty Trash/Spam.
 - Compose, reply, forward, attachments, signature, 5-second undo send.
 - Auto-saved drafts and search.
 - Three-column desktop layout and keyboard shortcuts.

@@ -20,7 +20,7 @@ uygulama gibi çalışır.
 ## Özellikler
 
 - Mail adresin ve şifrenle doğrudan IMAP sunucusuna giriş; ayrı kullanıcı hesabı yok.
-- Klasörler, okunmamış sayıları, yıldız, toplu işlemler, kaydırma hareketleri.
+- Klasörler (oluştur, yeniden adlandır, sil), okunmamış sayıları, yıldız, tümünü seç, toplu işlemler, geri al, Çöp/Spam boşalt.
 - Yazma, cevaplama, iletme, ekler, imza, göndermeyi 5 saniye içinde geri alma.
 - Otomatik kaydedilen taslaklar ve arama.
 - Masaüstünde üç sütunlu görünüm ve klavye kısayolları.

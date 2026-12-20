@@ -13,6 +13,10 @@ Verwenden Sie Ihre Mailadresse und Ihr Mailpasswort. **Auf diesem Gerät angemel
 - Die orange Karte zeigt die Zahl ungelesener Nachrichten; Sie können Ungelesenes auflisten oder alles als gelesen markieren.
 - Tippen Sie auf **Auswählen**, um mehrere Nachrichten zu bearbeiten. Auf dem Smartphone können Sie auch eine Zeile wischen.
 - Gelöschte Nachrichten landen im Papierkorb. Das Löschen aus dem Papierkorb ist endgültig und fragt vorher nach.
+- Die Auswahlleiste hat **Alle auswählen**; erstreckt sich ein Ordner über mehrere Seiten, wenden Sie mit „Alle Nachrichten im Ordner auswählen“ eine Aktion auf alles auf einmal an. Auch Suchergebnisse lassen sich auswählen.
+- Papierkorb und Spam haben eine Schaltfläche **Leeren**; nach der Bestätigung löscht sie den ganzen Ordner endgültig.
+- Nach Löschen, Verschieben und Spam bleibt **Rückgängig** 6 Sekunden sichtbar.
+- Auf dem Bildschirm **Ordner** können Sie mit **Bearbeiten** Ordner anlegen, umbenennen und löschen (Systemordner sind geschützt).
 - Externe Bilder sind blockiert. Zeigen Sie sie einmal oder immer für einen Absender; diese Liste pflegen Sie in den Einstellungen.
 
 ## Schreiben

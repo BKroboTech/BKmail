@@ -155,6 +155,88 @@ final class FakeMailStore implements MailStore
         }
     }
 
+    public function uids(string $folder, string $filter = 'all'): array
+    {
+        $this->hit('uids ' . $folder . ' ' . $filter);
+        $list = array_filter($this->folder($folder), static fn (MessageSummary $m): bool => match ($filter) {
+            'unread' => !$m->seen,
+            'flagged' => $m->flagged,
+            default => true,
+        });
+        $uids = array_keys($list);
+        rsort($uids);
+
+        return $uids;
+    }
+
+    public function emptyFolder(string $folder): int
+    {
+        $this->hit('empty ' . $folder);
+        $count = count($this->folder($folder));
+        $this->messages[$folder] = [];
+        $this->raws[$folder] = [];
+
+        return $count;
+    }
+
+    public function delimiter(): string
+    {
+        return '.';
+    }
+
+    public function createFolder(string $path): void
+    {
+        $this->hit('create ' . $path);
+        if (isset($this->messages[$path])) {
+            throw new MailStoreException(MailStoreException::FOLDER);
+        }
+        $this->folderList[] = new Folder($path, self::lastSegment($path), null, max(0, substr_count($path, '.') - 1));
+        $this->messages[$path] = [];
+        $this->uidnext[$path] = 1;
+    }
+
+    public function renameFolder(string $from, string $to): void
+    {
+        $this->hit('rename ' . $from . ' ' . $to);
+        $this->folder($from);
+        if (isset($this->messages[$to])) {
+            throw new MailStoreException(MailStoreException::FOLDER);
+        }
+        $list = [];
+        foreach ($this->folderList as $folder) {
+            if ($folder->path === $from || str_starts_with($folder->path, $from . '.')) {
+                $new = $to . substr($folder->path, strlen($from));
+                $this->messages[$new] = $this->messages[$folder->path];
+                $this->raws[$new] = $this->raws[$folder->path] ?? [];
+                $this->uidnext[$new] = $this->uidnext[$folder->path];
+                unset($this->messages[$folder->path], $this->raws[$folder->path], $this->uidnext[$folder->path]);
+                $list[] = new Folder($new, self::lastSegment($new), $folder->role, max(0, substr_count($new, '.') - 1));
+            } else {
+                $list[] = $folder;
+            }
+        }
+        $this->folderList = $list;
+    }
+
+    public function deleteFolder(string $path): void
+    {
+        $this->hit('delete-folder ' . $path);
+        $this->folder($path);
+        $this->folderList = array_values(array_filter($this->folderList, static fn (Folder $f): bool => $f->path !== $path && !str_starts_with($f->path, $path . '.')));
+        foreach (array_keys($this->messages) as $key) {
+            if ($key === $path || str_starts_with($key, $path . '.')) {
+                unset($this->messages[$key], $this->raws[$key], $this->uidnext[$key]);
+            }
+        }
+    }
+
+    private static function lastSegment(string $path): string
+    {
+        $pos = strrpos($path, '.');
+
+        return $pos === false ? $path : substr($path, $pos + 1);
+    }
+
     public function markAllSeen(string $folder): int
     {
         $unread = array_keys(array_filter($this->folder($folder), static fn (MessageSummary $m): bool => !$m->seen));
