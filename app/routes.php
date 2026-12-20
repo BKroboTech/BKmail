@@ -10,6 +10,7 @@ use App\Controllers\MailboxController;
 use App\Controllers\MessageController;
 use App\Controllers\NotificationController;
 use App\Controllers\OutboxController;
+use App\Controllers\RuleController;
 use App\Controllers\SearchController;
 use App\Controllers\SettingsController;
 use App\Core\View;
@@ -69,5 +70,9 @@ return static function (Router $r): void {
     $r->post('/outbox/recall', [OutboxController::class, 'recall']);
     $r->post('/outbox/send', [OutboxController::class, 'send']);
     $r->get('/cron/tick', [CronController::class, 'tick'], ['auth' => false]);
+    $r->get('/settings/rules', [RuleController::class, 'index']);
+    $r->get('/settings/rules/edit', [RuleController::class, 'edit']);
+    $r->post('/settings/rules/save', [RuleController::class, 'save']);
+    $r->post('/settings/rules/change', [RuleController::class, 'change']);
     $r->get('/settings/about', [SettingsController::class, 'about']);
 };

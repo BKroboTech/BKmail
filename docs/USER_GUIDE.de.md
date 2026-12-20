@@ -35,6 +35,9 @@ Design, Sprache, Nachrichten pro Seite, Sitzungs-Zeitlimit, Signatur, Bilderfrei
 - **Einstellungen → Benachrichtigungen:** Erlauben Sie zuerst die **Prüfung im Hintergrund** (Ihr Passwort wird verschlüsselt gespeichert und auf Wunsch gelöscht), dann **Benachrichtigungen auf diesem Gerät einschalten**. Auf dem iPhone fügen Sie die App zuerst zum Home-Bildschirm hinzu (iOS 16.4+). Mit **Testbenachrichtigung senden** prüfen Sie es; aus Datenschutzgründen kann eine Benachrichtigung nur „Neue Nachricht“ zeigen.
 - **Einstellungen → Senden rückgängig machen:** Aus, 5 s (Countdown im Schreibfenster), 10 s, 30 s, 1 Min. oder 5 Min. Über 5 s wartet die Nachricht im **Postausgang**; **Zurückholen** öffnet sie wieder als Entwurf, **Jetzt senden** schickt sie sofort.
 
+## Regeln
+Unter **Einstellungen → Regeln** sortieren Sie eingehende Post automatisch: Bedingungen wählen (Absender, Empfänger, Betreff, Anhang …), dann in einen Ordner verschieben, als gelesen markieren, mit Stern versehen oder löschen. Die Regeln laufen der Reihe nach; „Danach keine weiteren Regeln ausführen“ beendet die Kette. Eine Regel gilt nur für Post, die **nach dem Speichern** eintrifft; ältere Nachrichten behandeln Sie mit **Auf vorhandene Nachrichten anwenden**. Damit sie auch bei geschlossener App läuft, muss die Prüfung im Hintergrund unter Benachrichtigungen eingeschaltet sein.
+
 ## Tastenkürzel (Desktop)
 
 | Taste | Aktion |

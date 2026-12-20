@@ -467,6 +467,8 @@ final class ImapMailStore implements MailStore
             in_array('\\flagged', $flags, true),
             MessagePreview::hasAttachment($headers),
             (int) ($row['RFC822.SIZE'] ?? 0),
+            trim(MailHeader::decode($headers['to'] ?? '')),
+            trim(MailHeader::decode($headers['cc'] ?? '')),
         );
     }
 

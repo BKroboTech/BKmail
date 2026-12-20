@@ -369,7 +369,7 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 
 - `bkm_rules`: `email`, `name`, `enabled`, `position`, `match` (`all`/`any`), `conditions` (JSON: alan `from|to|cc|subject|attachment`, işleç `contains|not_contains|equals|starts|ends|exists`, değer), `actions` (JSON: `move` + klasör, `read`, `star`, `delete`), `stop`.
 - Kurallar sırayla çalışır; `stop` işaretliyse sonrakilere geçilmez. Ekran: `/settings/rules` (liste, ekle, düzenle, sırala, aç/kapa, sil, "Mevcut iletilere uygula").
-- Çalıştırma: gelen kutusunda `rules_last_uid`'den yeni olan iletiler için başlıklara bakılır; cron/ping (arka plan erişimi varsa) ve açık oturumun denetimi çalıştırır. Durum `bkm_rule_state` tablosunda.
+- Çalıştırma: gelen kutusunda `bkm_rule_state.next_uid`'den yeni olan iletiler için başlıklara (Gönderen/Alıcı/Cc/Konu/ek) bakılır; cron/ping (arka plan erişimi varsa) ve açık oturumun denetimi çalıştırır. İlk kural kaydedildiği anda `next_uid` mevcut `uidnext` olur: eski iletilere dokunulmaz, onlara yalnızca "Mevcut iletilere uygula" ile (en yeni 2000 ileti) kural uygulanır. Posta kutusu başına en çok 50 kural. Bir iletiye en çok bir taşıma/silme uygulanır; okundu/yıldız ayrıca uygulanır. Hedef klasör yoksa ileti yerinde kalır, diğer kurallar çalışır.
 
 ## 9D. Arşiv, spam, süzgeç, şablon (v1.4.0)
 

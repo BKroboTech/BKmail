@@ -40,6 +40,7 @@ final class SettingsController
             'pageSize' => $prefs->pageSize($email),
             'timeout' => intdiv($prefs->sessionState($email)['timeout'], 60),
             'undoDelay' => $prefs->undoDelay($email),
+            'rules' => (new \App\Services\RuleStore(App::db()))->count($email),
             'signature' => trim((string) preg_replace('/\s+/u', ' ', $signature)),
             'senders' => count($prefs->imageSenders($email)),
             'devices' => count($devices),
