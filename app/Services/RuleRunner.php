@@ -26,6 +26,14 @@ final class RuleRunner
         $this->rules = new RuleStore($db);
     }
 
+    /** Marks the current end of the inbox as the start of automatic runs, unless a run already began. */
+    public function begin(string $email, MailStore $store): void
+    {
+        if ($this->rules->nextUid($email) === null) {
+            $this->rules->setNextUid($email, $store->status(self::inbox($store))['uidnext']);
+        }
+    }
+
     /** Automatic run on new inbox mail. Returns how many messages a rule acted on. */
     public function runNew(string $email, MailStore $store): int
     {

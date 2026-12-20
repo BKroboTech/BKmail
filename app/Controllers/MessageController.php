@@ -14,7 +14,11 @@ use App\Models\Attachment;
 use App\Models\Folder;
 use App\Models\Message;
 use App\Models\UserPrefs;
+use App\Http\Session;
+use App\Models\Rule;
 use App\Services\MailHeader;
+use App\Services\RuleRunner;
+use App\Services\RuleStore;
 use App\Services\Sanitizer;
 
 /**
@@ -170,6 +174,45 @@ final class MessageController extends MailController
         }
 
         return [$folder, Message::fromRaw($uid, $data['raw'], $data['seen'], $data['flagged'], $data['date'])];
+    }
+
+    /** POST /mail/block — blocks the sender with a rule that sends their mail to Spam (SPEC §9D). */
+    public function block(Request $request): Response
+    {
+        return $this->guard($request, function () use ($request): Response {
+            $folder = $this->folder((string) $request->input('folder', ''));
+            $uid = (int) $request->input('uid', '0');
+            $junk = $this->byRole('junk');
+            $data = $folder !== null && $uid > 0 ? App::mail()->raw($folder->path, $uid) : null;
+            if ($folder === null || $junk === null || $data === null) {
+                return Response::redirect('/');
+            }
+            $message = Message::fromRaw($uid, $data['raw'], $data['seen'], $data['flagged'], $data['date']);
+            $sender = strtolower($message->from['email']);
+            $back = MailboxController::listUrl('inbox', $folder, 'all');
+            if ($sender === '' || !str_contains($sender, '@') || strlen($sender) > Rule::MAX_VALUE) {
+                return Response::redirect($back);
+            }
+            $email = (string) App::auth()->user($request);
+            $rules = new RuleStore(App::db());
+            $existing = array_filter($rules->all($email), static fn (Rule $r): bool => $r->conditions === [['field' => 'from', 'op' => 'equals', 'value' => $sender]]);
+            $notice = 'blocked';
+            if ($existing === []) {
+                $id = $rules->save($email, 0, t('rules.blocked_name', ['email' => $sender]), 'all', [['field' => 'from', 'op' => 'equals', 'value' => $sender]], [['type' => 'move', 'target' => $junk->path]], true);
+                if ($id === null) {
+                    $notice = 'block_limit';
+                } else {
+                    $rules->moveToTop($email, $id);
+                    (new RuleRunner(App::db()))->begin($email, App::mail());
+                }
+            }
+            if ($notice === 'blocked' && $folder->path !== $junk->path) {
+                App::mail()->move($folder->path, [$uid], $junk->path);
+            }
+            Session::flash(self::NOTICE_FLASH, $notice . ':1');
+
+            return Response::redirect($back);
+        });
     }
 
     private function missing(): Response

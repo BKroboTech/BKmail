@@ -23,7 +23,7 @@ abstract class MailController
     public const NOTICE_FLASH = 'mail_notice';
     protected const FOLDER_CACHE = 'mail_folders';
     protected const FOLDER_TTL = 300;
-    protected const ACTIONS = ['read', 'unread', 'star', 'unstar', 'move', 'spam', 'notspam', 'delete', 'read_all', 'empty'];
+    protected const ACTIONS = ['read', 'unread', 'star', 'unstar', 'move', 'spam', 'notspam', 'delete', 'read_all', 'empty', 'archive'];
     protected const FOLDER_NOTICES = ['folder_created', 'folder_renamed', 'folder_deleted', 'folder_invalid', 'folder_exists'];
 
     /** @return array{key: string, count: int, name: string}|null */
@@ -38,7 +38,7 @@ abstract class MailController
             return ['key' => $key, 'count' => 0, 'name' => mb_substr($rest, 0, 80)];
         }
 
-        return in_array($key, [...self::ACTIONS, 'purge', 'sent', 'sent_nocopy', 'draft_saved', 'draft_deleted', 'draft_missing', 'queued'], true) ? ['key' => $key, 'count' => (int) $rest, 'name' => ''] : null;
+        return in_array($key, [...self::ACTIONS, 'purge', 'sent', 'sent_nocopy', 'draft_saved', 'draft_deleted', 'draft_missing', 'queued', 'blocked', 'block_limit'], true) ? ['key' => $key, 'count' => (int) $rest, 'name' => ''] : null;
     }
 
     /**

@@ -41,6 +41,7 @@ final class SettingsController
             'timeout' => intdiv($prefs->sessionState($email)['timeout'], 60),
             'undoDelay' => $prefs->undoDelay($email),
             'rules' => (new \App\Services\RuleStore(App::db()))->count($email),
+            'templates' => count((new \App\Services\TemplateStore(App::db()))->all($email)),
             'signature' => trim((string) preg_replace('/\s+/u', ' ', $signature)),
             'senders' => count($prefs->imageSenders($email)),
             'devices' => count($devices),

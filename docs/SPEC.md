@@ -374,9 +374,9 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 ## 9D. Arşiv, spam, süzgeç, şablon (v1.4.0)
 
 - **Arşivle:** `archive` eylemi arşiv klasörüne taşır (yoksa "Archive" oluşturulur). Seçim çubuğunda ve okuma ekranında düğme.
-- **Spam bildir / göndericiyi engelle:** okuma ekranında "Göndericiyi engelle" → sistem kuralı (`from equals` → spam klasörüne taşı) eklenir; Ayarlar → Kurallar'da görünür ve kaldırılabilir.
+- **Spam bildir / göndericiyi engelle:** okuma ekranında "Göndericiyi engelle" → kural (`from equals` → spam klasörüne taşı, `stop`) en başa eklenir ve ileti Spam'e taşınır; aynı gönderici için ikinci kural eklenmez; Ayarlar → Kurallar'da görünür ve kaldırılabilir.
 - **Süzgeçler:** tümü / okunmamış / yıldızlı / **ekli** (liste başlığında).
-- **Hazır cevap şablonları** (`bkm_templates`): Ayarlar → Şablonlar; yazma ekranında "Şablon ekle".
+- **Hazır cevap şablonları** (`bkm_templates`: ad en çok 80, metin en çok 5000 karakter, posta kutusu başına 30): Ayarlar → Şablonlar; yazma ekranında "Şablon ekle" (düz metin, kurcalanmadan kaçışlanarak eklenir).
 
 ## 9E. Üst düzey özellikler (v1.5.0)
 
