@@ -95,7 +95,8 @@ final class RepoHygieneTest extends TestCase
             if (str_contains($text, "\0")) {
                 continue; // binary
             }
-            if (preg_match('/-----BEGIN [A-Z ]*PRIVATE KEY-----/', $text) === 1) {
+            // A real key block has its base64 body right after the header; code that only builds a header does not.
+            if (preg_match('/-----BEGIN [A-Z ]*PRIVATE KEY-----\s*[A-Za-z0-9+\/=]{20,}/', $text) === 1) {
                 $problems[] = $f . ': private key block';
             }
             if (preg_match(self::CONTACT_FILES, $f) === 1) {

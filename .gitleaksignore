@@ -1,0 +1,2 @@
+# False positive: WebPush builds the header and footer of a PEM for an in-memory key; no key is stored.
+277c5d674d071fdf826841aa4566369f1a494b7c:app/Services/WebPush.php:private-key:187

@@ -48,15 +48,15 @@ final class MigratorIntegrationTest extends TestCase
     public function testCreatesPrefixedTablesAndIsIdempotent(): void
     {
         $migrator = new Migrator($this->db(), Paths::migrations());
-        self::assertSame(['001_init', '002_remember_secret', '003_session_settings'], $migrator->migrate());
+        self::assertSame(['001_init', '002_remember_secret', '003_session_settings', '004_background'], $migrator->migrate());
         self::assertSame([
-            'bkmt_audit_log', 'bkmt_login_attempts', 'bkmt_remember_tokens',
-            'bkmt_schema_migrations', 'bkmt_settings', 'bkmt_user_prefs',
+            'bkmt_audit_log', 'bkmt_login_attempts', 'bkmt_outbox', 'bkmt_push_accounts', 'bkmt_push_subscriptions',
+            'bkmt_remember_tokens', 'bkmt_schema_migrations', 'bkmt_settings', 'bkmt_user_prefs',
         ], $this->tables());
 
         self::assertSame([], $migrator->migrate());
         self::assertSame([], $migrator->pending());
-        self::assertSame(['001_init', '002_remember_secret', '003_session_settings'], $migrator->applied());
+        self::assertSame(['001_init', '002_remember_secret', '003_session_settings', '004_background'], $migrator->applied());
     }
 
     public function testRememberTokensHaveASecretColumn(): void
@@ -86,7 +86,7 @@ final class MigratorIntegrationTest extends TestCase
     {
         SchemaUpdater::ensureCurrent($this->db());
         self::assertContains('bkmt_settings', $this->tables());
-        self::assertSame('003_session_settings', trim((string) file_get_contents(Paths::storage('cache/schema.version'))));
+        self::assertSame('004_background', trim((string) file_get_contents(Paths::storage('cache/schema.version'))));
 
         // With the marker in place the database is not touched again.
         SchemaUpdater::ensureCurrent(static function (): Database {

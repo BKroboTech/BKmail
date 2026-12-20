@@ -70,7 +70,13 @@ Betreiben Sie BKmail nicht ohne HTTPS; `public_html/.htaccess` leitet HTTP auf H
 
 ## 7. Geplante Aufgaben
 
-v1.0 braucht keinen Cronjob.
+Benachrichtigungen und verzögertes Senden (Postausgang) brauchen einen Cronjob. DirectAdmin: **Erweiterte Funktionen → Cron-Jobs**, alle 15 Minuten:
+
+```
+*/15 * * * * php /domains/IHREDOMAIN/mail/cron/check-mail.php
+```
+
+Passen Sie den Pfad an Ihre Installation an (der Ordner `cron/` liegt neben `public_html/`). Läuft der Hosting-Cron höchstens alle 15 Minuten, kann eine Benachrichtigung so spät kommen. Optional geben Sie einem externen Zeitgeber, der jede Minute aufruft, die Adresse `/cron/tick?key=…` aus **Einstellungen → Benachrichtigungen**; die Verzögerung sinkt dann auf etwa eine Minute. Halten Sie die Adresse geheim. Ohne Cron funktionieren neue Nachrichten und der Postausgang bei geöffneter App weiter; nur bei geschlossener App kommt keine Benachrichtigung.
 
 ## 8. Fehlersuche
 

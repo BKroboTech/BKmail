@@ -31,6 +31,10 @@ Listenin üstündeki kutuya yaz. Arama posta sunucunda yapılır.
 ## Ayarlar
 Tema, dil, sayfa başına mail, oturum zaman aşımı, imza, resim izinleri. **Açık oturumlar** ekranında hatırlanan cihazları kaldırabilir, **Tüm oturumları kapat** ile her yerden çıkabilir ve son girişlere bakabilirsin.
 
+## Bildirimler ve geri alma
+- **Ayarlar → Bildirimler:** önce **Arka planda kontrol**e izin ver (şifren şifreli saklanır, istediğin an silinir), sonra **Bu cihazda bildirimleri aç**. iPhone'da uygulamayı önce Ana Ekrana ekle (iOS 16.4+). **Test bildirimi** çalıştığını gösterir; gizlilik için bildirimde yalnızca "Yeni mail" gösterebilirsin.
+- **Ayarlar → Göndermeyi geri alma:** Yok, 5 sn (yazma ekranında geri sayım), 10 sn, 30 sn, 1 dk ya da 5 dk. 5 sn'den uzunsa mail **Giden kutusu**nda bekler; oradan **Geri al** dersen taslak olarak yeniden açılır, **Şimdi gönder** hemen yollar.
+
 ## Klavye kısayolları (masaüstü)
 
 | Tuş | İşlem |

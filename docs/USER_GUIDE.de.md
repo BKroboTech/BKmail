@@ -31,6 +31,10 @@ Tippen Sie in das Feld über der Liste. Die Suche läuft auf Ihrem Mailserver.
 ## Einstellungen
 Design, Sprache, Nachrichten pro Seite, Sitzungs-Zeitlimit, Signatur, Bilderfreigaben. In der Sitzungsansicht entfernen Sie gespeicherte Geräte, melden sich überall ab und prüfen die letzten Anmeldungen.
 
+## Benachrichtigungen und Nachrichten zurückholen
+- **Einstellungen → Benachrichtigungen:** Erlauben Sie zuerst die **Prüfung im Hintergrund** (Ihr Passwort wird verschlüsselt gespeichert und auf Wunsch gelöscht), dann **Benachrichtigungen auf diesem Gerät einschalten**. Auf dem iPhone fügen Sie die App zuerst zum Home-Bildschirm hinzu (iOS 16.4+). Mit **Testbenachrichtigung senden** prüfen Sie es; aus Datenschutzgründen kann eine Benachrichtigung nur „Neue Nachricht“ zeigen.
+- **Einstellungen → Senden rückgängig machen:** Aus, 5 s (Countdown im Schreibfenster), 10 s, 30 s, 1 Min. oder 5 Min. Über 5 s wartet die Nachricht im **Postausgang**; **Zurückholen** öffnet sie wieder als Entwurf, **Jetzt senden** schickt sie sofort.
+
 ## Tastenkürzel (Desktop)
 
 | Taste | Aktion |

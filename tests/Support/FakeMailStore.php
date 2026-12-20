@@ -96,9 +96,15 @@ final class FakeMailStore implements MailStore
         return array_map(static fn (Folder $f): Folder => Folder::fromArray($f->toArray()), $this->folderList);
     }
 
+    /** Set to make STATUS fail, like a server that refuses the password. */
+    public ?string $failStatusWith = null;
+
     public function status(string $folder): array
     {
         $this->hit('status ' . $folder);
+        if ($this->failStatusWith !== null) {
+            throw new MailStoreException($this->failStatusWith);
+        }
         $list = $this->folder($folder);
 
         return [

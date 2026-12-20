@@ -39,6 +39,7 @@ final class SettingsController
             'theme' => App::theme(),
             'pageSize' => $prefs->pageSize($email),
             'timeout' => intdiv($prefs->sessionState($email)['timeout'], 60),
+            'undoDelay' => $prefs->undoDelay($email),
             'signature' => trim((string) preg_replace('/\s+/u', ' ', $signature)),
             'senders' => count($prefs->imageSenders($email)),
             'devices' => count($devices),
@@ -55,6 +56,13 @@ final class SettingsController
         // Each segmented control posts only its own value; the other one keeps what is saved.
         $size = (int) $request->input('page_size', (string) $prefs->pageSize($email));
         $minutes = (int) $request->input('timeout', (string) intdiv($prefs->sessionState($email)['timeout'], 60));
+        if ($request->input('undo_delay') !== null) {
+            if ($prefs->saveSending($email, (int) $request->input('undo_delay'), null, self::defaults())) {
+                $this->changed($request, $email);
+            }
+
+            return Response::redirect('/settings');
+        }
         if ($prefs->saveMailbox($email, $size, $minutes, self::defaults())) {
             $this->changed($request, $email);
         }

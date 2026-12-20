@@ -9,6 +9,7 @@
 /** @var string|null $lastUsed */
 /** @var string $version */
 /** @var string|null $saved */
+/** @var int $undoDelay */
 use App\Models\UserPrefs;
 
 $locale = \App\Core\App::i18n()->locale();
@@ -75,9 +76,20 @@ if ($devices > 0) {
       <?php endforeach; ?>
     </form>
   </div>
+  <div class="panel__row">
+    <span class="panel__label" id="undo-label"><?= e(t('settings.undo')) ?></span>
+    <form method="post" action="/settings/mailbox" class="segmented" role="group" aria-labelledby="undo-label">
+      <?= csrf_field() ?>
+      <?php foreach (UserPrefs::UNDO_DELAYS as $option): ?>
+        <button type="submit" name="undo_delay" value="<?= $option ?>" aria-pressed="<?= $option === $undoDelay ? 'true' : 'false' ?>"><?= e(t('settings.undo.' . $option)) ?></button>
+      <?php endforeach; ?>
+    </form>
+  </div>
+  <p class="panel__hint"><?= e(t('settings.undo_hint')) ?></p>
 </section>
 
 <section class="panel panel--list">
+  <?= $row('/settings/notifications', t('notify.title'), '') ?>
   <?= $row('/settings/signature', t('settings.signature'), $signature) ?>
   <?= $row('/settings/images', t('settings.images'), $senders > 0 ? (string) $senders : '') ?>
   <?= $row('/settings/security', t('settings.security'), $sessions) ?>
