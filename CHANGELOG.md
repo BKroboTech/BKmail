@@ -7,6 +7,24 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.5.0] - 2026-12-20
+
+Üst düzey özellikler.
+
+### Eklendi
+- **Konuşma görünümü:** okurken aynı konudaki mailler (Gelen + Gönderilen); listede sayı rozeti.
+- **Zamanlı gönderim:** yazma ekranında *Zamanla* (1 dakika – 30 gün); Giden kutusunda bekler.
+- **Otomatik yanıt:** Ayarlar → Otomatik yanıt; tarih aralığı, konu, metin; gönderen başına 7 günde bir; liste/toplu/otomatik/noreply maillere gitmez. Arka plan işi gerekir.
+- **Etiketler:** renkli, en çok 20; IMAP anahtar kelimesi olarak saklanır; listede süzülür, toplu atanır/kaldırılır.
+- **Kişiler:** adres defteri (en çok 500); yazma ekranı önerilerine karışır.
+- **Ertele:** 1 saat – 1 hafta; "Snoozed" klasörü, vakti gelince okunmamış olarak Gelen kutusuna döner.
+- **Ek ZIP:** *Tümünü indir*. **Takvim daveti:** .ics etkinlik kartı. **Göndericiyi ara**, **.eml indir**.
+- Veritabanı: `007_power`.
+
+### Değiştirildi
+- Çoklu hesap bu sürümde **yoktur**: oturum yapısının yeniden tasarımını gerektirir, sonraya kaldı.
+- Konuşma rozeti yalnızca görünen sayfadaki iletileri sayar.
+
 ## [1.4.0] - 2026-12-20
 
 Arşiv, engelleme, süzgeçler ve şablonlar.
