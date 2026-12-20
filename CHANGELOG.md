@@ -7,6 +7,21 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.1.0] - 2026-12-20
+
+Düzenleme paketi: toplu seçim, boşaltma, klasör yönetimi ve geri alma.
+
+### Eklendi
+- Çöp ve Spam klasörlerinde onaylı **Boşalt** düğmesi (yalnızca bu iki klasörde, gelen kutusu boşaltılamaz).
+- Seçim çubuğunda **Tümünü seç**; çok sayfalı klasörlerde "Klasördeki tüm iletileri seç" (en çok 5000).
+- Arama sonuçlarında seçim ve toplu işlem (birden çok klasörden).
+- **Klasörler** ekranında düzenleme kipi: yeni klasör (isteğe bağlı üst klasör), yeniden adlandırma, onaylı silme; sistem klasörleri korunur, ad kuralları sunucuda denetlenir.
+- Sil, taşı ve spam işlemlerinde 6 saniyelik **Geri al** (kalıcı silme geri alınamaz).
+
+### Değişti
+- Toplu işlem çubuğu listelerle aramada ortak bir parçadan çiziliyor.
+- Kaydırma hareketi yalnızca klasör listelerinde çalışıyor (arama sonuçlarında seçim kullanılır).
+
 ## [1.0.1] - 2026-12-20
 
 Almanca dil desteği, belgeler ve ortak BKroboTech git düzeni.
