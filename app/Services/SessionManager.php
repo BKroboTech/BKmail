@@ -23,6 +23,9 @@ final class SessionManager
     public const KEY_COOKIE = 'bkm_key';
     public const TIMEOUT = 1800;
     private const SLOT = 'auth';
+    /** Other signed-in accounts of this browser session, by address (SPEC §9F). */
+    private const OTHERS = 'accounts';
+    public const MAX_ACCOUNTS = 5;
 
     private static ?string $timedOut = null;
     /** Key created by login() in this request; its cookie reaches the browser only with the response. */
@@ -37,6 +40,7 @@ final class SessionManager
     {
         Session::regenerate();
         Csrf::rotate();
+        unset($_SESSION[self::OTHERS]);
         $key = Crypto::randomKey();
         $now = Clock::now();
         $_SESSION[self::SLOT] = [
@@ -50,6 +54,92 @@ final class SessionManager
         ];
         Cookies::set(self::KEY_COOKIE, Crypto::b64encode($key), 0, $https);
         self::$requestKey = $key;
+    }
+
+    /** @return list<string> addresses signed in to this browser session, the active one first */
+    public static function accounts(): array
+    {
+        $active = self::slot();
+        if ($active === null) {
+            return [];
+        }
+        $others = $_SESSION[self::OTHERS] ?? [];
+
+        return array_merge([$active['email']], is_array($others) ? array_values(array_filter(array_keys($others), 'is_string')) : []);
+    }
+
+    /**
+     * Signs a second account in next to the active one and makes it active. The
+     * new password is encrypted with the key of the running session.
+     *
+     * @return bool false when there is no session key, or the account limit is reached
+     */
+    public static function addAccount(Request $request, string $email, string $password, int $timeout, int $epoch): bool
+    {
+        $key = self::key($request);
+        $active = $_SESSION[self::SLOT] ?? null;
+        if ($key === null || !is_array($active) || count(self::accounts()) >= self::MAX_ACCOUNTS) {
+            return false;
+        }
+        $others = is_array($_SESSION[self::OTHERS] ?? null) ? $_SESSION[self::OTHERS] : [];
+        $others[(string) $active['email']] = $active;
+        unset($others[$email]);
+        $_SESSION[self::OTHERS] = $others;
+        $now = Clock::now();
+        $_SESSION[self::SLOT] = [
+            'email' => $email,
+            'secret' => Crypto::encrypt($password, $key),
+            'since' => $now,
+            'seen' => $now,
+            'timeout' => $timeout,
+            'epoch' => $epoch,
+            'device' => null,
+        ];
+
+        return true;
+    }
+
+    /** Makes another signed-in account the active one. */
+    public static function switchTo(string $email): bool
+    {
+        $others = $_SESSION[self::OTHERS] ?? null;
+        $active = $_SESSION[self::SLOT] ?? null;
+        if (!is_array($others) || !is_array($others[$email] ?? null) || !is_array($active)) {
+            return false;
+        }
+        $target = $others[$email];
+        unset($others[$email]);
+        $others[(string) $active['email']] = $active;
+        $target['seen'] = Clock::now();
+        $_SESSION[self::OTHERS] = $others;
+        $_SESSION[self::SLOT] = $target;
+
+        return true;
+    }
+
+    /**
+     * Signs the active account out. Another signed-in account takes its place.
+     *
+     * @return string|null the account that is active now, null when none is left
+     */
+    public static function dropActive(bool $https): ?string
+    {
+        $others = $_SESSION[self::OTHERS] ?? null;
+        if (!is_array($others) || $others === []) {
+            self::logout($https);
+
+            return null;
+        }
+        $next = array_key_first($others);
+        $slot = $others[$next];
+        unset($others[$next]);
+        $slot['seen'] = Clock::now();
+        $_SESSION[self::SLOT] = $slot;
+        $_SESSION[self::OTHERS] = $others;
+        Session::regenerate();
+        Csrf::rotate();
+
+        return (string) $next;
     }
 
     /** Address stored in the session, before any timeout or key check. */
@@ -146,7 +236,7 @@ final class SessionManager
     private static function clear(bool $https): void
     {
         self::$requestKey = null;
-        unset($_SESSION[self::SLOT]);
+        unset($_SESSION[self::SLOT], $_SESSION[self::OTHERS]);
         Cookies::forget(self::KEY_COOKIE, $https);
     }
 

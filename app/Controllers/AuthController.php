@@ -62,9 +62,9 @@ final class AuthController
 
     public function logout(Request $request): Response
     {
-        App::auth()->logout($request);
+        $next = App::auth()->logout($request);
 
-        return Response::redirect('/login');
+        return Response::redirect($next === null ? '/login' : '/');
     }
 
     /** "4:05" style minutes and seconds. */

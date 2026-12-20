@@ -52,6 +52,9 @@ Unter **Einstellungen → Regeln** sortieren Sie eingehende Post automatisch: Be
 - **Planen:** *Planen* im Schreibfenster, von 1 Minute bis 30 Tage im Voraus; die Nachricht wartet im Postausgang und kann dort zurückgeholt oder sofort gesendet werden.
 - **Konversation:** Beim Lesen werden Nachrichten zum selben Betreff (Posteingang + Gesendet) darunter aufgeführt; die Liste zeigt eine Zahl. **Anhänge:** *Alle herunterladen* liefert ein ZIP. **Einladungen:** Ein .ics-Anhang zeigt eine Terminkarte. Im ⋯-Menü gibt es außerdem *Absender suchen* und *.eml herunterladen*.
 
+## Mehrere Konten
+- **Konto hinzufügen:** Einstellungen → *Konto hinzufügen*; Adresse und Passwort eingeben (bis zu 5 Konten). Gewechselt wird mit *Zu … wechseln* in den Einstellungen. Ein hinzugefügtes Konto bleibt nur für diese Sitzung angemeldet. *Abmelden* beendet nur das aktive Konto.
+
 ## Tastenkürzel (Desktop)
 
 | Taste | Aktion |
