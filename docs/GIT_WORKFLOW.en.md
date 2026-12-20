@@ -104,6 +104,17 @@ Every project ships in **Turkish (default), English and German**: the interface 
 `lang/en.json`, `lang/de.json`) and the documentation (`*.md`, `*.en.md`, `*.de.md`). A test checks that
 all language files have the same keys.
 
+## GitHub showcase (About)
+
+Every repo looks the same on its GitHub home page.
+
+- **Description:** one sentence, English, at most 140 characters. Format: `Self-hosted PWA <what it is>: <3–5 features>. TR · EN · DE.` Example: `Self-hosted PWA webmail for your own domain: IMAP sign-in, compose, search, drafts. TR · EN · DE.`
+- No project name, domain, e-mail, URL, emoji or personal data in the description. It ends with `TR · EN · DE.`
+- **Topics:** 5–8, lowercase, hyphenated. Every project has `self-hosted`, `pwa` and `php`, then 2–5 topics specific to its field (e.g. `webmail`, `imap`, `inventory`, `health`).
+- **The website field stays empty** (no personal domain).
+- License (MIT) and visibility come from GitHub's own fields; they must agree with the README badges.
+- Review description and topics on every MAJOR release and when features change; update with `gh repo edit`.
+
 ## Privacy
 
 Whether or not the repository is public, work **as if it were public**.

@@ -104,6 +104,17 @@ Jedes Projekt erscheint auf **Türkisch (Standard), Englisch und Deutsch**: Benu
 (`lang/tr.json`, `lang/en.json`, `lang/de.json`) und Dokumentation (`*.md`, `*.en.md`, `*.de.md`).
 Ein Test stellt sicher, dass alle Sprachdateien dieselben Schlüssel haben.
 
+## GitHub-Schaufenster (About)
+
+Jedes Repo sieht auf der GitHub-Startseite gleich aus.
+
+- **Beschreibung:** ein Satz, Englisch, höchstens 140 Zeichen. Format: `Self-hosted PWA <was es ist>: <3–5 Funktionen>. TR · EN · DE.` Beispiel: `Self-hosted PWA webmail for your own domain: IMAP sign-in, compose, search, drafts. TR · EN · DE.`
+- In der Beschreibung stehen kein Projektname, keine Domain, E-Mail, URL, Emojis oder persönliche Daten. Sie endet mit `TR · EN · DE.`
+- **Themen (Topics):** 5–8, kleingeschrieben, mit Bindestrich. Jedes Projekt hat `self-hosted`, `pwa` und `php`, dazu 2–5 fachliche Themen (z. B. `webmail`, `imap`, `inventory`, `health`).
+- **Das Website-Feld bleibt leer** (keine private Domain).
+- Lizenz (MIT) und Sichtbarkeit kommen aus GitHubs eigenen Feldern und müssen zu den README-Abzeichen passen.
+- Beschreibung und Themen bei jedem MAJOR-Release und bei Funktionsänderungen prüfen; mit `gh repo edit` aktualisieren.
+
 ## Datenschutz
 
 Ob das Repository öffentlich ist oder nicht: Arbeiten Sie, **als wäre es öffentlich**.
