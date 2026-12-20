@@ -104,6 +104,15 @@ if ($devices > 0) {
   <?= $row('/settings/images', t('settings.images'), $senders > 0 ? (string) $senders : '') ?>
   <?= $row('/settings/security', t('settings.security'), $sessions) ?>
   <?= $row('/settings/about', t('settings.about'), 'v' . $version) ?>
+  <?php foreach (\App\Core\App::auth()->accounts() as $i => $account): ?>
+    <?php if ($i === 0) { continue; } ?>
+    <form method="post" action="/account/switch">
+      <?= csrf_field() ?>
+      <input type="hidden" name="email" value="<?= e($account) ?>">
+      <button type="submit" class="panel__link"><?= icon('inbox', 20) ?><?= e(t('accounts.switch', ['email' => $account])) ?></button>
+    </form>
+  <?php endforeach; ?>
+  <?= $row('/account/add', t('accounts.add'), '') ?>
   <button type="button" class="btn btn--outline shortcuts-open" data-shortcuts-open hidden><?= e(t('keys.title')) ?></button>
   <form method="post" action="/logout">
     <?= csrf_field() ?>

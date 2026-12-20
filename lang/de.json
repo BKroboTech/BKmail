@@ -658,5 +658,10 @@
   "autoreply.error.date": "Das Datum ist ungültig.",
   "autoreply.error.range": "Das Enddatum darf nicht vor dem Startdatum liegen.",
   "autoreply.error.body": "Bei aktivierter Funktion ist eine Nachricht nötig.",
-  "autoreply.notice.saved": "Gespeichert."
+  "autoreply.notice.saved": "Gespeichert.",
+  "accounts.add": "Konto hinzufügen",
+  "accounts.switch": "Zu {email} wechseln",
+  "accounts.about": "Fügen Sie dieser Sitzung ein weiteres Postfach hinzu; in den Einstellungen wechseln Sie zwischen den Konten.",
+  "accounts.session_only": "Ein hinzugefügtes Konto bleibt nur für diese Sitzung angemeldet; danach melden Sie sich erneut an.",
+  "accounts.error.limit": "Es können höchstens {max} Konten hinzugefügt werden."
 }

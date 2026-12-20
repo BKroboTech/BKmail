@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AccountController;
 use App\Controllers\AuthController;
 use App\Controllers\ComposeController;
 use App\Controllers\CronController;
@@ -29,6 +30,9 @@ return static function (Router $r): void {
     $r->get('/login', [AuthController::class, 'show'], ['auth' => false]);
     $r->post('/login', [AuthController::class, 'login'], ['auth' => false]);
     $r->post('/logout', [AuthController::class, 'logout']);
+    $r->get('/account/add', [AccountController::class, 'form']);
+    $r->post('/account/add', [AccountController::class, 'add']);
+    $r->post('/account/switch', [AccountController::class, 'switch']);
     $r->post('/theme', [SettingsController::class, 'theme'], ['auth' => false]);
 
     $r->get('/offline', static fn (): Response => Response::html(View::render('errors/offline', [

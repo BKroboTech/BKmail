@@ -137,6 +137,55 @@ final class AuthFlowTest extends TestCase
         self::assertStringNotContainsString(self::PASSWORD, serialize($_SESSION));
     }
 
+    public function testSecondAccountCanBeAddedSwitchedAndSignedOut(): void
+    {
+        $this->signIn();
+        $this->tester->imapResult = 'ok';
+        $form = $this->send('GET', '/account/add');
+        self::assertSame(200, $form->status());
+
+        $added = $this->send('POST', '/account/add', ['email' => 'Satis@Ornek.com', 'password' => 'baska-sifre']);
+        self::assertSame('/', $added->header('Location'));
+        self::assertSame(['satis@ornek.com', 'info@ornek.com'], SessionManager::accounts());
+        self::assertStringContainsString('satis@ornek.com', $this->send('GET', '/settings')->body());
+        self::assertStringNotContainsString('baska-sifre', serialize($_SESSION));
+
+        $this->send('POST', '/account/switch', ['email' => 'info@ornek.com']);
+        self::assertSame(['info@ornek.com', 'satis@ornek.com'], SessionManager::accounts());
+        self::assertStringContainsString('info@ornek.com', $this->send('GET', '/settings')->body());
+
+        $this->send('POST', '/account/switch', ['email' => 'baskasi@ornek.com']);
+        self::assertSame(['info@ornek.com', 'satis@ornek.com'], SessionManager::accounts(), 'Unknown account is ignored');
+
+        $out = $this->send('POST', '/logout');
+        self::assertSame('/', $out->header('Location'), 'Another account takes over');
+        self::assertSame(['satis@ornek.com'], SessionManager::accounts());
+        self::assertSame('/login', $this->send('POST', '/logout')->header('Location'));
+        self::assertSame([], SessionManager::accounts());
+    }
+
+    public function testAddingAnAccountWithAWrongPasswordFails(): void
+    {
+        $this->signIn();
+        $this->tester->imapResult = 'auth';
+        $response = $this->send('POST', '/account/add', ['email' => 'satis@ornek.com', 'password' => 'yanlis']);
+        self::assertSame(422, $response->status());
+        self::assertSame(['info@ornek.com'], SessionManager::accounts());
+    }
+
+    public function testAccountLimitIsEnforced(): void
+    {
+        $this->signIn();
+        $this->tester->imapResult = 'ok';
+        for ($i = 2; $i <= SessionManager::MAX_ACCOUNTS; $i++) {
+            $this->send('POST', '/account/add', ['email' => "hesap{$i}@ornek.com", 'password' => 'x']);
+        }
+        self::assertCount(SessionManager::MAX_ACCOUNTS, SessionManager::accounts());
+        $over = $this->send('POST', '/account/add', ['email' => 'fazla@ornek.com', 'password' => 'x']);
+        self::assertSame(422, $over->status());
+        self::assertCount(SessionManager::MAX_ACCOUNTS, SessionManager::accounts());
+    }
+
     public function testWrongPasswordGivesAGenericError(): void
     {
         $response = $this->signIn('yanlış');

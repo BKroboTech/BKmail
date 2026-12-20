@@ -658,5 +658,10 @@
   "autoreply.error.date": "The date is not valid.",
   "autoreply.error.range": "The end date cannot be before the start date.",
   "autoreply.error.body": "A message is needed while it is on.",
-  "autoreply.notice.saved": "Saved."
+  "autoreply.notice.saved": "Saved.",
+  "accounts.add": "Add account",
+  "accounts.switch": "Switch to {email}",
+  "accounts.about": "Add another mailbox to this session; switch between accounts from Settings.",
+  "accounts.session_only": "An added account stays signed in only for this session; you sign in again after it ends.",
+  "accounts.error.limit": "You can add at most {max} accounts."
 }

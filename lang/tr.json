@@ -658,5 +658,10 @@
   "autoreply.error.date": "Tarih geçerli değil.",
   "autoreply.error.range": "Bitiş tarihi başlangıçtan önce olamaz.",
   "autoreply.error.body": "Açıkken mesaj metni gerekli.",
-  "autoreply.notice.saved": "Kaydedildi."
+  "autoreply.notice.saved": "Kaydedildi.",
+  "accounts.add": "Hesap ekle",
+  "accounts.switch": "{email} hesabına geç",
+  "accounts.about": "Başka bir posta kutusunu bu oturuma ekleyin; Ayarlar'dan hesaplar arasında geçebilirsiniz.",
+  "accounts.session_only": "Eklenen hesap yalnızca bu oturum boyunca açık kalır; kapatınca yeniden girmeniz gerekir.",
+  "accounts.error.limit": "En fazla {max} hesap eklenebilir."
 }
