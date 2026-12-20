@@ -7,6 +7,20 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.4.0] - 2026-12-20
+
+Arşiv, engelleme, süzgeçler ve şablonlar.
+
+### Eklendi
+- **Arşivle:** liste seçim çubuğunda ve okuma ekranının menüsünde; arşiv klasörü yoksa "Archive" oluşturulur. 6 saniyelik Geri al desteklenir.
+- **Göndericiyi engelle:** okuma ekranında; en başa "gönderen eşittir … → Spam" kuralı (sonrakileri durdurur) eklenir ve ileti Spam'e taşınır. Kural Ayarlar → Kurallar'da görünür ve silinebilir.
+- **Süzgeçler:** liste başında Tümü / Okunmamış / Yıldızlı / Ekli; "tümünü seç" süzgece göre çalışır.
+- **Şablonlar:** Ayarlar → Şablonlar (en çok 30); yazma ekranında "Şablon ekle".
+- Veritabanı: `006_templates`.
+
+### Düzeltildi
+- Kurallar ekranının eksik biçimleri eklendi.
+
 ## [1.3.0] - 2026-12-20
 
 Kurallar.

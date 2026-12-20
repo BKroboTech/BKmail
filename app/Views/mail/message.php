@@ -51,6 +51,15 @@ $action = static function (string $name, string $back, string $label, string $ic
     <summary class="icon-btn icon-btn--flat" aria-label="<?= e(t('reader.more')) ?>" title="<?= e(t('reader.more')) ?>"><?= icon('more', 22) ?></summary>
     <div class="menu__panel">
       <?= $action('unread', $listUrl, t('reader.mark_unread'), 'mail') ?>
+      <?= $folder->role !== 'archive' ? $action('archive', $listUrl, t('mail.action.archive'), 'folder') : '' ?>
+      <?php if ($junk !== null && $message->from['email'] !== '' && !$inJunk): ?>
+        <form method="post" action="/mail/block" data-confirm-form="<?= e(t('reader.confirm_block', ['email' => $message->from['email']])) ?>">
+          <?= csrf_field() ?>
+          <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
+          <input type="hidden" name="uid" value="<?= e($message->uid) ?>">
+          <button class="menu__item" type="submit"><?= icon('alert', 22) ?><span><?= e(t('reader.block')) ?></span></button>
+        </form>
+      <?php endif; ?>
       <?= $inJunk ? $action('notspam', $listUrl, t('mail.action.notspam'), 'inbox') : ($junk !== null ? $action('spam', $listUrl, t('mail.action.spam'), 'alert') : '') ?>
       <form class="menu__move" method="post" action="/mail/action">
         <?= csrf_field() ?>

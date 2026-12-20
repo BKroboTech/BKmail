@@ -22,7 +22,7 @@ interface MailStore
     /** @return array{unread: int, total: int, uidnext: int} */
     public function status(string $folder): array;
 
-    /** @param 'all'|'unread'|'flagged' $filter */
+    /** @param 'all'|'unread'|'flagged'|'attachment' $filter */
     public function messages(string $folder, int $page, int $size, string $filter = 'all'): MessagePage;
 
     /** Messages of one folder that match the query, newest first (SPEC §8.5). */
@@ -45,7 +45,7 @@ interface MailStore
     /**
      * Every UID of a folder that matches the filter, newest first (for "select all").
      *
-     * @param 'all'|'unread'|'flagged' $filter
+     * @param 'all'|'unread'|'flagged'|'attachment' $filter
      * @return list<int>
      */
     public function uids(string $folder, string $filter = 'all'): array;

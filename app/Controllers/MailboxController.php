@@ -33,7 +33,7 @@ final class MailboxController extends MailController
             if ($folder === null) {
                 return Response::redirect('/');
             }
-            $filter = $request->query('filter') === 'unread' ? 'unread' : 'all';
+            $filter = in_array($request->query('filter'), ['unread', 'flagged', 'attachment'], true) ? (string) $request->query('filter') : 'all';
 
             return $this->listing($request, $folder, $filter, $folder->role === 'inbox' ? 'inbox' : 'folders');
         });
@@ -171,7 +171,7 @@ final class MailboxController extends MailController
             return [$folder->path => []];
         }
         if ($request->input('scope') === 'all' && $action !== 'read_all') {
-            $filter = in_array($request->input('filter'), ['unread', 'flagged'], true) ? (string) $request->input('filter') : 'all';
+            $filter = in_array($request->input('filter'), ['unread', 'flagged', 'attachment'], true) ? (string) $request->input('filter') : 'all';
             $uids = array_slice(App::mail()->uids($folder->path, $filter), 0, self::MAX_ALL);
 
             return $uids === [] ? null : [$folder->path => $uids];
@@ -230,6 +230,15 @@ final class MailboxController extends MailController
                     $store->move($folder->path, $chunk, $target->path);
                 }
                 break;
+            case 'archive':
+                $target = $this->archiveFolder($store);
+                if ($target === null || $target->path === $folder->path) {
+                    return $this->done($request, $back, 'none', 0, 422);
+                }
+                foreach (array_chunk($uids, self::CHUNK) as $chunk) {
+                    $store->move($folder->path, $chunk, $target->path);
+                }
+                break;
             case 'delete':
                 $trash = $this->byRole('trash');
                 if ($trash === null || $trash->path === $folder->path) {
@@ -249,6 +258,24 @@ final class MailboxController extends MailController
         }
 
         return ['count' => $count, 'action' => $action];
+    }
+
+    /** The archive folder; "Archive" is created when the mailbox has none. */
+    private function archiveFolder(\App\Services\MailStore $store): ?Folder
+    {
+        $found = $this->byRole('archive');
+        if ($found !== null) {
+            return $found;
+        }
+        $folders = $this->folderList(true);
+        $path = \App\Services\FolderPaths::build($folders, $store->delimiter(), null, 'Archive');
+        if (!\App\Services\FolderPaths::exists($folders, $path)) {
+            $store->createFolder($path);
+        }
+
+        $this->folderList(true);
+
+        return $this->byRole('archive') ?? $this->folder($path);
     }
 
     /**
@@ -339,8 +366,8 @@ final class MailboxController extends MailController
         if ($folder->role !== 'inbox') {
             $query['folder'] = $folder->path;
         }
-        if ($filter === 'unread') {
-            $query['filter'] = 'unread';
+        if (in_array($filter, ['unread', 'flagged', 'attachment'], true)) {
+            $query['filter'] = $filter;
         }
 
         return '/' . ($query !== [] ? '?' . http_build_query($query) : '');

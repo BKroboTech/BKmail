@@ -120,6 +120,7 @@ final class FakeMailStore implements MailStore
         $list = array_filter($this->folder($folder), static fn (MessageSummary $m): bool => match ($filter) {
             'unread' => !$m->seen,
             'flagged' => $m->flagged,
+            'attachment' => $m->attachment,
             default => true,
         });
         krsort($list);
@@ -167,6 +168,7 @@ final class FakeMailStore implements MailStore
         $list = array_filter($this->folder($folder), static fn (MessageSummary $m): bool => match ($filter) {
             'unread' => !$m->seen,
             'flagged' => $m->flagged,
+            'attachment' => $m->attachment,
             default => true,
         });
         $uids = array_keys($list);

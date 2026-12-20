@@ -818,3 +818,24 @@ a.attachment__name { color: var(--primary-ink); }
 .device-list__name small { color: var(--muted); font-weight: var(--fw-regular); font-size: var(--fs-13); }
 .code-block { margin: 0 var(--space-4) var(--space-3); padding: var(--space-3); overflow-x: auto; border-radius: var(--radius-btn); background: var(--chip); font-size: var(--fs-13); user-select: all; }
 .empty-note { padding: var(--space-6) var(--space-4); text-align: center; color: var(--muted); }
+
+/* Rules, templates and list filters (SPEC §9C, §9D) */
+.rule-list { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
+.rule-item { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); }
+.rule-item:last-child { border-bottom: 0; }
+.rule-item.is-off .rule-item__text { opacity: 0.55; }
+.rule-item__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.rule-item__text span { font-size: var(--fs-13); color: var(--muted); }
+.rule-item__text small { font-size: var(--fs-12); color: var(--warn-ink); }
+.rule-item__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rule-item .btn { min-height: 36px; padding: 0 var(--space-3); font-size: var(--fs-13); }
+.rule-new { margin-top: var(--space-2); }
+.rule-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.rule-form__box { margin: 0; border: 0; }
+.rule-cond { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.rule-cond .input:last-child { grid-column: 1 / -1; }
+.rule-form__buttons { display: flex; gap: var(--space-3); }
+.filter-chips { display: flex; gap: var(--space-2); padding: 0 0 var(--space-3); overflow-x: auto; }
+.filter-chips .chip { white-space: nowrap; text-decoration: none; }
+.chip--active { background: var(--seg-on-bg); color: var(--seg-on-ink); text-decoration: none; }
+.compose-template { max-width: 11rem; min-height: var(--tap-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-btn); background: var(--surface); box-shadow: var(--shadow-card); color: var(--ink); font: inherit; font-size: var(--fs-13); }

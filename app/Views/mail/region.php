@@ -43,10 +43,14 @@ $statusUrl = '/mail/status?' . http_build_query(['folder' => $folder->path]);
   </section>
 <?php endif; ?>
 
+<?php if ($tab !== 'starred'): ?>
+  <nav class="filter-chips" aria-label="<?= e(t('mail.filter.label')) ?>">
+    <?php foreach (['all', 'unread', 'flagged', 'attachment'] as $option): ?>
+      <a class="chip<?= $filter === $option ? ' chip--active' : ' chip--soft' ?>" href="<?= e(\App\Controllers\MailboxController::listUrl($tab, $folder, $option)) ?>"<?= $filter === $option ? ' aria-current="true"' : '' ?>><?= e(t('mail.filter.' . $option)) ?></a>
+    <?php endforeach; ?>
+  </nav>
+<?php endif; ?>
 <div class="mail-toolbar">
-  <?php if ($filter === 'unread' && $tab !== 'inbox'): ?>
-    <a class="chip chip--soft" href="<?= e(\App\Controllers\MailboxController::listUrl($tab, $folder, 'all')) ?>"><?= e(t('inbox.show_all')) ?></a>
-  <?php endif; ?>
   <span class="mail-toolbar__info"><?= e(t('mail.total', ['count' => $page->total])) ?></span>
   <?php if ($page->total > 0 && in_array($folder->role, ['trash', 'junk'], true) && $tab !== 'starred'): ?>
     <form method="post" action="/mail/action" class="mail-toolbar__empty" data-confirm-form="<?= e(t('mail.confirm_empty.' . $folder->role, ['count' => $page->total])) ?>">

@@ -46,6 +46,17 @@ if (form) {
     });
   }
 
+  // ---------- Reply templates (SPEC §9D) ----------
+  const templatePick = tools.querySelector('[data-template-pick]');
+  templatePick?.addEventListener('change', () => {
+    const body = templatePick.value;
+    templatePick.selectedIndex = 0;
+    if (body === '') return;
+    editor.focus();
+    const html = body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, '<br>');
+    document.execCommand('insertHTML', false, html);
+  });
+
   // ---------- Cc / Bcc ----------
   const copies = form.querySelector('[data-copies]');
   const copiesToggle = form.querySelector('[data-copies-toggle]');

@@ -21,6 +21,7 @@ to a phone's home screen.
 
 - Sign in with your mail address and password against your IMAP server; no separate accounts.
 - Folders (create, rename, delete), unread counts, stars, select all, bulk actions, undo, empty Trash/Spam.
+- Archive, block sender, filters (unread / starred / attachment), reply templates.
 - Rules: move, mark read, star or trash incoming mail automatically.
 - Notifications (Web Push), background check, undo sending up to 5 minutes (Outbox).
 - Compose, reply, forward, attachments, signature, 5-second undo send.

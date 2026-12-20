@@ -464,6 +464,7 @@ final class ComposeController extends MailController
             'original' => $original,
             'from' => (string) App::auth()->user($request),
             'form' => $form,
+            'templates' => (new \App\Services\TemplateStore(App::db()))->all((string) App::auth()->user($request)),
             'quoteText' => mb_substr($quote, 0, 4000),
             'errors' => $errors,
             'limit' => Uploads::limit(),
