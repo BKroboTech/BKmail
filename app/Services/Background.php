@@ -73,7 +73,8 @@ final class Background
         try {
             $sent = $this->outbox->sendDue($email, $mail, App::senderFor($email, $password));
             (new RuleRunner($this->db))->runNew($email, $mail);
-            $notified = $this->checkInbox($email, $mail);
+            (new Snooze($this->db))->wake($email, $mail);
+            $notified = $this->checkInbox($email, $mail, App::senderFor($email, $password));
 
             return ['notified' => $notified, 'sent' => $sent];
         } finally {
@@ -82,7 +83,7 @@ final class Background
     }
 
     /** New unread mail in the inbox since the last check → one push per mail (a summary above three). */
-    private function checkInbox(string $email, MailStore $mail): int
+    private function checkInbox(string $email, MailStore $mail, MailSender $sender): int
     {
         $inbox = 'INBOX';
         foreach ($mail->folders() as $folder) {
@@ -104,6 +105,7 @@ final class Background
         if ($fresh === []) {
             return 0;
         }
+        (new AutoReply($this->db))->process($email, $inbox, $mail, $sender, $fresh);
         $subscriptions = $this->store->subscriptions($email);
         if ($subscriptions === []) {
             return 0;

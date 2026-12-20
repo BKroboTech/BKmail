@@ -23,6 +23,7 @@ uygulama gibi çalışır.
 - Klasörler (oluştur, yeniden adlandır, sil), okunmamış sayıları, yıldız, tümünü seç, toplu işlemler, geri al, Çöp/Spam boşalt.
 - Arşivle, göndericiyi engelle, süzgeçler (okunmamış / yıldızlı / ekli), hazır cevap şablonları.
 - Kurallar: gelen mailleri otomatik taşı, okundu yap, yıldızla, çöpe at.
+- Etiketler, kişi defteri, erteleme, otomatik yanıt, zamanlı gönderim, konuşma görünümü, ek ZIP, takvim daveti özeti.
 - Bildirimler (Web Push), arka planda kontrol, 5 dakikaya kadar göndermeyi geri alma (Giden kutusu).
 - Yazma, cevaplama, iletme, ekler, imza, göndermeyi 5 saniye içinde geri alma.
 - Otomatik kaydedilen taslaklar ve arama.

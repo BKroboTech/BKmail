@@ -17,6 +17,11 @@ use App\Controllers\MessageController;
 /** @var \App\Models\Folder|null $trash */
 /** @var \App\Models\Folder|null $junk */
 /** @var array{key: string, count: int}|null $notice */
+/** @var list<array{folder: \App\Models\Folder, summary: \App\Models\MessageSummary}> $thread */
+/** @var array{title: string, start: int, end: int|null, allDay: bool, location: string, organizer: string}|null $event */
+/** @var bool $zip */
+/** @var array<int, array{id: int, name: string, color: int}> $labels */
+/** @var list<int> $snoozeDelays */
 $from = $message->from;
 $senderName = $from['name'] !== '' ? $from['name'] : ($from['email'] !== '' ? $from['email'] : t('mail.unknown_sender'));
 $summary = new \App\Models\MessageSummary($message->uid, $from['name'], $from['email'], '', '', $message->date);
@@ -78,6 +83,34 @@ $action = static function (string $name, string $back, string $label, string $ic
         <button class="btn btn--outline-ink" type="submit" name="action" value="move"><?= e(t('mail.action.move')) ?></button>
       </form>
       <a class="menu__item" href="<?= e('/message/source?' . http_build_query(['folder' => $folder->path, 'uid' => $message->uid])) ?>" target="_blank" rel="noopener"><?= icon('code', 22) ?><span><?= e(t('reader.source')) ?></span></a>
+      <form class="menu__move" method="post" action="/mail/snooze">
+        <?= csrf_field() ?>
+        <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
+        <input type="hidden" name="uid" value="<?= $message->uid ?>">
+        <label class="sr-only" for="snooze-delay"><?= e(t('snooze.label')) ?></label>
+        <select id="snooze-delay" name="delay" class="input">
+          <?php foreach ($snoozeDelays as $delay): ?><option value="<?= e($delay) ?>"><?= e(t('snooze.' . $delay)) ?></option><?php endforeach; ?>
+        </select>
+        <button class="btn btn--outline-ink" type="submit"><?= e(t('snooze.action')) ?></button>
+      </form>
+      <?php if ($labels !== []): ?>
+        <form class="menu__move" method="post" action="/mail/action">
+          <?= csrf_field() ?>
+          <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
+          <input type="hidden" name="uids[]" value="<?= $message->uid ?>">
+          <input type="hidden" name="back" value="<?= e($url) ?>">
+          <label class="sr-only" for="reader-label"><?= e(t('labels.choose')) ?></label>
+          <select id="reader-label" name="label" class="input">
+            <?php foreach ($labels as $label): ?><option value="<?= e($label['id']) ?>"><?= e($label['name']) ?></option><?php endforeach; ?>
+          </select>
+          <button class="btn btn--outline-ink" type="submit" name="action" value="label"><?= e(t('labels.add')) ?></button>
+          <button class="btn btn--outline-ink" type="submit" name="action" value="unlabel"><?= e(t('labels.remove')) ?></button>
+        </form>
+      <?php endif; ?>
+      <?php if ($from['email'] !== ''): ?>
+        <a class="menu__item" href="<?= e('/search?' . http_build_query(['from' => $from['email'], 'scope' => 'all', 'folder' => $folder->path])) ?>"><?= icon('search', 22) ?><span><?= e(t('reader.search_sender')) ?></span></a>
+      <?php endif; ?>
+      <a class="menu__item" href="<?= e('/message/source?' . http_build_query(['folder' => $folder->path, 'uid' => $message->uid, 'download' => 1])) ?>" download="message.eml"><?= icon('download', 22) ?><span><?= e(t('reader.download_eml')) ?></span></a>
       <button class="menu__item" type="button" data-print hidden><?= icon('print', 22) ?><span><?= e(t('reader.print')) ?></span></button>
     </div>
   </details>
@@ -131,6 +164,15 @@ $action = static function (string $name, string $back, string $label, string $ic
   </nav>
 <?php endif; ?>
 
+<?php if ($event !== null): ?>
+  <section class="event-card" aria-label="<?= e(t('reader.event')) ?>">
+    <h2 class="event-card__title"><?= icon('clock', 20) ?> <?= e($event['title'] !== '' ? $event['title'] : t('reader.event')) ?></h2>
+    <p class="event-card__line"><?= e(\App\Core\DateFormat::long($event['start'])) ?><?php if (!$event['allDay']): ?> <?= e(\App\Core\DateFormat::clock($event['start'])) ?><?php if ($event['end'] !== null): ?> – <?= e(\App\Core\DateFormat::clock($event['end'])) ?><?php endif; ?><?php else: ?> · <?= e(t('reader.event_allday')) ?><?php endif; ?></p>
+    <?php if ($event['location'] !== ''): ?><p class="event-card__line"><?= e(t('reader.event_where', ['place' => $event['location']])) ?></p><?php endif; ?>
+    <?php if ($event['organizer'] !== ''): ?><p class="event-card__line"><?= e(t('reader.event_who', ['name' => $event['organizer']])) ?></p><?php endif; ?>
+  </section>
+<?php endif; ?>
+
 <article class="reader-body">
   <?php if ($view === 'html'): ?>
     <iframe class="mail-frame" src="<?= e($bodyUrl) ?>" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" title="<?= e(t('reader.body')) ?>" data-mail-frame></iframe>
@@ -159,8 +201,28 @@ $action = static function (string $name, string $back, string $label, string $ic
         </li>
       <?php endforeach; ?>
     </ul>
+    <?php if ($zip): ?>
+      <a class="btn btn--outline attachments__zip" href="<?= e('/message/attachments?' . http_build_query(['folder' => $folder->path, 'uid' => $message->uid])) ?>"><?= icon('download', 18) ?> <?= e(t('reader.download_all')) ?></a>
+    <?php endif; ?>
   <?php endif; ?>
 </article>
+
+<?php if ($thread !== []): ?>
+  <section class="thread" aria-label="<?= e(t('reader.thread')) ?>">
+    <h2 class="thread__title"><?= e(t('reader.thread_count', ['count' => count($thread) + 1])) ?></h2>
+    <ul class="thread__list" role="list">
+      <?php foreach ($thread as $item): ?>
+        <li class="thread__item">
+          <a href="<?= e(MessageController::url($item['folder'], $item['summary']->uid)) ?>">
+            <b><?= e($item['summary']->sender() !== '' ? $item['summary']->sender() : t('mail.unknown_sender')) ?></b>
+            <span><?= e($item['folder']->label()) ?> · <?= e(\App\Core\DateFormat::long($item['summary']->date)) ?></span>
+            <?php if ($item['summary']->preview !== ''): ?><em><?= e($item['summary']->preview) ?></em><?php endif; ?>
+          </a>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  </section>
+<?php endif; ?>
 
 <nav class="reader-actions" aria-label="<?= e(t('reader.reply_actions')) ?>">
   <?php $ref = ['folder' => $folder->path, 'uid' => $message->uid]; ?>

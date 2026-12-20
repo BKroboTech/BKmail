@@ -14,6 +14,7 @@ use App\Http\Session;
 use App\Models\Folder;
 use App\Models\MessagePage;
 use App\Models\UserPrefs;
+use App\Services\LabelStore;
 use App\Services\Outbox;
 
 /**
@@ -25,6 +26,19 @@ final class MailboxController extends MailController
     private const MAX_ALL = 5000;
     private const CHUNK = 200;
 
+    /** A list filter from the request: the fixed ones or label:<id> of one of the user's labels; anything else shows all. */
+    public static function filterFrom(?string $value, string $email): string
+    {
+        if (in_array($value, ['unread', 'flagged', 'attachment'], true)) {
+            return (string) $value;
+        }
+        if ($value !== null && preg_match('/^label:(\d+)$/', $value, $m) === 1 && isset((new LabelStore(App::db()))->all($email)[(int) $m[1]])) {
+            return $value;
+        }
+
+        return 'all';
+    }
+
     /** GET / — a folder's messages; Inbox by default. */
     public function index(Request $request): Response
     {
@@ -33,7 +47,7 @@ final class MailboxController extends MailController
             if ($folder === null) {
                 return Response::redirect('/');
             }
-            $filter = in_array($request->query('filter'), ['unread', 'flagged', 'attachment'], true) ? (string) $request->query('filter') : 'all';
+            $filter = self::filterFrom($request->query('filter'), (string) App::auth()->user($request));
 
             return $this->listing($request, $folder, $filter, $folder->role === 'inbox' ? 'inbox' : 'folders');
         });
@@ -171,7 +185,7 @@ final class MailboxController extends MailController
             return [$folder->path => []];
         }
         if ($request->input('scope') === 'all' && $action !== 'read_all') {
-            $filter = in_array($request->input('filter'), ['unread', 'flagged', 'attachment'], true) ? (string) $request->input('filter') : 'all';
+            $filter = self::filterFrom($request->input('filter'), (string) App::auth()->user($request));
             $uids = array_slice(App::mail()->uids($folder->path, $filter), 0, self::MAX_ALL);
 
             return $uids === [] ? null : [$folder->path => $uids];
@@ -230,8 +244,18 @@ final class MailboxController extends MailController
                     $store->move($folder->path, $chunk, $target->path);
                 }
                 break;
+            case 'label':
+            case 'unlabel':
+                $label = (int) $request->input('label', '0');
+                if (!isset((new LabelStore(App::db()))->all((string) App::auth()->user($request))[$label])) {
+                    return $this->done($request, $back, 'none', 0, 422);
+                }
+                foreach (array_chunk($uids, self::CHUNK) as $chunk) {
+                    $store->setKeyword($folder->path, $chunk, LabelStore::keyword($label), $action === 'label');
+                }
+                break;
             case 'archive':
-                $target = $this->archiveFolder($store);
+                $target = $this->ensureFolder('archive', 'Archive');
                 if ($target === null || $target->path === $folder->path) {
                     return $this->done($request, $back, 'none', 0, 422);
                 }
@@ -258,24 +282,6 @@ final class MailboxController extends MailController
         }
 
         return ['count' => $count, 'action' => $action];
-    }
-
-    /** The archive folder; "Archive" is created when the mailbox has none. */
-    private function archiveFolder(\App\Services\MailStore $store): ?Folder
-    {
-        $found = $this->byRole('archive');
-        if ($found !== null) {
-            return $found;
-        }
-        $folders = $this->folderList(true);
-        $path = \App\Services\FolderPaths::build($folders, $store->delimiter(), null, 'Archive');
-        if (!\App\Services\FolderPaths::exists($folders, $path)) {
-            $store->createFolder($path);
-        }
-
-        $this->folderList(true);
-
-        return $this->byRole('archive') ?? $this->folder($path);
     }
 
     /**
@@ -326,6 +332,7 @@ final class MailboxController extends MailController
             'listUrl' => self::listUrl($tab, $folder, $filter),
             'notice' => self::notice(),
             'outbox' => (new Outbox(App::db()))->pending($email),
+            'labels' => (new LabelStore(App::db()))->all($email),
             'pane' => true,
         ];
         $partial = $request->query('partial');
@@ -366,7 +373,7 @@ final class MailboxController extends MailController
         if ($folder->role !== 'inbox') {
             $query['folder'] = $folder->path;
         }
-        if (in_array($filter, ['unread', 'flagged', 'attachment'], true)) {
+        if ($filter !== 'all') {
             $query['filter'] = $filter;
         }
 

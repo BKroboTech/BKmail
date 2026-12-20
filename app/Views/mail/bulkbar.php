@@ -10,6 +10,7 @@
  * @var list<\App\Models\Folder> $folders
  * @var string $filter
  * @var \App\Models\MessagePage|null $page
+ * @var array<int, array{id: int, name: string, color: int}>|null $labels
  */
 $search = $mode === 'search';
 $total = !$search && isset($page) ? $page->total : 0;
@@ -48,6 +49,16 @@ $purge = !$search && ($folder->role === 'trash' || !$trashed);
     <button type="submit" name="action" value="delete" class="bulkbar__danger" data-undoable<?= $purge ? ' data-confirm="' . e(t('mail.confirm_purge')) . '"' : ($search ? ' data-confirm="' . e(t('mail.confirm_delete_search')) . '"' : '') ?>><?= icon('trash', 20) ?><span><?= e(t('mail.action.delete')) ?></span></button>
     <?php if ($purge || $search): ?><input type="hidden" name="confirm" value="0" data-confirm-field><?php endif; ?>
   </div>
+  <?php if (!empty($labels)): ?>
+    <div class="bulkbar__move">
+      <label class="sr-only" for="label-target"><?= e(t('labels.choose')) ?></label>
+      <select id="label-target" name="label" class="input">
+        <?php foreach ($labels as $label): ?><option value="<?= e($label['id']) ?>"><?= e($label['name']) ?></option><?php endforeach; ?>
+      </select>
+      <button type="submit" name="action" value="label" class="btn btn--ghost"><?= e(t('labels.add')) ?></button>
+      <button type="submit" name="action" value="unlabel" class="btn btn--ghost"><?= e(t('labels.remove')) ?></button>
+    </div>
+  <?php endif; ?>
   <div class="bulkbar__move">
     <label class="sr-only" for="move-target"><?= e(t('mail.action.move_to')) ?></label>
     <select id="move-target" name="target" class="input">

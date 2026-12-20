@@ -5,8 +5,10 @@
 /** @var int $now */
 /** @var string $listUrl */
 /** @var bool $selecting */
+/** @var array<int, array{id: int, name: string, color: int}> $labels */
 use App\Controllers\MailboxController;
 use App\Core\DateFormat;
+$threads = \App\Services\Thread::counts($page->messages);
 ?>
 <?php foreach ($groups as $group): ?>
 <section class="list-card mail-group" data-group="<?= e($group['key']) ?>" aria-label="<?= e(t('mail.group.' . $group['key'])) ?>">
@@ -32,7 +34,10 @@ use App\Core\DateFormat;
               <span class="mail-row__from"><?= e($m->sender() !== '' ? $m->sender() : t('mail.unknown_sender')) ?></span>
               <time class="mail-row__time" datetime="<?= e(gmdate('c', $m->date)) ?>"><?= e(DateFormat::listTime($m->date, $now)) ?></time>
             </span>
-            <span class="mail-row__subject"><?= e($subject) ?></span>
+            <span class="mail-row__subject"><?= e($subject) ?><?php $n = $threads[\App\Services\Thread::normalize($m->subject)] ?? 0; if ($n > 1): ?> <span class="thread-badge" title="<?= e(t('mail.thread_badge', ['count' => $n])) ?>"><?= e($n) ?></span><?php endif; ?></span>
+            <?php if ($m->labels !== [] && !empty($labels)): ?>
+              <span class="mail-row__labels"><?php foreach ($m->labels as $id): ?><?php if (isset($labels[$id])): ?><span class="label-tag label-tag--<?= e($labels[$id]['color']) ?>"><?= e($labels[$id]['name']) ?></span><?php endif; ?><?php endforeach; ?></span>
+            <?php endif; ?>
             <?php if ($m->preview !== ''): ?><span class="mail-row__preview"><?= e($m->preview) ?></span><?php endif; ?>
           </span>
           <span class="mail-row__meta">

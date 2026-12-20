@@ -44,6 +44,14 @@ Design, Sprache, Nachrichten pro Seite, Sitzungs-Zeitlimit, Signatur, Bilderfrei
 ## Regeln
 Unter **Einstellungen → Regeln** sortieren Sie eingehende Post automatisch: Bedingungen wählen (Absender, Empfänger, Betreff, Anhang …), dann in einen Ordner verschieben, als gelesen markieren, mit Stern versehen oder löschen. Die Regeln laufen der Reihe nach; „Danach keine weiteren Regeln ausführen“ beendet die Kette. Eine Regel gilt nur für Post, die **nach dem Speichern** eintrifft; ältere Nachrichten behandeln Sie mit **Auf vorhandene Nachrichten anwenden**. Damit sie auch bei geschlossener App läuft, muss die Prüfung im Hintergrund unter Benachrichtigungen eingeschaltet sein.
 
+## Etiketten, Kontakte, Zurückstellen, automatische Antwort, geplantes Senden
+- **Etiketten:** Unter Einstellungen → Etiketten farbige Etiketten anlegen (bis zu 20); aus der Liste (*Etikettieren*) oder im ⋯-Menü der Lesansicht vergeben und mit den Etikett-Schaltflächen über der Liste filtern. Etiketten liegen auf dem IMAP-Server, andere Programme behalten sie.
+- **Kontakte:** Unter Einstellungen → Kontakte ein Adressbuch führen (bis zu 500); die Einträge erscheinen beim Schreiben als Empfängervorschläge.
+- **Zurückstellen:** Im ⋯-Menü der Lesansicht eine Frist wählen (1 Stunde – 1 Woche). Die Nachricht wandert nach „Snoozed“ und kommt zur gegebenen Zeit ungelesen in den Posteingang zurück. Ohne Message-ID geht das nicht.
+- **Automatische Antwort:** Einstellungen → Automatische Antwort; Zeitraum, Betreff und Text. Jeder Absender erhält höchstens alle 7 Tage eine Antwort; Mailinglisten, Massen-/automatische Post und No-Reply-Adressen erhalten keine. Bei geschlossener App braucht es die Prüfung im Hintergrund und den Cron-Job.
+- **Planen:** *Planen* im Schreibfenster, von 1 Minute bis 30 Tage im Voraus; die Nachricht wartet im Postausgang und kann dort zurückgeholt oder sofort gesendet werden.
+- **Konversation:** Beim Lesen werden Nachrichten zum selben Betreff (Posteingang + Gesendet) darunter aufgeführt; die Liste zeigt eine Zahl. **Anhänge:** *Alle herunterladen* liefert ein ZIP. **Einladungen:** Ein .ics-Anhang zeigt eine Terminkarte. Im ⋯-Menü gibt es außerdem *Absender suchen* und *.eml herunterladen*.
+
 ## Tastenkürzel (Desktop)
 
 | Taste | Aktion |

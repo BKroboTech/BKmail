@@ -44,6 +44,14 @@ Tema, dil, sayfa başına mail, oturum zaman aşımı, imza, resim izinleri. **A
 ## Kurallar
 **Ayarlar → Kurallar** ile gelen mailleri otomatik düzenlersin: koşul seç (gönderen, alıcı, konu, ek…), sonra klasöre taşı, okundu yap, yıldızla ya da çöpe at. Kurallar sırayla çalışır; "sonra kural çalıştırma" işaretli kuraldan sonrakilere geçilmez. Kural yalnızca **kaydından sonra gelen** iletilere uygulanır; eskilere **Mevcut iletilere uygula** ile uygulatırsın. Uygulama kapalıyken de çalışması için Bildirimler'deki arka plan kontrolü açık olmalı.
 
+## Etiket, kişiler, erteleme, otomatik yanıt, zamanlı gönderim
+- **Etiketler:** Ayarlar → Etiketler'de renkli etiket tanımla (en çok 20); listede seçip *Etiketle* ya da okurken ⋯ menüsünden ata. Liste başındaki etiket düğmesiyle süz. Etiketler IMAP'te saklanır, başka istemcilerde de durur.
+- **Kişiler:** Ayarlar → Kişiler'de adres defteri tut (en çok 500); yazma ekranında alıcı önerisi olarak çıkar.
+- **Ertele:** okurken ⋯ menüsünden süre seç (1 saat – 1 hafta). Mail "Snoozed" klasörüne gider, vakti gelince okunmamış olarak Gelen kutusuna döner. Kimliği (Message-ID) olmayan mail ertelenemez.
+- **Otomatik yanıt:** Ayarlar → Otomatik yanıt; tarih aralığı, konu ve metin. Her gönderene en çok 7 günde bir yanıt gider; listelere, toplu/otomatik maillere ve "noreply" adreslerine gitmez. Uygulama kapalıyken çalışması için arka plan kontrolü ve cron gerekir.
+- **Zamanla:** yazma ekranında *Zamanla* ile 1 dakika – 30 gün sonrası seç; mail Giden kutusunda bekler, oradan geri alınır ya da hemen gönderilir.
+- **Konuşma:** okurken aynı konudaki mailler (Gelen + Gönderilen) altta listelenir; listede sayı rozeti görünür. **Ekler:** *Tümünü indir* tek ZIP verir. **Davet:** .ics eki varsa etkinlik kartı çıkar. ⋯ menüsünde *Göndericiyi ara* ve *.eml indir* de vardır.
+
 ## Klavye kısayolları (masaüstü)
 
 | Tuş | İşlem |

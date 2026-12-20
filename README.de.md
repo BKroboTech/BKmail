@@ -23,6 +23,7 @@ lässt sich zum Startbildschirm des Smartphones hinzufügen.
 - Ordner (anlegen, umbenennen, löschen), Zähler für Ungelesenes, Markierungen, Alle auswählen, Massenaktionen, Rückgängig, Papierkorb/Spam leeren.
 - Archivieren, Absender blockieren, Filter (ungelesen / mit Stern / Anhang), Antwortvorlagen.
 - Regeln: eingehende Post automatisch verschieben, als gelesen markieren, mit Stern versehen oder löschen.
+- Etiketten, Kontakte, Zurückstellen, automatische Antwort, geplantes Senden, Konversationsansicht, Anhang-ZIP, Terminkarte.
 - Benachrichtigungen (Web Push), Prüfung im Hintergrund, Senden bis 5 Minuten rückgängig (Postausgang).
 - Schreiben, Antworten, Weiterleiten, Anhänge, Signatur, Senden mit 5 Sekunden Rückgängig-Frist.
 - Automatisch gespeicherte Entwürfe und Suche.

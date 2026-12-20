@@ -44,6 +44,14 @@ Theme, language, messages per page, session timeout, signature, image permission
 ## Rules
 **Settings → Rules** sorts incoming mail for you: pick conditions (sender, recipient, subject, attachment…), then move to a folder, mark as read, star or trash. Rules run in order; a rule marked "do not run further rules" ends the chain. A rule only applies to mail that arrives **after it is saved**; use **Apply to existing mail** for older messages. To run while the app is closed, the background check under Notifications must be on.
 
+## Labels, contacts, snooze, auto-reply, scheduled sending
+- **Labels:** define colored labels under Settings → Labels (up to 20); apply them from the list (*Add label*) or the reader's ⋯ menu, and filter with the label buttons above the list. Labels are stored on the IMAP server, so other clients keep them.
+- **Contacts:** keep an address book under Settings → Contacts (up to 500); entries appear as recipient suggestions while writing.
+- **Snooze:** pick a delay (1 hour – 1 week) in the reader's ⋯ menu. The mail moves to "Snoozed" and returns to the Inbox as unread when due. A message without a Message-ID cannot be snoozed.
+- **Auto-reply:** Settings → Auto-reply; date range, subject and text. Each sender gets at most one reply per 7 days; mailing lists, bulk/automatic mail and no-reply addresses get none. It needs the background check and the cron job to work while the app is closed.
+- **Schedule:** *Schedule* in the compose screen, from 1 minute to 30 days ahead; the mail waits in the Outbox, where you can take it back or send it now.
+- **Conversation:** while reading, mail on the same subject (Inbox + Sent) is listed below; the list shows a count badge. **Attachments:** *Download all* gives one ZIP. **Invitations:** a .ics attachment shows an event card. The ⋯ menu also has *Search sender* and *Download .eml*.
+
 ## Keyboard shortcuts (desktop)
 
 | Key | Action |
