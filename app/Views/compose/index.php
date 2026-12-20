@@ -18,6 +18,7 @@ $showCopies = $form['cc'] !== '' || $form['bcc'] !== ''; // without JavaScript C
       data-undo="<?= e((new \App\Models\UserPrefs(\App\Core\App::db()))->undoDelay($from)) ?>"
       data-msg-sending="<?= e(t('compose.sending', ['seconds' => '{seconds}'])) ?>"
       data-msg-undo="<?= e(t('compose.undo')) ?>"
+      data-msg-schedule="<?= e(t('compose.error.schedule')) ?>"
       data-msg-uploading="<?= e(t('compose.uploading')) ?>"
       data-msg-too-large="<?= e(t('compose.error.upload_too_large', ['size' => format_bytes($limit)])) ?>"
       data-msg-error="<?= e(t('compose.error.send_other')) ?>"
@@ -96,6 +97,14 @@ $showCopies = $form['cc'] !== '' || $form['bcc'] !== ''; // without JavaScript C
       <input class="sr-only" type="file" multiple data-files disabled>
     </label>
   </div>
+
+  <details class="compose-schedule" data-schedule hidden>
+    <summary><?= e(t('compose.schedule')) ?></summary>
+    <label class="sr-only" for="schedule-at"><?= e(t('compose.schedule')) ?></label>
+    <input id="schedule-at" class="input" type="datetime-local" data-schedule-input>
+    <input type="hidden" name="send_at" value="" data-schedule-field>
+    <p class="hint"><?= e(t('compose.schedule_hint')) ?></p>
+  </details>
 
   <section class="compose-body" data-drop>
     <label class="sr-only" for="body-text"><?= e(t('compose.body')) ?></label>

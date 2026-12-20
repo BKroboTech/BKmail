@@ -12,6 +12,7 @@ use App\Http\Response;
 use App\Http\Session;
 use App\Models\Folder;
 use App\Services\Authenticator;
+use App\Services\FolderPaths;
 use App\Services\MailStoreException;
 
 /**
@@ -23,7 +24,7 @@ abstract class MailController
     public const NOTICE_FLASH = 'mail_notice';
     protected const FOLDER_CACHE = 'mail_folders';
     protected const FOLDER_TTL = 300;
-    protected const ACTIONS = ['read', 'unread', 'star', 'unstar', 'move', 'spam', 'notspam', 'delete', 'read_all', 'empty', 'archive'];
+    protected const ACTIONS = ['read', 'unread', 'star', 'unstar', 'move', 'spam', 'notspam', 'delete', 'read_all', 'empty', 'archive', 'label', 'unlabel'];
     protected const FOLDER_NOTICES = ['folder_created', 'folder_renamed', 'folder_deleted', 'folder_invalid', 'folder_exists'];
 
     /** @return array{key: string, count: int, name: string}|null */
@@ -38,7 +39,7 @@ abstract class MailController
             return ['key' => $key, 'count' => 0, 'name' => mb_substr($rest, 0, 80)];
         }
 
-        return in_array($key, [...self::ACTIONS, 'purge', 'sent', 'sent_nocopy', 'draft_saved', 'draft_deleted', 'draft_missing', 'queued', 'blocked', 'block_limit'], true) ? ['key' => $key, 'count' => (int) $rest, 'name' => ''] : null;
+        return in_array($key, [...self::ACTIONS, 'purge', 'sent', 'sent_nocopy', 'draft_saved', 'draft_deleted', 'draft_missing', 'queued', 'scheduled', 'blocked', 'block_limit', 'snoozed', 'snooze_failed'], true) ? ['key' => $key, 'count' => (int) $rest, 'name' => ''] : null;
     }
 
     /**
@@ -83,6 +84,24 @@ abstract class MailController
         }
 
         return null;
+    }
+
+    /** The folder with this role, or one called $name which is created first when the mailbox has none. */
+    protected function ensureFolder(string $role, string $name): ?Folder
+    {
+        $found = $this->byRole($role);
+        if ($found !== null) {
+            return $found;
+        }
+        $store = App::mail();
+        $folders = $this->folderList(true);
+        $path = FolderPaths::build($folders, $store->delimiter(), null, $name);
+        if (!FolderPaths::exists($folders, $path)) {
+            $store->createFolder($path);
+        }
+        $this->folderList(true);
+
+        return $this->byRole($role) ?? $this->folder($path);
     }
 
     protected function byRole(string $role): ?Folder

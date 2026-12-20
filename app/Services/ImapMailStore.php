@@ -106,12 +106,7 @@ final class ImapMailStore implements MailStore
     public function messages(string $folder, int $page, int $size, string $filter = 'all'): MessagePage
     {
         $this->select($folder);
-        $criteria = match ($filter) {
-            'unread' => ['UNSEEN'],
-            'flagged' => ['FLAGGED'],
-            'attachment' => ['OR', 'HEADER', 'Content-Type', '"multipart/mixed"', 'HEADER', 'Content-Type', '"application/"'],
-            default => ['ALL'],
-        };
+        $criteria = self::filterCriteria($filter);
         return $this->page($criteria, $page, $size);
     }
 
@@ -206,6 +201,30 @@ final class ImapMailStore implements MailStore
         ];
     }
 
+    /** @return list<string> */
+    private static function filterCriteria(string $filter): array
+    {
+        if (preg_match('/^label:(\d+)$/', $filter, $m) === 1) {
+            return ['KEYWORD', LabelStore::keyword((int) $m[1])];
+        }
+
+        return match ($filter) {
+            'unread' => ['UNSEEN'],
+            'flagged' => ['FLAGGED'],
+            'attachment' => ['OR', 'HEADER', 'Content-Type', '"multipart/mixed"', 'HEADER', 'Content-Type', '"application/"'],
+            default => ['ALL'],
+        };
+    }
+
+    public function setKeyword(string $folder, array $uids, string $keyword, bool $on): void
+    {
+        if ($uids === [] || preg_match('/^BKL\d+$/', $keyword) !== 1) {
+            return;
+        }
+        $this->select($folder);
+        $this->uidCommand('STORE', [self::set($uids), ($on ? '+' : '-') . 'FLAGS.SILENT', '(' . $keyword . ')']);
+    }
+
     public function setFlag(string $folder, array $uids, string $flag, bool $on): void
     {
         if ($uids === []) {
@@ -223,12 +242,7 @@ final class ImapMailStore implements MailStore
     public function uids(string $folder, string $filter = 'all'): array
     {
         $this->select($folder);
-        $criteria = match ($filter) {
-            'unread' => ['UNSEEN'],
-            'flagged' => ['FLAGGED'],
-            'attachment' => ['OR', 'HEADER', 'Content-Type', '"multipart/mixed"', 'HEADER', 'Content-Type', '"application/"'],
-            default => ['ALL'],
-        };
+        $criteria = self::filterCriteria($filter);
         $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($criteria)->validatedData(), 'SEARCH');
         $uids = self::parseUids($found);
         rsort($uids);
@@ -471,7 +485,24 @@ final class ImapMailStore implements MailStore
             (int) ($row['RFC822.SIZE'] ?? 0),
             trim(MailHeader::decode($headers['to'] ?? '')),
             trim(MailHeader::decode($headers['cc'] ?? '')),
+            self::labelIds((array) ($row['FLAGS'] ?? [])),
         );
+    }
+
+    /**
+     * @param array<mixed> $flags
+     * @return list<int>
+     */
+    private static function labelIds(array $flags): array
+    {
+        $ids = [];
+        foreach ($flags as $flag) {
+            if (preg_match('/^BKL(\d+)$/i', (string) $flag, $m) === 1) {
+                $ids[] = (int) $m[1];
+            }
+        }
+
+        return $ids;
     }
 
     /** Modified UTF-7 (RFC 3501 §5.1.3) → UTF-8. */

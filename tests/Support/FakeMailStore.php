@@ -121,7 +121,7 @@ final class FakeMailStore implements MailStore
             'unread' => !$m->seen,
             'flagged' => $m->flagged,
             'attachment' => $m->attachment,
-            default => true,
+            default => preg_match('/^label:(\d+)$/', $filter, $l) === 1 ? in_array((int) $l[1], $m->labels, true) : true,
         });
         krsort($list);
         $list = array_values($list);
@@ -169,7 +169,7 @@ final class FakeMailStore implements MailStore
             'unread' => !$m->seen,
             'flagged' => $m->flagged,
             'attachment' => $m->attachment,
-            default => true,
+            default => preg_match('/^label:(\d+)$/', $filter, $l) === 1 ? in_array((int) $l[1], $m->labels, true) : true,
         });
         $uids = array_keys($list);
         rsort($uids);
@@ -268,7 +268,24 @@ final class FakeMailStore implements MailStore
                 $this->raws[$target][$new] = $this->raws[$folder][$uid];
                 unset($this->raws[$folder][$uid]);
             }
-            $this->messages[$target][$new] = new MessageSummary($new, $message->fromName, $message->fromEmail, $message->subject, $message->preview, $message->date, $message->seen, $message->flagged, $message->attachment, $message->size, $message->to, $message->cc);
+            $this->messages[$target][$new] = new MessageSummary($new, $message->fromName, $message->fromEmail, $message->subject, $message->preview, $message->date, $message->seen, $message->flagged, $message->attachment, $message->size, $message->to, $message->cc, $message->labels);
+        }
+    }
+
+    public function setKeyword(string $folder, array $uids, string $keyword, bool $on): void
+    {
+        $this->hit('keyword ' . $folder . ' ' . $keyword . ' ' . ($on ? '+' : '-') . ' ' . implode(',', $uids));
+        $id = (int) substr($keyword, 3);
+        foreach ($uids as $uid) {
+            $m = $this->messages[$folder][$uid] ?? null;
+            if ($m === null) {
+                continue;
+            }
+            $labels = array_values(array_filter($m->labels, static fn (int $l): bool => $l !== $id));
+            if ($on) {
+                $labels[] = $id;
+            }
+            $this->messages[$folder][$uid] = new MessageSummary($m->uid, $m->fromName, $m->fromEmail, $m->subject, $m->preview, $m->date, $m->seen, $m->flagged, $m->attachment, $m->size, $m->to, $m->cc, $labels);
         }
     }
 

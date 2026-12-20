@@ -71,6 +71,9 @@ final class SmtpMailSender implements MailSender
             if ($message->references !== []) {
                 $mail->addCustomHeader('References', implode(' ', $message->references));
             }
+            foreach ($message->headers as $name => $value) {
+                $mail->addCustomHeader($name, $value);
+            }
             foreach ($message->attachments as $file) {
                 if (isset($file['path'])) {
                     $mail->addAttachment($file['path'], $file['name'], PHPMailer::ENCODING_BASE64, $file['type']);

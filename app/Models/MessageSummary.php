@@ -22,6 +22,8 @@ final class MessageSummary
         public readonly int $size = 0,
         public readonly string $to = '',
         public readonly string $cc = '',
+        /** @var list<int> label ids (IMAP keywords BKL<id>) */
+        public readonly array $labels = [],
     ) {
     }
 
