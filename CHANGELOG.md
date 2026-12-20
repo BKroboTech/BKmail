@@ -7,6 +7,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.6.1] - 2026-12-20
+
+Küçük düzeltme.
+
+### Düzeltildi
+- *Çöp kutusunu / Spam'i boşalt* düğmesinin yazısı görünmüyordu (arka plan ve yazı aynı kırmızıydı); artık açık kırmızı zeminde okunur ve içeriği kadar geniş.
+
 ## [1.6.0] - 2026-12-20
 
 Çoklu hesap.
