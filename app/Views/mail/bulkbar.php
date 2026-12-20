@@ -16,7 +16,7 @@ $total = !$search && isset($page) ? $page->total : 0;
 $trashed = in_array('trash', array_map(static fn ($f) => $f->role, $folders), true);
 $purge = !$search && ($folder->role === 'trash' || !$trashed);
 ?>
-<form id="bulk" class="bulkbar" method="post" action="/mail/action" data-bulk aria-label="<?= e(t('mail.bulk.label')) ?>" data-msg-undo="<?= e(t('mail.undo')) ?>" data-msg-delete="<?= e(t('mail.done.delete', ['count' => '{count}'])) ?>" data-msg-move="<?= e(t('mail.done.move', ['count' => '{count}'])) ?>" data-msg-spam="<?= e(t('mail.done.spam', ['count' => '{count}'])) ?>" data-msg-notspam="<?= e(t('mail.done.notspam', ['count' => '{count}'])) ?>">
+<form id="bulk" class="bulkbar" method="post" action="/mail/action" data-bulk aria-label="<?= e(t('mail.bulk.label')) ?>" data-msg-undo="<?= e(t('mail.undo')) ?>" data-msg-delete="<?= e(t('mail.done.delete', ['count' => '{count}'])) ?>" data-msg-move="<?= e(t('mail.done.move', ['count' => '{count}'])) ?>" data-msg-archive="<?= e(t('mail.done.archive', ['count' => '{count}'])) ?>" data-msg-spam="<?= e(t('mail.done.spam', ['count' => '{count}'])) ?>" data-msg-notspam="<?= e(t('mail.done.notspam', ['count' => '{count}'])) ?>">
   <?= csrf_field() ?>
   <?php if (!$search): ?><input type="hidden" name="folder" value="<?= e($folder->path) ?>"><?php endif; ?>
   <input type="hidden" name="back" value="<?= e($listUrl) ?>">
@@ -37,6 +37,9 @@ $purge = !$search && ($folder->role === 'trash' || !$trashed);
     <button type="submit" name="action" value="read"><?= icon('mail-open', 20) ?><span><?= e(t('mail.action.read')) ?></span></button>
     <button type="submit" name="action" value="unread"><?= icon('mail', 20) ?><span><?= e(t('mail.action.unread')) ?></span></button>
     <button type="submit" name="action" value="star"><?= icon('star', 20) ?><span><?= e(t('mail.action.star')) ?></span></button>
+    <?php if ($search || $folder->role !== 'archive'): ?>
+      <button type="submit" name="action" value="archive" data-undoable><?= icon('folder', 20) ?><span><?= e(t('mail.action.archive')) ?></span></button>
+    <?php endif; ?>
     <?php if (!$search && $folder->role === 'junk'): ?>
       <button type="submit" name="action" value="notspam" data-undoable><?= icon('inbox', 20) ?><span><?= e(t('mail.action.notspam')) ?></span></button>
     <?php else: ?>

@@ -35,6 +35,12 @@ Theme, language, messages per page, session timeout, signature, image permission
 - **Settings → Notifications:** first allow the **Background check** (your password is stored encrypted and deleted whenever you want), then **Turn on notifications on this device**. On an iPhone add the app to the Home Screen first (iOS 16.4+). **Send a test notification** shows it works; for privacy a notification can show only "New mail".
 - **Settings → Undo sending:** Off, 5 s (countdown in the compose screen), 10 s, 30 s, 1 min or 5 min. Beyond 5 s the mail waits in the **Outbox**; **Take back** opens it again as a draft, **Send now** sends it at once.
 
+## Archive, blocking, filters, templates
+- **Archive:** select a message and tap *Archive*, or use the ⋯ menu while reading. The archive folder is created if missing.
+- **Block sender:** in the ⋯ menu of the reader. Their future mail goes to Spam; the rule is listed under Settings → Rules, and deleting it lifts the block.
+- **Filters:** the All / Unread / Starred / With attachment buttons above the list.
+- **Templates:** save canned replies under Settings → Templates; insert one with *Insert template* while writing.
+
 ## Rules
 **Settings → Rules** sorts incoming mail for you: pick conditions (sender, recipient, subject, attachment…), then move to a folder, mark as read, star or trash. Rules run in order; a rule marked "do not run further rules" ends the chain. A rule only applies to mail that arrives **after it is saved**; use **Apply to existing mail** for older messages. To run while the app is closed, the background check under Notifications must be on.
 

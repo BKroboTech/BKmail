@@ -74,6 +74,12 @@ final class RuleStore
         return (int) $this->db->pdo()->lastInsertId();
     }
 
+    /** Runs the rule before all others of the mailbox. */
+    public function moveToTop(string $email, int $id): void
+    {
+        $this->db->execute('UPDATE ' . $this->db->table('rules') . ' SET position = 0 WHERE id = ? AND email = ?', [$id, $email]);
+    }
+
     public function setEnabled(string $email, int $id, bool $on): void
     {
         $this->db->execute('UPDATE ' . $this->db->table('rules') . ' SET enabled = ?, updated_at = ? WHERE id = ? AND email = ?', [$on ? 1 : 0, Clock::sql(), $id, $email]);

@@ -135,17 +135,7 @@ final class RuleController extends MailController
     /** The automatic run starts from the mail that arrives after the first rule was saved. */
     private function startPosition(string $email): void
     {
-        $store = new RuleStore(App::db());
-        if ($store->nextUid($email) !== null) {
-            return;
-        }
-        foreach ($this->folderList() as $folder) {
-            if ($folder->role === 'inbox') {
-                $store->setNextUid($email, App::mail()->status($folder->path)['uidnext']);
-
-                return;
-            }
-        }
+        (new RuleRunner(App::db()))->begin($email, App::mail());
     }
 
     /** @return list<array{field: string, op: string, value: string}> */

@@ -13,7 +13,7 @@ use App\Models\Rule;
 ?>
 <?php require __DIR__ . '/_header.php'; ?>
 <?php if ($error !== null): ?>
-  <p class="form-error" role="alert"><?= e($error) ?></p>
+  <p class="alert alert--error" role="alert"><?= e($error) ?></p>
 <?php endif; ?>
 <form class="rule-form" method="post" action="/settings/rules/save">
   <?= csrf_field() ?>
@@ -23,10 +23,8 @@ use App\Models\Rule;
 
   <fieldset class="panel rule-form__box">
     <legend class="panel__title"><?= e(t('rules.if')) ?></legend>
-    <div class="segmented" role="group">
-      <label><input type="radio" name="match" value="all"<?= $match === 'all' ? ' checked' : '' ?>><span><?= e(t('rules.match_all')) ?></span></label>
-      <label><input type="radio" name="match" value="any"<?= $match === 'any' ? ' checked' : '' ?>><span><?= e(t('rules.match_any')) ?></span></label>
-    </div>
+    <label class="check"><input type="radio" name="match" value="all"<?= $match === 'all' ? ' checked' : '' ?>><span><?= e(t('rules.match_all')) ?></span></label>
+    <label class="check"><input type="radio" name="match" value="any"<?= $match === 'any' ? ' checked' : '' ?>><span><?= e(t('rules.match_any')) ?></span></label>
     <?php foreach ($rows as $i => $row): ?>
       <div class="rule-cond">
         <label class="sr-only" for="cf<?= $i ?>"><?= e(t('rules.field')) ?></label>

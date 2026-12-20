@@ -3,6 +3,7 @@
 /** @var \App\Models\Folder|null $folder */
 /** @var \App\Models\Message|null $original */
 /** @var string $from */
+/** @var list<array{id: int, name: string, body: string}> $templates */
 /** @var array{to: string, cc: string, bcc: string, subject: string, body_text: string, body_html: string, quote: bool, forward_parts: list<string>, draft_key: string, draft_uid: int, kept: list<array{part: string, name: string, size: int}>} $form */
 /** @var bool $draftsAvailable */
 /** @var array{key: string, count: int}|null $notice */
@@ -81,6 +82,15 @@ $showCopies = $form['cc'] !== '' || $form['bcc'] !== ''; // without JavaScript C
     <button type="button" class="compose-tool" data-command="insertUnorderedList" aria-label="<?= e(t('compose.list')) ?>" title="<?= e(t('compose.list')) ?>"><?= icon('list', 20) ?></button>
     <button type="button" class="compose-tool" data-command="createLink" aria-label="<?= e(t('compose.link')) ?>" title="<?= e(t('compose.link')) ?>"><?= icon('link', 20) ?></button>
     <button type="button" class="compose-tool" data-command="blockquote" aria-label="<?= e(t('compose.quote_block')) ?>" title="<?= e(t('compose.quote_block')) ?>"><?= icon('quote', 20) ?></button>
+    <?php if ($templates !== []): ?>
+      <label class="sr-only" for="template-pick"><?= e(t('templates.insert')) ?></label>
+      <select id="template-pick" class="compose-template" data-template-pick>
+        <option value=""><?= e(t('templates.insert')) ?></option>
+        <?php foreach ($templates as $template): ?>
+          <option value="<?= e($template['body']) ?>"><?= e($template['name']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    <?php endif; ?>
     <label class="compose-tool" title="<?= e(t('compose.attach')) ?>">
       <?= icon('clip', 20) ?><span class="sr-only"><?= e(t('compose.attach')) ?></span>
       <input class="sr-only" type="file" multiple data-files disabled>

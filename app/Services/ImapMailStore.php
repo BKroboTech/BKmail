@@ -109,6 +109,7 @@ final class ImapMailStore implements MailStore
         $criteria = match ($filter) {
             'unread' => ['UNSEEN'],
             'flagged' => ['FLAGGED'],
+            'attachment' => ['OR', 'HEADER', 'Content-Type', '"multipart/mixed"', 'HEADER', 'Content-Type', '"application/"'],
             default => ['ALL'],
         };
         return $this->page($criteria, $page, $size);
@@ -225,6 +226,7 @@ final class ImapMailStore implements MailStore
         $criteria = match ($filter) {
             'unread' => ['UNSEEN'],
             'flagged' => ['FLAGGED'],
+            'attachment' => ['OR', 'HEADER', 'Content-Type', '"multipart/mixed"', 'HEADER', 'Content-Type', '"application/"'],
             default => ['ALL'],
         };
         $found = $this->run(fn (ImapProtocol $imap): mixed => $imap->search($criteria)->validatedData(), 'SEARCH');

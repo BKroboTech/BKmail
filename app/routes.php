@@ -11,6 +11,7 @@ use App\Controllers\MessageController;
 use App\Controllers\NotificationController;
 use App\Controllers\OutboxController;
 use App\Controllers\RuleController;
+use App\Controllers\TemplateController;
 use App\Controllers\SearchController;
 use App\Controllers\SettingsController;
 use App\Core\View;
@@ -74,5 +75,10 @@ return static function (Router $r): void {
     $r->get('/settings/rules/edit', [RuleController::class, 'edit']);
     $r->post('/settings/rules/save', [RuleController::class, 'save']);
     $r->post('/settings/rules/change', [RuleController::class, 'change']);
+    $r->get('/settings/templates', [TemplateController::class, 'index']);
+    $r->get('/settings/templates/edit', [TemplateController::class, 'edit']);
+    $r->post('/settings/templates/save', [TemplateController::class, 'save']);
+    $r->post('/settings/templates/delete', [TemplateController::class, 'delete']);
+    $r->post('/mail/block', [MessageController::class, 'block']);
     $r->get('/settings/about', [SettingsController::class, 'about']);
 };
