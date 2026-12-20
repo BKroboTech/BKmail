@@ -70,7 +70,7 @@ final class SetupFlowTest extends TestCase
         self::assertSame('/setup/2', $this->send($kernel, 'GET', '/setup/3')->header('Location'));
 
         self::assertSame('/setup/3', $this->send($kernel, 'POST', '/setup/2', $db + ['password' => $cfg['password']])->header('Location'));
-        self::assertSame(4, (int) $this->db()->scalar('SELECT COUNT(*) FROM bkmt_schema_migrations'));
+        self::assertSame(5, (int) $this->db()->scalar('SELECT COUNT(*) FROM bkmt_schema_migrations'));
 
         self::assertSame('/setup/4', $this->send($kernel, 'POST', '/setup/3', [
             'imap_host' => 'mail.ornek.com', 'imap_port' => '993', 'imap_encryption' => 'ssl',

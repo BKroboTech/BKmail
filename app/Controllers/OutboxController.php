@@ -71,10 +71,11 @@ final class OutboxController extends MailController
         });
     }
 
-    /** Sends what is due for the signed-in user; never lets a failure break the page. */
+    /** Sends what is due and runs the rules on new inbox mail for the signed-in user; a failure never breaks the page. */
     public static function sendDue(string $email): void
     {
         try {
+            (new \App\Services\RuleRunner(App::db()))->runNew($email, App::mail());
             $outbox = new Outbox(App::db());
             if ($outbox->pending($email) > 0) {
                 $outbox->sendDue($email, App::mail(), App::mailSender());

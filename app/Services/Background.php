@@ -72,6 +72,7 @@ final class Background
         $mail = App::mailFor($email, $password);
         try {
             $sent = $this->outbox->sendDue($email, $mail, App::senderFor($email, $password));
+            (new RuleRunner($this->db))->runNew($email, $mail);
             $notified = $this->checkInbox($email, $mail);
 
             return ['notified' => $notified, 'sent' => $sent];

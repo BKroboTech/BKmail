@@ -21,6 +21,7 @@ lässt sich zum Startbildschirm des Smartphones hinzufügen.
 
 - Anmeldung mit E-Mail-Adresse und Passwort direkt gegen Ihren IMAP-Server; keine separaten Konten.
 - Ordner (anlegen, umbenennen, löschen), Zähler für Ungelesenes, Markierungen, Alle auswählen, Massenaktionen, Rückgängig, Papierkorb/Spam leeren.
+- Regeln: eingehende Post automatisch verschieben, als gelesen markieren, mit Stern versehen oder löschen.
 - Benachrichtigungen (Web Push), Prüfung im Hintergrund, Senden bis 5 Minuten rückgängig (Postausgang).
 - Schreiben, Antworten, Weiterleiten, Anhänge, Signatur, Senden mit 5 Sekunden Rückgängig-Frist.
 - Automatisch gespeicherte Entwürfe und Suche.

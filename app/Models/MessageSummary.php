@@ -20,6 +20,8 @@ final class MessageSummary
         public bool $flagged = false,
         public readonly bool $attachment = false,
         public readonly int $size = 0,
+        public readonly string $to = '',
+        public readonly string $cc = '',
     ) {
     }
 

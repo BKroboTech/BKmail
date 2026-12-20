@@ -57,10 +57,10 @@ final class FakeMailStore implements MailStore
         }
     }
 
-    public function add(string $folder, string $fromName, string $fromEmail, string $subject, int $date, bool $seen = false, bool $flagged = false, string $preview = '', bool $attachment = false): int
+    public function add(string $folder, string $fromName, string $fromEmail, string $subject, int $date, bool $seen = false, bool $flagged = false, string $preview = '', bool $attachment = false, string $to = '', string $cc = ''): int
     {
         $uid = $this->uidnext[$folder]++;
-        $this->messages[$folder][$uid] = new MessageSummary($uid, $fromName, $fromEmail, $subject, $preview, $date, $seen, $flagged, $attachment);
+        $this->messages[$folder][$uid] = new MessageSummary($uid, $fromName, $fromEmail, $subject, $preview, $date, $seen, $flagged, $attachment, 0, $to, $cc);
 
         return $uid;
     }
@@ -266,7 +266,7 @@ final class FakeMailStore implements MailStore
                 $this->raws[$target][$new] = $this->raws[$folder][$uid];
                 unset($this->raws[$folder][$uid]);
             }
-            $this->messages[$target][$new] = new MessageSummary($new, $message->fromName, $message->fromEmail, $message->subject, $message->preview, $message->date, $message->seen, $message->flagged, $message->attachment);
+            $this->messages[$target][$new] = new MessageSummary($new, $message->fromName, $message->fromEmail, $message->subject, $message->preview, $message->date, $message->seen, $message->flagged, $message->attachment, $message->size, $message->to, $message->cc);
         }
     }
 
