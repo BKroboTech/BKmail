@@ -339,17 +339,29 @@ final class AuthFlowTest extends TestCase
         self::assertSame(200, $home->status());
         self::assertCount($calls + 1, $this->tester->calls);
         self::assertSame(self::PASSWORD, end($this->tester->calls)['password']);
-        self::assertSame(AuditLog::LOGIN_REMEMBERED, $this->events()[1]);
+        self::assertSame(AuditLog::LOGIN_REMEMBERED, $this->events()[2]);
 
-        // The token was replaced; the old one is worthless, the expiry stays.
+        // The token was replaced; the old one is worthless, the 30 days start over.
         $second = $this->jar->cookies['__Host-bkm_remember'] ?? '';
         self::assertNotSame($first, $second);
         self::assertSame(1, $this->rows('remember_tokens'));
-        self::assertSame($row['expires_at'], $this->db()->scalar('SELECT expires_at FROM bkmt_remember_tokens'));
+        self::assertSame(Clock::sql(Clock::now() + 30 * 86400), $this->db()->scalar('SELECT expires_at FROM bkmt_remember_tokens'));
+        self::assertSame([AuditLog::DEVICE_ADDED, AuditLog::LOGIN_OK, AuditLog::LOGIN_REMEMBERED], $this->events());
         $this->reopenBrowser();
         $this->jar->cookies['__Host-bkm_remember'] = $first;
         self::assertSame('/login', $this->send('GET', '/')->header('Location'));
         self::assertArrayNotHasKey('__Host-bkm_remember', $this->jar->cookies);
+    }
+
+    public function testTrustedDeviceStaysWhileItIsUsed(): void
+    {
+        $this->signIn(self::PASSWORD, true);
+        foreach ([20, 20, 20] as $days) {
+            Clock::advance($days * 86400);
+            $this->reopenBrowser();
+            self::assertSame(200, $this->send('GET', '/')->status());
+        }
+        self::assertSame(1, $this->rows('remember_tokens'));
     }
 
     public function testRememberedDeviceExpiresAfterThirtyDays(): void

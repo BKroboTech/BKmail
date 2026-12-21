@@ -20,8 +20,8 @@ use App\Setup\MailSettings;
  *
  * Remembered devices: the cookie holds a random 32-byte token; the database holds
  * its SHA-256 hash and the mail password encrypted with a key derived from the
- * token and the application key. The token is replaced on every use; the device
- * stays remembered for at most 30 days from sign-in.
+ * token and the application key. The token is replaced on every use and the
+ * device stays trusted for 30 days after its last use.
  *
  * @phpstan-type Result array{status: 'ok'|'missing'|'invalid'|'locked'|'unavailable'|'limit', retry: int}
  * @phpstan-import-type Server from MailServerTester
@@ -238,7 +238,7 @@ final class Authenticator
         }
 
         $this->startSession($request, $email, $password, (int) $row['id']);
-        $this->remember($request, $email, $password, $expires, (int) $row['id']);
+        $this->remember($request, $email, $password, Clock::now() + self::REMEMBER_DAYS * 86400, (int) $row['id']);
         $this->audit()->record(AuditLog::LOGIN_REMEMBERED, $email, $request);
 
         return $email;
@@ -247,12 +247,12 @@ final class Authenticator
     /**
      * Remembered devices of a mailbox, most recently used first (SPEC §8.6).
      *
-     * @return list<array{id: int, label: ?string, used: int, current: bool}>
+     * @return list<array{id: int, label: ?string, name: ?string, used: int, added: int, expires: int, current: bool}>
      */
     public function devices(string $email): array
     {
         $rows = $this->db()->all(
-            'SELECT id, device_label, last_used_at FROM ' . $this->db()->table('remember_tokens')
+            'SELECT id, device_label, name, last_used_at, created_at, expires_at FROM ' . $this->db()->table('remember_tokens')
             . ' WHERE email = ? AND expires_at > ? ORDER BY last_used_at DESC, id DESC',
             [$email, Clock::sql()]
         );
@@ -260,7 +260,10 @@ final class Authenticator
         return array_map(static fn (array $row): array => [
             'id' => (int) $row['id'],
             'label' => is_string($row['device_label']) ? $row['device_label'] : null,
+            'name' => is_string($row['name']) && $row['name'] !== '' ? $row['name'] : null,
             'used' => is_string($row['last_used_at']) ? (int) strtotime($row['last_used_at'] . ' UTC') : 0,
+            'added' => is_string($row['created_at']) ? (int) strtotime($row['created_at'] . ' UTC') : 0,
+            'expires' => is_string($row['expires_at']) ? (int) strtotime($row['expires_at'] . ' UTC') : 0,
             'current' => (int) $row['id'] === SessionManager::device(),
         ], $rows);
     }
@@ -274,6 +277,19 @@ final class Authenticator
         }
         $this->db()->execute("DELETE FROM {$table} WHERE id = ? AND email = ?", [$id, $email]);
         $this->audit()->record(AuditLog::DEVICE_REMOVED, $email, $request);
+
+        return true;
+    }
+
+    /** Gives a trusted device a name of the owner's choosing; an empty name goes back to the browser label. */
+    public function renameDevice(string $email, int $id, string $name): bool
+    {
+        $name = mb_substr(trim((string) preg_replace('/[\\x00-\\x1F\\x7F]+/u', ' ', $name)), 0, 60);
+        $table = $this->db()->table('remember_tokens');
+        if ($this->db()->first("SELECT id FROM {$table} WHERE id = ? AND email = ?", [$id, $email]) === null) {
+            return false;
+        }
+        $this->db()->execute("UPDATE {$table} SET name = ? WHERE id = ? AND email = ?", [$name === '' ? null : $name, $id, $email]);
 
         return true;
     }
@@ -327,8 +343,8 @@ final class Authenticator
         $table = $this->db()->table('remember_tokens');
         if ($id !== null) {
             $this->db()->execute(
-                "UPDATE {$table} SET token_hash = ?, secret = ?, last_used_at = ? WHERE id = ?",
-                [$hash, $secret, Clock::sql($now), $id]
+                "UPDATE {$table} SET token_hash = ?, secret = ?, last_used_at = ?, expires_at = ? WHERE id = ?",
+                [$hash, $secret, Clock::sql($now), Clock::sql($expires), $id]
             );
         } else {
             $this->db()->execute(
@@ -340,6 +356,7 @@ final class Authenticator
         if ($id !== null) {
             return $id;
         }
+        $this->audit()->record(AuditLog::DEVICE_ADDED, $email, $request);
 
         return (int) ($this->db()->first("SELECT id FROM {$table} WHERE token_hash = ?", [$hash])['id'] ?? 0);
     }

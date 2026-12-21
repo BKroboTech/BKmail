@@ -68,6 +68,7 @@ return static function (Router $r): void {
     $r->post('/settings/images', [SettingsController::class, 'removeImageSender']);
     $r->get('/settings/security', [SettingsController::class, 'security']);
     $r->post('/settings/devices', [SettingsController::class, 'removeDevice']);
+    $r->post('/settings/devices/rename', [SettingsController::class, 'renameDevice']);
     $r->post('/settings/sessions', [SettingsController::class, 'closeSessions']);
     $r->get('/settings/notifications', [NotificationController::class, 'index']);
     $r->post('/settings/notifications/background', [NotificationController::class, 'background']);
