@@ -7,6 +7,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.7.2] - 2026-12-22
+
+İkon yenilemesi.
+
+### Düzeltildi
+- Manifest'teki ikon adreslerine sürüm eklendi (`?v=2`); kurulu uygulamalar (Windows, Android) yeni ikonu hemen algılar. iPhone Ana Ekran ikonu bir kez kaldırılıp yeniden eklenmelidir.
+
 ## [1.7.1] - 2026-12-22
 
 Küçük görsel düzeltme.
