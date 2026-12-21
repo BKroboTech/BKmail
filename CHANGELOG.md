@@ -7,6 +7,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.7.1] - 2026-12-22
+
+Küçük görsel düzeltme.
+
+### Değiştirildi
+- Uygulama ikonlarındaki **BKmail** yazısı BKtiroid ikonundaki ölçü ve hizaya getirildi (yazı boyu, alt çizgi, ortalama); 512, 192, maskable ve Apple ikonları.
+
 ## [1.7.0] - 2026-12-22
 
 Güvenilir cihazlar.
