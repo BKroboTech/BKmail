@@ -116,8 +116,12 @@ final class SettingsController
         $when = static fn (int $time): string => DateFormat::long($time) . ' ' . DateFormat::clock($time);
         $devices = array_map(static fn (array $d): array => [
             'id' => $d['id'],
-            'name' => DeviceLabel::of($d['label']),
+            'name' => $d['name'] ?? DeviceLabel::of($d['label']),
+            'browser' => DeviceLabel::of($d['label']),
+            'custom' => $d['name'] ?? '',
             'when' => $d['used'] > 0 ? $when($d['used']) : '',
+            'added' => $d['added'] > 0 ? $when($d['added']) : '',
+            'until' => $d['expires'] > 0 ? $when($d['expires']) : '',
             'current' => $d['current'],
         ], App::auth()->devices($email));
         $events = array_map(static function (array $row) use ($when, $now): array {
@@ -125,7 +129,7 @@ final class SettingsController
 
             return [
                 'event' => (string) $row['event'],
-                'ok' => in_array($row['event'], [AuditLog::LOGIN_OK, AuditLog::LOGIN_REMEMBERED], true),
+                'ok' => in_array($row['event'], [AuditLog::LOGIN_OK, AuditLog::LOGIN_REMEMBERED, AuditLog::DEVICE_ADDED], true),
                 'device' => DeviceLabel::of(is_string($row['user_agent']) ? $row['user_agent'] : null),
                 'ip' => (string) $row['ip'],
                 'when' => $when($time),
@@ -139,6 +143,15 @@ final class SettingsController
     {
         if (App::auth()->removeDevice($request, self::email($request), (int) $request->input('id', '0'))) {
             Session::flash(self::FLASH, 'device');
+        }
+
+        return Response::redirect('/settings/security');
+    }
+
+    public function renameDevice(Request $request): Response
+    {
+        if (App::auth()->renameDevice(self::email($request), (int) $request->input('id', '0'), (string) $request->input('name', ''))) {
+            Session::flash(self::FLASH, 'device_renamed');
         }
 
         return Response::redirect('/settings/security');

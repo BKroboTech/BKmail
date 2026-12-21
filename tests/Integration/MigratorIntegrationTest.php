@@ -48,7 +48,7 @@ final class MigratorIntegrationTest extends TestCase
     public function testCreatesPrefixedTablesAndIsIdempotent(): void
     {
         $migrator = new Migrator($this->db(), Paths::migrations());
-        self::assertSame(['001_init', '002_remember_secret', '003_session_settings', '004_background', '005_rules', '006_templates', '007_power'], $migrator->migrate());
+        self::assertSame(['001_init', '002_remember_secret', '003_session_settings', '004_background', '005_rules', '006_templates', '007_power', '008_device_name'], $migrator->migrate());
         self::assertSame([
             'bkmt_audit_log', 'bkmt_autoreply', 'bkmt_autoreply_log', 'bkmt_contacts', 'bkmt_labels', 'bkmt_login_attempts', 'bkmt_outbox', 'bkmt_push_accounts', 'bkmt_push_subscriptions',
             'bkmt_remember_tokens', 'bkmt_rule_state', 'bkmt_rules', 'bkmt_schema_migrations', 'bkmt_settings', 'bkmt_snooze', 'bkmt_templates', 'bkmt_user_prefs',
@@ -56,7 +56,7 @@ final class MigratorIntegrationTest extends TestCase
 
         self::assertSame([], $migrator->migrate());
         self::assertSame([], $migrator->pending());
-        self::assertSame(['001_init', '002_remember_secret', '003_session_settings', '004_background', '005_rules', '006_templates', '007_power'], $migrator->applied());
+        self::assertSame(['001_init', '002_remember_secret', '003_session_settings', '004_background', '005_rules', '006_templates', '007_power', '008_device_name'], $migrator->applied());
     }
 
     public function testRememberTokensHaveASecretColumn(): void
@@ -86,7 +86,7 @@ final class MigratorIntegrationTest extends TestCase
     {
         SchemaUpdater::ensureCurrent($this->db());
         self::assertContains('bkmt_settings', $this->tables());
-        self::assertSame('007_power', trim((string) file_get_contents(Paths::storage('cache/schema.version'))));
+        self::assertSame('008_device_name', trim((string) file_get_contents(Paths::storage('cache/schema.version'))));
 
         // With the marker in place the database is not touched again.
         SchemaUpdater::ensureCurrent(static function (): Database {

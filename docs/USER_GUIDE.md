@@ -3,7 +3,7 @@
 [English](USER_GUIDE.en.md) · [Deutsch](USER_GUIDE.de.md)
 
 ## Giriş
-Mail adresin ve mail şifrenle girersin. **Oturumu açık tut** bu cihazı 30 gün hatırlar; ortak bilgisayarda işaretleme. Üst üste hatalı denemelerde giriş bir süre kilitlenir.
+Mail adresin ve mail şifrenle girersin. **Güvenilir cihaz** kutusunu işaretlersen bu cihazda oturum süresi dolunca şifre sorulmaz; kullandıkça süre uzar, 30 gün hiç girmezsen cihaz düşer. Ortak bilgisayarda işaretleme. Cihazları Ayarlar → Açık oturumlar bölümünde görür, adlandırır ve istediğin an kaldırırsın. Üst üste hatalı denemelerde giriş bir süre kilitlenir.
 
 ## Telefona ekleme
 - **iPhone:** BKmail'i Safari'de aç → Paylaş → **Ana Ekrana Ekle**.

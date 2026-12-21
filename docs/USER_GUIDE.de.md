@@ -3,7 +3,7 @@
 [Türkçe](USER_GUIDE.md) · [English](USER_GUIDE.en.md)
 
 ## Anmelden
-Verwenden Sie Ihre Mailadresse und Ihr Mailpasswort. **Auf diesem Gerät angemeldet bleiben** merkt sich das Gerät 30 Tage; lassen Sie es an einem gemeinsam genutzten Computer aus. Mehrere falsche Versuche sperren die Anmeldung für eine Weile.
+Verwenden Sie Ihre Mailadresse und Ihr Mailpasswort. Mit **Vertrauenswürdiges Gerät** wird nach Ablauf der Sitzung kein Passwort mehr verlangt; jede Nutzung verlängert, ein 30 Tage ungenutztes Gerät fällt heraus. Lassen Sie es an einem gemeinsam genutzten Computer aus. Geräte sehen, benennen und entfernen Sie unter Einstellungen → Sitzungen. Mehrere falsche Versuche sperren die Anmeldung für eine Weile.
 
 ## Zum Smartphone hinzufügen
 - **iPhone:** BKmail in Safari öffnen → Teilen → **Zum Home-Bildschirm**.

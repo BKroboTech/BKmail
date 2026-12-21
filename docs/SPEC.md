@@ -145,9 +145,9 @@ BKmail/                          (repo kökü = sunucuda alt alanın klasörü, 
 
 ### Oturum kuralları
 - Hareketsizlik zaman aşımı: **30 dakika** (ayarlardan 15/30/60; ayar v0.8.0 ile gelir). Zaman aşımı `audit_log`'a `session_timeout` olarak yazılır.
-- "Bu cihazda oturumu açık tut" seçeneği: en fazla **30 gün**, cihaz başına ayrı token (veritabanında hash'li), ayarlardan "tüm oturumları kapat".
+- "Güvenilir cihaz: bu cihazda oturumu açık tut" seçeneği (varsayılan kapalı): son kullanımdan itibaren **30 gün**, cihaz başına ayrı token (veritabanında hash'li), ayarlardan "tüm oturumları kapat".
   - Çerez (`__Host-bkm_remember`) yalnızca rastgele 32 baytlık token'ı taşır. Veritabanında token'ın SHA-256 özeti ve mail şifresinin, token + uygulama ana anahtarından türetilen anahtarla şifrelenmiş hâli (`secret`) durur. Şifre ancak çerez, veritabanı ve `config.php` birlikte ele geçirilirse çözülebilir; cihazda şifre saklanmaz.
-  - Her kullanımda token yenilenir (eskisi geçersiz olur); süre ilk girişten itibaren 30 gündür, uzamaz. Oturum geri yüklenirken şifre mail sunucusunda yeniden doğrulanır; şifre değişmişse cihaz unutulur.
+  - Her kullanımda token yenilenir (eskisi geçersiz olur); süre her kullanımda yeniden 30 gün olur (kayan süre); 30 gün hiç kullanılmayan cihaz düşer. Oturum geri yüklenirken şifre mail sunucusunda yeniden doğrulanır; şifre değişmişse cihaz unutulur.
   - Varsayılan: kutu işaretsiz (ortak cihazlar için güvenli seçim).
 - Çıkışta oturum ve anahtar çerezi silinir.
 - Kullanıcı ayarları (imza, tema, dil, sayfa boyutu…) veritabanında **e-posta adresine bağlı** tutulur.
@@ -190,7 +190,7 @@ Tablo öneki kurulumda seçilir (varsayılan `bkm_`). Tüm tablolar `utf8mb4`.
 - `bkm_settings` — uygulama geneli ayarlar (anahtar/değer)
 - `bkm_user_prefs` — `email`, `lang`, `theme` (auto/light/dark), `signature_html`, `page_size`, `show_images_senders` (JSON), `session_timeout`, `session_epoch` (003), `created_at`, `updated_at`
 - `bkm_login_attempts` — `ip`, `email`, `attempted_at`, `success`
-- `bkm_remember_tokens` — `email`, `token_hash`, `secret` (002), `device_label`, `expires_at`, `last_used_at`
+- `bkm_remember_tokens` — `email`, `token_hash`, `secret` (002), `device_label`, `name` (008), `expires_at`, `last_used_at`
 - `bkm_audit_log` — `email`, `event`, `ip`, `user_agent`, `created_at`
 - `bkm_schema_migrations` — uygulanmış migration'lar
 - **v1.1:** `bkm_push_subscriptions` — `email`, `endpoint`, `p256dh`, `auth`, `device_label`, `created_at`, `last_ok_at`
@@ -199,7 +199,7 @@ Tablo öneki kurulumda seçilir (varsayılan `bkm_`). Tüm tablolar `utf8mb4`.
 Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'lar otomatik uygulanır.
 
 - Dosya adı `NNN_ad.sql` (ör. `001_init.sql`); tablo adları `{prefix}` yer tutucusuyla yazılır (`{prefix}settings`), Migrator kurulumda seçilen önekle değiştirir.
-- `001_init.sql` yukarıdaki v1.0 tablolarının tamamını oluşturur; `002_remember_secret.sql` (v0.2.0) `remember_tokens.secret` sütununu ekler; `003_session_settings.sql` (v0.8.0) `user_prefs.session_timeout` ve `user_prefs.session_epoch` sütunlarını ekler; v1.1 tabloları `004_push.sql` ile gelir. Sonraki şema değişiklikleri her zaman yeni bir dosyadır, eski dosya değiştirilmez.
+- `001_init.sql` yukarıdaki v1.0 tablolarının tamamını oluşturur; `002_remember_secret.sql` (v0.2.0) `remember_tokens.secret` sütununu ekler; `003_session_settings.sql` (v0.8.0) `user_prefs.session_timeout` ve `user_prefs.session_epoch` sütunlarını ekler; v1.1 tabloları `004_push.sql` ile gelir; `008_device_name.sql` (v1.7.0) `remember_tokens.name` sütununu ekler. Sonraki şema değişiklikleri her zaman yeni bir dosyadır, eski dosya değiştirilmez.
 - Güncellemede bekleyen migration'lar ilk istekte uygulanır; `storage/cache/schema.version` işaretçisi sayesinde normal istekte yalnızca klasör listelenir.
 
 ---
@@ -400,6 +400,15 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 
 ---
 
+## 9G. Güvenilir cihazlar (v1.7.0)
+
+- Giriş kutusu "Güvenilir cihaz: bu cihazda oturumu açık tut"; altında "yalnızca sana ait cihazlarda aç" notu. Varsayılan kapalı.
+- İşaretlenmemiş girişte boşta kalma süresi dolunca şifre yeniden istenir. İşaretli (güvenilir) cihazda şifre sorulmaz; süre son kullanımdan itibaren 30 gündür ve her kullanımda yenilenir.
+- Ayarlar → Açık oturumlar → **Güvenilir cihazlar**: ad (kullanıcının verdiği ad ya da tarayıcı/sistem), eklenme, son kullanım, kullanılmazsa düşme zamanı; *Adı değiştir* (en çok 60 karakter) ve *Kaldır*. Kaldırılan cihazın açık oturumu sonraki isteğinde kapanır; *Tüm oturumları kapat* hepsini düşürür.
+- Yeni güvenilir cihaz eklenince `device_added` olayı "Son girişler"e yazılır. Mail uyarısı yoktur.
+
+---
+
 ## 10. Tasarım dili
 
 **BKtiroid ile birebir aynı tema.** Renkler, yazı tipi, köşe yuvarlaklıkları ve gölgeler BKtiroid'in `public/assets/css/tokens.css` dosyasından alınır; BKmail'in `tokens.css` dosyası bunun kopyası olarak başlar. Açık ve koyu tema var: varsayılan "sistem temasını izle", kullanıcı ayarlardan sabitleyebilir (`<html data-theme="light|dark">`).
@@ -520,6 +529,7 @@ SemVer, **v0.0.0'dan başlar**. Sürüm tek yerde: kökteki `VERSION` dosyası (
 | **v1.4.0** | Arşivle, spam bildir ve göndericiyi engelle, ekli/okunmamış/yıldızlı süzgeçler, hazır cevap şablonları (Bölüm 9D). |
 | **v1.5.0** | Konuşma görünümü, zamanlanmış gönderim, otomatik yanıt, etiketler, kişi defteri, ek önizleme/toplu ek indirme, sonra hatırlat, takvim daveti (.ics) özeti (Bölüm 9E). |
 | **v1.6.0** | Çoklu hesap: oturuma hesap ekle, hesaplar arasında geç (Bölüm 9F). |
+| **v1.7.0** | Güvenilir cihazlar: kayan 30 gün, cihaza ad verme, son girişlerde yeni cihaz kaydı (Bölüm 9G). |
 
 
 Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılmaz.
