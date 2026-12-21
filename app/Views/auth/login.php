@@ -46,6 +46,7 @@
     <input type="checkbox" name="remember" value="1"<?= $remember ? ' checked' : '' ?>>
     <?= e(t('login.remember')) ?>
   </label>
+  <p class="auth-card__hint"><?= e(t('login.remember_hint')) ?></p>
 
   <button class="btn btn--primary btn--block btn--lg" type="submit" data-login-submit data-busy="<?= e(t('login.busy')) ?>"<?= $retry > 0 ? ' disabled' : '' ?>>
     <span data-label><?= e(t('login.submit')) ?></span>

@@ -217,6 +217,33 @@ final class SettingsTest extends TestCase
         self::assertSame('/login', $this->sendAs($other, 'GET', '/settings')->header('Location'));
     }
 
+    public function testTrustedDeviceCanBeNamed(): void
+    {
+        $this->jar = $this->signIn(true);
+        self::assertNotNull($this->db);
+        $id = (int) ($this->db->first('SELECT id FROM bkmt_remember_tokens')['id'] ?? 0);
+
+        $this->send('POST', '/settings/devices/rename', ['id' => (string) $id, 'name' => "  Is bilgisayari\x01 "]);
+        self::assertSame('Is bilgisayari', $this->db->scalar('SELECT name FROM bkmt_remember_tokens'));
+        self::assertStringContainsString('Is bilgisayari', $this->send('GET', '/settings/security')->body());
+
+        $this->send('POST', '/settings/devices/rename', ['id' => (string) $id, 'name' => '']);
+        self::assertNull($this->db->scalar('SELECT name FROM bkmt_remember_tokens'));
+    }
+
+    public function testDeviceOfAnotherMailboxCannotBeRenamed(): void
+    {
+        self::assertNotNull($this->db);
+        $this->db->execute(
+            'INSERT INTO bkmt_remember_tokens (email, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?)',
+            ['ali@ornek.com', str_repeat('b', 64), Clock::sql(Clock::now() + 3600), Clock::sql()]
+        );
+        $id = (int) ($this->db->first('SELECT id FROM bkmt_remember_tokens')['id'] ?? 0);
+
+        $this->send('POST', '/settings/devices/rename', ['id' => (string) $id, 'name' => 'Ele gecirildi']);
+        self::assertNull($this->db->scalar('SELECT name FROM bkmt_remember_tokens'));
+    }
+
     public function testDeviceOfAnotherMailboxCannotBeRemoved(): void
     {
         self::assertNotNull($this->db);

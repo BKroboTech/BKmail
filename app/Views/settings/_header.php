@@ -9,5 +9,5 @@
   </div>
 </header>
 <?php if ($saved !== null): ?>
-  <p class="toast" role="status" data-toast><?= e(t($saved === 'device' ? 'settings.device_removed' : 'settings.saved')) ?></p>
+  <p class="toast" role="status" data-toast><?= e(t(match ($saved) { 'device' => 'settings.device_removed', 'device_renamed' => 'settings.device_renamed', default => 'settings.saved' })) ?></p>
 <?php endif; ?>

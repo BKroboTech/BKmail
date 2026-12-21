@@ -21,9 +21,10 @@ final class AuditLog
     public const LOGOUT = 'logout';
     public const TIMEOUT = 'session_timeout';
     public const SETTINGS_CHANGED = 'settings_changed';
+    public const DEVICE_ADDED = 'device_added';
     public const DEVICE_REMOVED = 'device_removed';
     public const SESSIONS_CLOSED = 'sessions_closed';
-    public const SIGN_INS = [self::LOGIN_OK, self::LOGIN_REMEMBERED, self::LOGIN_FAILED, self::LOGIN_LOCKED];
+    public const SIGN_INS = [self::LOGIN_OK, self::LOGIN_REMEMBERED, self::DEVICE_ADDED, self::LOGIN_FAILED, self::LOGIN_LOCKED];
 
     public function __construct(private Database $db)
     {
