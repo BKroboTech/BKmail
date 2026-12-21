@@ -70,6 +70,7 @@ Tags are always **annotated**: `git tag -a vX.Y.Z -m "vX.Y.Z - summary"`.
 - [ ] Summary and manual test steps shared with the maintainer, **approval received**.
 - [ ] `develop` → `main` (`--no-ff`), annotated tag, push.
 - [ ] CI built the release: package (`.zip`) and `.sha256` attached.
+- [ ] Only this release is left on GitHub Releases (older ones deleted, tags kept).
 - [ ] Merged `feature/*` branch deleted.
 
 ## Release notes template
@@ -114,6 +115,35 @@ Every repo looks the same on its GitHub home page.
 - **The website field stays empty** (no personal domain).
 - License (MIT) and visibility come from GitHub's own fields; they must agree with the README badges.
 - Review description and topics on every MAJOR release and when features change; update with `gh repo edit`.
+
+## Only the latest release
+
+The GitHub **Releases** page shows **only the latest version**. When a new version is published, older releases are deleted
+(`gh release delete vX.Y.Z --yes`). **Tags and git history stay**; never use `--cleanup-tag`.
+This is the last step of the release checklist.
+
+## README closing sections (identical in every project)
+
+Every README ends with these three sections. Headings are trilingual and identical in the TR, EN and DE READMEs:
+
+1. `## İletişim / Contact / Kontakt`: a 2-column table without a header; rows: 🐞 Bugs and ideas → GitHub Issues,
+   🔐 Security → `SECURITY.md`, ✉️ Everything else → the official e-mail address. Below it a one-line trilingual notice
+   that fits the project (e.g. "never share passwords, mail content or private links").
+2. `## Geliştirici / Developer`: `Bahadır KONDUR · <official e-mail>`, then the BKroboTech logo (`<docroot>/assets/brand/bkrobotech-logo.png`,
+   `width="64"`) and `by BKroboTech`.
+3. `## Lisans / License`: `[MIT](LICENSE) © <year> Bahadır KONDUR / BKroboTech.` (third-party licenses on the same line).
+
+## App icon (identical in every project)
+
+Source: the BKtiroid icon. The wordmark is drawn **as paths**, one typeface and one weight: **Poppins ExtraBold**.
+
+- 512×512 canvas, rounded square (`rx=112`), background `#0B72B9`. Symbol on top, wordmark below.
+- Wordmark: `BK` orange `#F7821B`, the rest white `#FFFFFF`. Size **87** (cap height ≈ 61 px), baseline **y = 478**, **centered** horizontally (x = 256).
+- Maskable: the same group scaled with `translate(256 256) scale(0.8) translate(-256 -256)`, background a full square without corners.
+- The 192 and 180 (apple-touch) icons are scaled versions of the same drawing; the text is not resized separately.
+- The favicon (`favicon.svg`) has no text, only the symbol.
+- Path generation: `path_for(text, ttf, x, baseline, size)` in `scripts/dev-icons/glyphs.py`.
+- When the icon changes, bump the `?v=N` on the manifest icon URLs; on iPhone remove the home-screen icon and add it again.
 
 ## Privacy
 

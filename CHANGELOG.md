@@ -7,6 +7,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.7.3] - 2026-12-22
+
+### Değiştirildi
+- Uygulama ikonlarındaki yazı BKtiroid ile birebir aynı yapıldı: tek yazı tipi ve kalınlık (Poppins ExtraBold, yol olarak), aynı boyut, taban çizgisi ve ortalama. Manifest ikon adresleri `?v=3`.
+- README'lerin sonu ortak standarda getirildi: üç dilli İletişim tablosu, Geliştirici (BKroboTech logosu), Lisans.
+- `docs/GIT_WORKFLOW*`: «yalnızca son release», README alt bölümleri ve uygulama ikonu standartları eklendi.
+
 ## [1.7.2] - 2026-12-22
 
 İkon yenilemesi.
