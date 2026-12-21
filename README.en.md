@@ -64,14 +64,26 @@ No SSH, Composer, Node.js or cron job needed.
 - Remote images (tracking pixels) stay blocked until you allow them.
 - No CDN, analytics or tracking; fonts and libraries are local.
 
-## Contact
+## İletişim / Contact / Kontakt
 
-Questions and ideas: [GitHub Issues](https://github.com/BKroboTech/BKmail/issues) or [info@bahadirkondur.com](mailto:info@bahadirkondur.com). Security reports: see [SECURITY.md](SECURITY.md).
+| | |
+|---|---|
+| 🐞 Hata ve öneri · Bugs and ideas · Fehler und Ideen | [GitHub Issues](https://github.com/BKroboTech/BKmail/issues) |
+| 🔐 Güvenlik açığı · Security · Sicherheit | [SECURITY.md](SECURITY.md) |
+| ✉️ Diğer her şey · Everything else · Alles andere | [info@bahadirkondur.com](mailto:info@bahadirkondur.com) |
 
-## Author
+Lütfen hiçbir mesajda parola, mail içeriği veya özel bağlantı paylaşmayın.
+Please never share passwords, mail content or private links. · Bitte keine Passwörter, Mail-Inhalte oder privaten Links senden.
 
-Bahadır KONDUR · *by BKroboTech*
+## Geliştirici / Developer
 
-## License
+Bahadır KONDUR · [info@bahadirkondur.com](mailto:info@bahadirkondur.com)
 
-[MIT](LICENSE) © Bahadır KONDUR / BKroboTech. Poppins font: [OFL](public_html/assets/fonts/poppins/OFL.txt).
+<p>
+  <img src="public_html/assets/brand/bkrobotech-logo.png" alt="BKroboTech" width="64">
+  <br><em>by BKroboTech</em>
+</p>
+
+## Lisans / License
+
+[MIT](LICENSE) © 2026 Bahadır KONDUR / BKroboTech. Poppins: [OFL](public_html/assets/fonts/poppins/OFL.txt).

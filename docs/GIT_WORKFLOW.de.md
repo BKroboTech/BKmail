@@ -70,6 +70,7 @@ Tags sind immer **annotiert**: `git tag -a vX.Y.Z -m "vX.Y.Z - Zusammenfassung"`
 - [ ] Zusammenfassung und manuelle Testschritte dem Entwickler vorgelegt, **Freigabe erhalten**.
 - [ ] `develop` → `main` (`--no-ff`), annotierter Tag, Push.
 - [ ] Die CI hat das Release gebaut: Paket (`.zip`) und `.sha256` angehängt.
+- [ ] Auf GitHub Releases ist nur noch dieses Release (ältere gelöscht, Tags bleiben).
 - [ ] Gemergter `feature/*`-Zweig gelöscht.
 
 ## Vorlage für Versionshinweise
@@ -114,6 +115,35 @@ Jedes Repo sieht auf der GitHub-Startseite gleich aus.
 - **Das Website-Feld bleibt leer** (keine private Domain).
 - Lizenz (MIT) und Sichtbarkeit kommen aus GitHubs eigenen Feldern und müssen zu den README-Abzeichen passen.
 - Beschreibung und Themen bei jedem MAJOR-Release und bei Funktionsänderungen prüfen; mit `gh repo edit` aktualisieren.
+
+## Nur das neueste Release
+
+Auf der GitHub-Seite **Releases** steht **nur die neueste Version**. Wird eine neue Version veröffentlicht, werden ältere Releases gelöscht
+(`gh release delete vX.Y.Z --yes`). **Tags und Git-Verlauf bleiben**; `--cleanup-tag` wird nie verwendet.
+Das ist der letzte Schritt der Release-Checkliste.
+
+## Abschluss der README (in jedem Projekt gleich)
+
+Jede README endet mit diesen drei Abschnitten. Die Überschriften sind dreisprachig und in der TR-, EN- und DE-README identisch:
+
+1. `## İletişim / Contact / Kontakt`: zweispaltige Tabelle ohne Kopfzeile; Zeilen: 🐞 Fehler und Ideen → GitHub Issues,
+   🔐 Sicherheit → `SECURITY.md`, ✉️ Alles andere → offizielle E-Mail-Adresse. Darunter ein dreisprachiger Einzeiler,
+   der zum Projekt passt (z. B. „keine Passwörter, Mail-Inhalte oder privaten Links senden“).
+2. `## Geliştirici / Developer`: `Bahadır KONDUR · <offizielle E-Mail>`, darunter das BKroboTech-Logo (`<docroot>/assets/brand/bkrobotech-logo.png`,
+   `width="64"`) und `by BKroboTech`.
+3. `## Lisans / License`: `[MIT](LICENSE) © <Jahr> Bahadır KONDUR / BKroboTech.` (Drittlizenzen in derselben Zeile).
+
+## App-Symbol (in jedem Projekt gleich)
+
+Vorlage: das BKtiroid-Symbol. Der Schriftzug wird **als Pfade** gezeichnet, eine Schriftart, eine Stärke: **Poppins ExtraBold**.
+
+- Fläche 512×512, abgerundetes Quadrat (`rx=112`), Hintergrund `#0B72B9`. Symbol oben, Schriftzug unten.
+- Schriftzug: `BK` orange `#F7821B`, der Rest weiß `#FFFFFF`. Größe **87** (Versalhöhe ≈ 61 px), Grundlinie **y = 478**, horizontal **zentriert** (x = 256).
+- Maskable: dieselbe Gruppe mit `translate(256 256) scale(0.8) translate(-256 -256)` verkleinert, Hintergrund ein vollflächiges Quadrat ohne Ecken.
+- Die Symbole 192 und 180 (apple-touch) sind skalierte Fassungen derselben Zeichnung; der Text wird nicht gesondert angepasst.
+- Das Favicon (`favicon.svg`) hat keinen Text, nur das Symbol.
+- Pfaderzeugung: `path_for(Text, ttf, x, Grundlinie, Größe)` in `scripts/dev-icons/glyphs.py`.
+- Ändert sich das Symbol, wird das `?v=N` an den Manifest-Symbol-URLs erhöht; auf dem iPhone das Home-Bildschirm-Symbol entfernen und neu hinzufügen.
 
 ## Datenschutz
 

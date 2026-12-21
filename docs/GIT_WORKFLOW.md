@@ -70,6 +70,7 @@ Tag her zaman **açıklamalı** olur: `git tag -a vX.Y.Z -m "vX.Y.Z - özet"`.
 - [ ] Geliştirici özeti ve elle test adımları paylaşıldı, **onay alındı**.
 - [ ] `develop` → `main` (`--no-ff`), açıklamalı tag, push.
 - [ ] CI release'i üretti: paket (`.zip`) ve `.sha256` ekli.
+- [ ] GitHub Releases'te yalnızca bu sürüm kaldı (eskiler silindi, tag'ler duruyor).
 - [ ] Birleşen `feature/*` dalı silindi.
 
 ## Release notu şablonu
@@ -114,6 +115,35 @@ Her repo GitHub ana sayfasında aynı düzende görünür.
 - **Website alanı boş kalır** (kişisel alan adı yazılmaz).
 - Lisans (MIT) ve görünürlük GitHub'ın kendi alanlarından görünür; README'deki rozetlerle çelişmemelidir.
 - Açıklama ve konular her ana sürümde (MAJOR) ve özellik değişince gözden geçirilir; `gh repo edit` ile güncellenir.
+
+## Yalnızca son release
+
+GitHub **Releases** sayfasında yalnızca **en son sürüm** durur. Yeni sürüm yayınlanınca eski release'ler silinir
+(`gh release delete vX.Y.Z --yes`). **Tag'ler ve git geçmişi silinmez**; `--cleanup-tag` kullanılmaz.
+Sürüm kontrol listesinin son adımı budur.
+
+## README alt bölümleri (tüm projelerde aynı)
+
+README'nin sonu her projede şu üç bölümle biter, başlıklar üç dillidir ve TR/EN/DE README'lerin üçünde de aynıdır:
+
+1. `## İletişim / Contact / Kontakt`: başlıksız 2 sütunlu tablo; satırlar: 🐞 Hata ve öneri → GitHub Issues,
+   🔐 Güvenlik açığı → `SECURITY.md`, ✉️ Diğer her şey → resmî e-posta adresi. Altında projeye uygun tek satırlık
+   üç dilli uyarı (ör. "parola, mail içeriği veya özel bağlantı paylaşmayın").
+2. `## Geliştirici / Developer`: `Bahadır KONDUR · <resmî e-posta>`, altında BKroboTech logosu (`<docroot>/assets/brand/bkrobotech-logo.png`,
+   `width="64"`) ve `by BKroboTech`.
+3. `## Lisans / License`: `[MIT](LICENSE) © <yıl> Bahadır KONDUR / BKroboTech.` (varsa üçüncü taraf lisansı aynı satıra).
+
+## Uygulama ikonu (tüm projelerde aynı)
+
+Kaynak: BKtiroid ikonu. Yazı **yol (path) olarak** çizilir, tek yazı tipi ve tek kalınlıkla: **Poppins ExtraBold**.
+
+- Tuval 512×512, yuvarlatılmış kare (`rx=112`), zemin `#0B72B9`. Simge üstte, yazı altta.
+- Yazı: `BK` turuncu `#F7821B`, geri kalanı beyaz `#FFFFFF`. Boyut **87** (büyük harf yüksekliği ≈ 61 px), taban çizgisi **y = 478**, yatayda **ortalı** (x = 256).
+- Maskable: aynı grup `translate(256 256) scale(0.8) translate(-256 -256)` ile küçültülür, zemin köşesiz tam kare.
+- 192 ve 180 (apple-touch) simgeleri aynı çizimin ölçeklenmiş halidir; yazı ayrıca yeniden boyutlandırılmaz.
+- Favicon (`favicon.svg`) yazısızdır, yalnızca simge.
+- Yol üretimi: `scripts/dev-icons/glyphs.py` içindeki `path_for(metin, ttf, x, taban, boyut)`.
+- İkon değişince manifest'teki ikon adreslerinin `?v=N` değeri artırılır; iPhone'da ana ekran simgesi silinip yeniden eklenir.
 
 ## Gizlilik
 
