@@ -25,7 +25,7 @@ final class PwaTest extends TestCase
         self::assertSame('standalone', $manifest['display']);
         self::assertSame('/', $manifest['start_url']);
         foreach ($manifest['icons'] as $icon) {
-            self::assertFileExists(Paths::root('public_html' . $icon['src']));
+            self::assertFileExists(Paths::root('public_html' . strtok($icon['src'], '?')));
         }
         self::assertContains('maskable', array_column($manifest['icons'], 'purpose'));
     }
