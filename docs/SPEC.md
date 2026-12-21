@@ -313,7 +313,7 @@ Migration'lar sırayla ve idempotent çalışır; güncellemede yeni migration'l
 - Service worker: uygulama kabuğunu (CSS, JS, ikon, font) önbellekler; **mail içeriğini önbelleğe almaz** (gizlilik). Çevrimdışıyken "Bağlantı yok" ekranı.
 
 - **v0.9.0 ayrıntıları:**
-  - İkonlar `public_html/assets/icons/` altında, logodan üretilir: `favicon.svg`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`. Manifest: `start_url` ve `scope` `/`, `theme_color` ve `background_color` açık temanın zemini.
+  - İkonlar `public_html/assets/icons/` altında, logodan üretilir: `favicon.svg`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`; yazı BKtiroid ile aynı (Poppins ExtraBold, boyut 87, taban 478, ortalı; ayrıntı `docs/GIT_WORKFLOW.md`). Manifest: `start_url` ve `scope` `/`, `theme_color` ve `background_color` açık temanın zemini.
   - `sw.js` sürüm numarasıyla kaydedilir (`/sw.js?v=<VERSION>`); yeni sürümde eski önbellek silinir. Önbelleğe yalnızca `/assets/` altındaki dosyalar ve giriş gerektirmeyen `/offline` sayfası girer. Diğer her istek (sayfalar, mail gövdesi, ekler, JSON) doğrudan ağa gider ve saklanmaz; sayfa isteği ağa ulaşamazsa `/offline` gösterilir.
 
 ### 8.8 Klavye kısayolları (masaüstü)
