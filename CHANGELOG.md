@@ -7,6 +7,18 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.7.0] - 2026-12-22
+
+Güvenilir cihazlar.
+
+### Değiştirildi
+- "Beni hatırla" artık **Güvenilir cihaz**: süre her kullanımda yeniden 30 gün olur (kayan süre); 30 gün hiç kullanılmayan cihaz düşer. Kutu yine varsayılan kapalı; girişte uyarı notu eklendi.
+- Ayarlar → Açık oturumlar'daki liste **Güvenilir cihazlar** oldu: eklenme, son kullanım ve düşme zamanı görünür.
+
+### Eklendi
+- Güvenilir cihaza ad verme (`008_device_name.sql`).
+- Yeni güvenilir cihaz eklenince "Son girişler"e kayıt düşer.
+
 ## [1.6.2] - 2026-12-20
 
 Küçük iyileştirme.
