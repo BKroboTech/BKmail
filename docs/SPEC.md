@@ -409,6 +409,21 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 
 ---
 
+## 9H. Üst çubuk ve sayfa hizası (v1.8.0 — geliştirici talebi, Aralık 2026)
+
+Örnek BKtiroid'dir. Veritabanı, yeni rota ve alt menü değişmez.
+
+**Ortak üst çubuk** (768 px altı; Gelen kutusu, Yıldızlı, Klasörler):
+- 1. satır: solda uygulama simgesi (44 px) ve başlık (18 px; sığmazsa alt satıra iner, kelime ortadan bölünmez); sağda dil seçici ve tema grubu.
+- 2. satır: solda tarih ve varsa yeni mail sayısı (Klasörler'de mail adresi); sağda yenile ve yazılı "Ayarlar" düğmesi (`/settings`). Klasörler'de yenile yerine "Düzenle" durur.
+- Dil seçici: TR / EN / DE açılır listesi; 40 px, 2 px `--line` çerçeve, 12 px köşe, `--surface` zemin, 13 px kalın. Seçilince `?lang=` ile kaydedilir (`user_prefs.lang`), aynı sayfada kalınır.
+- Tema grubu: Otomatik (monitör), Açık (güneş), Koyu (ay); `--line` zemin, 12 px köşe, 3 px iç boşluk; düğmeler 34×34 px, 9 px köşe, 18 px simge; seçili `--primary` / `--on-primary`. Sayfa yenilenmeden değişir, `POST /theme` ile arka planda kaydedilir.
+- Ayarlar düğmesi: hap biçimi, en az 36 px, `--surface`, gölgeli, 13 px.
+- JavaScript kapalıyken formlar normal gönderilir; `aria-label`, `title`, `aria-pressed`, klavye odağı zorunlu.
+- Ayarlar sayfasındaki dil ve tema seçenekleri kalır. Alt ayar sayfaları, klasör içi liste, mail okuma, yazma ve arama kendi başlığını ve geri düğmesini korur.
+
+**Sayfa başlangıcı** (768 px altı): `calc(var(--space-5) + var(--space-2) + env(safe-area-inset-top))`; `.shell` (56 → 28 px) ve `.container` (20 → 28 px). `.auth` ve 768 px üstü değişmez.
+
 ## 10. Tasarım dili
 
 **BKtiroid ile birebir aynı tema.** Renkler, yazı tipi, köşe yuvarlaklıkları ve gölgeler BKtiroid'in `public/assets/css/tokens.css` dosyasından alınır; BKmail'in `tokens.css` dosyası bunun kopyası olarak başlar. Açık ve koyu tema var: varsayılan "sistem temasını izle", kullanıcı ayarlardan sabitleyebilir (`<html data-theme="light|dark">`).
@@ -530,6 +545,7 @@ SemVer, **v0.0.0'dan başlar**. Sürüm tek yerde: kökteki `VERSION` dosyası (
 | **v1.5.0** | Konuşma görünümü, zamanlanmış gönderim, otomatik yanıt, etiketler, kişi defteri, ek önizleme/toplu ek indirme, sonra hatırlat, takvim daveti (.ics) özeti (Bölüm 9E). |
 | **v1.6.0** | Çoklu hesap: oturuma hesap ekle, hesaplar arasında geç (Bölüm 9F). |
 | **v1.7.0** | Güvenilir cihazlar: kayan 30 gün, cihaza ad verme, son girişlerde yeni cihaz kaydı (Bölüm 9G). |
+| **v1.8.0** | Ortak telefon üst çubuğu ve sayfa hizası (Bölüm 9H). |
 
 
 Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılmaz.
