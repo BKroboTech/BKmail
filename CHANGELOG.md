@@ -7,6 +7,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.10.1] - 2026-12-22
+
+### Düzeltildi
+- 1024px üstündeki sol sütunda **Takvim** bağlantısı, klasör listesi yüklenince kayboluyordu.
+
 ## [1.10.0] - 2026-12-22
 
 ### Eklendi
