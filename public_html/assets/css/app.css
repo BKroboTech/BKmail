@@ -299,6 +299,42 @@ p { margin: 0 0 var(--space-3); }
 .topbar__settings { padding: 0 var(--space-3); }
 @media (max-width: 767px) { .app-header.app-header--wide { display: none; } }
 @media (min-width: 768px) { .topbar--tabs { display: none; } }
+/* Settings leaves the bottom menu; between phone and sidebar widths the header carries it. */
+.app-header__settings { display: none; }
+@media (min-width: 768px) and (max-width: 1023px) { .app-header__settings { display: flex; } }
+
+/* ---------- Calendar (SPEC 9I) ---------- */
+.cal { padding: var(--space-3); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.cal__head { display: flex; align-items: center; }
+.cal__month { flex: 1; min-width: 0; margin: 0 0 0 var(--space-1); font-size: var(--fs-15); font-weight: var(--fw-black); }
+.cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.cal__dow { padding: var(--space-1) 0; font-size: var(--fs-12); font-weight: var(--fw-semibold); color: var(--muted); }
+.cal__day { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: var(--tap-min); border: 2px solid transparent; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: var(--fs-14); }
+.cal__day--out { color: var(--muted); }
+.cal__day--today { background: var(--accent); color: var(--on-accent); font-weight: var(--fw-black); }
+.cal__day[aria-current="date"] { border-color: var(--primary); }
+.cal__dots { display: flex; gap: 3px; height: 8px; }
+.cal-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--label-ink); background: var(--label-1); }
+.cal-dot--2 { background: var(--label-2); }
+.cal-dot--3 { background: var(--label-3); }
+.cal-dot--4 { background: var(--label-4); }
+.cal-dot--5 { background: var(--label-5); }
+.cal-dot--6 { background: var(--label-6); }
+.cal__none { padding: 0 var(--space-5) var(--space-3); }
+.cal-events { margin: 0; padding: 0; list-style: none; }
+.cal-event { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap-min); padding: var(--space-2) var(--space-5); color: var(--ink); text-decoration: none; }
+.cal-event__time { flex: none; min-width: 48px; font-size: var(--fs-13); font-weight: var(--fw-bold); }
+.cal-event__text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.cal-event__title { font-weight: var(--fw-semibold); }
+.cal-event__meta { font-size: var(--fs-12); color: var(--muted); }
+.cal-form .field { margin: 0; min-width: 0; }
+.cal-form .input { width: 100%; min-width: 0; }
+.cal-form .btn--block { margin: 0; }
+.cal-form__pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-2); }
+.cal-form:has([name="all_day"]:checked) .cal-form__time { visibility: hidden; }
+.cal-steps { margin: 0; padding-left: var(--space-5); font-size: var(--fs-14); }
+.cal-uri { overflow-wrap: anywhere; user-select: all; }
+.event-card__add { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 
 .app-header { display: flex; align-items: center; gap: 14px; }
 .app-header .logo { flex: none; }

@@ -7,6 +7,18 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.9.0] - 2026-12-22
+
+### Eklendi
+- Takvim ekranı: ay görünümü, günün etkinlikleri, ekleme, düzenleme ve onaylı silme; tekrarlayan etkinlikler salt okunur (SPEC 9I).
+- Google Takvim ile iki yönlü eşitleme (OAuth; yalnızca takvim listesi ve etkinlik izinleri). Ayarlar → Takvim hesapları: takvim seçimi, "Şimdi eşitle", son eşitleme, "Bağlantıyı kes".
+- Maildeki davet kartında "Takvime ekle".
+- Kurulum rehberi: `docs/GOOGLE_CALENDAR.md` (TR/EN/DE).
+
+### Değiştirildi
+- Alt menü: Gelen / Klasörler / + / Yıldızlı / Takvim. Ayarlar üst çubuktan açılır. Sol sütuna Takvim bağlantısı eklendi.
+- Yeni veritabanı tabloları (`009_calendar`); mevcut tablolar değişmedi.
+
 ## [1.8.0] - 2026-12-22
 
 ### Eklendi

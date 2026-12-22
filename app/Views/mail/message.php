@@ -20,6 +20,7 @@ use App\Controllers\MessageController;
 /** @var list<array{folder: \App\Models\Folder, summary: \App\Models\MessageSummary}> $thread */
 /** @var array{title: string, start: int, end: int|null, allDay: bool, location: string, organizer: string}|null $event */
 /** @var bool $zip */
+/** @var array<int, array<string, mixed>> $calendars writable calendars for an invitation */
 /** @var array<int, array{id: int, name: string, color: int}> $labels */
 /** @var list<int> $snoozeDelays */
 $from = $message->from;
@@ -170,6 +171,21 @@ $action = static function (string $name, string $back, string $label, string $ic
     <p class="event-card__line"><?= e(\App\Core\DateFormat::long($event['start'])) ?><?php if (!$event['allDay']): ?> <?= e(\App\Core\DateFormat::clock($event['start'])) ?><?php if ($event['end'] !== null): ?> – <?= e(\App\Core\DateFormat::clock($event['end'])) ?><?php endif; ?><?php else: ?> · <?= e(t('reader.event_allday')) ?><?php endif; ?></p>
     <?php if ($event['location'] !== ''): ?><p class="event-card__line"><?= e(t('reader.event_where', ['place' => $event['location']])) ?></p><?php endif; ?>
     <?php if ($event['organizer'] !== ''): ?><p class="event-card__line"><?= e(t('reader.event_who', ['name' => $event['organizer']])) ?></p><?php endif; ?>
+    <?php if ($calendars !== []): ?>
+      <form class="event-card__add" method="post" action="/calendar/invite">
+        <?= csrf_field() ?>
+        <input type="hidden" name="folder" value="<?= e($folder->path) ?>">
+        <input type="hidden" name="uid" value="<?= e($message->uid) ?>">
+        <?php if (count($calendars) > 1): ?>
+          <select class="input" name="calendar" aria-label="<?= e(t('calendar.field.calendar')) ?>">
+            <?php foreach ($calendars as $calendarId => $calendar): ?><option value="<?= e($calendarId) ?>"><?= e($calendar['name']) ?></option><?php endforeach; ?>
+          </select>
+        <?php else: ?>
+          <input type="hidden" name="calendar" value="<?= e(array_key_first($calendars)) ?>">
+        <?php endif; ?>
+        <button class="btn btn--primary" type="submit"><?= e(t('calendar.add_invite')) ?></button>
+      </form>
+    <?php endif; ?>
   </section>
 <?php endif; ?>
 

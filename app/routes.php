@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Controllers\AccountController;
 use App\Controllers\AuthController;
+use App\Controllers\CalendarAccountController;
+use App\Controllers\CalendarController;
 use App\Controllers\ComposeController;
 use App\Controllers\CronController;
 use App\Controllers\FolderController;
@@ -101,4 +103,17 @@ return static function (Router $r): void {
     $r->get('/settings/autoreply', [AutoReplyController::class, 'index']);
     $r->post('/settings/autoreply', [AutoReplyController::class, 'save']);
     $r->get('/settings/about', [SettingsController::class, 'about']);
+    $r->get('/calendar', [CalendarController::class, 'index']);
+    $r->get('/calendar/event', [CalendarController::class, 'form']);
+    $r->post('/calendar/save', [CalendarController::class, 'save']);
+    $r->get('/calendar/delete', [CalendarController::class, 'confirmDelete']);
+    $r->post('/calendar/delete', [CalendarController::class, 'delete']);
+    $r->post('/calendar/invite', [CalendarController::class, 'invite']);
+    $r->get('/settings/calendar', [CalendarAccountController::class, 'index']);
+    $r->post('/settings/calendar/client', [CalendarAccountController::class, 'client']);
+    $r->get('/settings/calendar/connect', [CalendarAccountController::class, 'connect']);
+    $r->get('/calendar/google/finish', [CalendarAccountController::class, 'finish']);
+    $r->post('/settings/calendar/calendars', [CalendarAccountController::class, 'calendars']);
+    $r->post('/settings/calendar/sync', [CalendarAccountController::class, 'sync']);
+    $r->post('/settings/calendar/disconnect', [CalendarAccountController::class, 'disconnect']);
 };

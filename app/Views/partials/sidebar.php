@@ -15,6 +15,7 @@ $account = (string) \App\Core\App::auth()->user(\App\Core\App::request());
       <li class="sidebar__item"><a class="sidebar__link" href="/"><?= icon('inbox', 20) ?><span class="sidebar__name"><?= e(t('nav.inbox')) ?></span></a></li>
       <li class="sidebar__item"><a class="sidebar__link" href="/starred"><?= icon('star', 20) ?><span class="sidebar__name"><?= e(t('nav.starred')) ?></span></a></li>
       <li class="sidebar__item"><a class="sidebar__link" href="/folders"><?= icon('folder', 20) ?><span class="sidebar__name"><?= e(t('nav.folders')) ?></span></a></li>
+      <li class="sidebar__item"><a class="sidebar__link" href="/calendar"><?= icon('calendar', 20) ?><span class="sidebar__name"><?= e(t('nav.calendar')) ?></span></a></li>
     </ul>
   </nav>
   <div class="sidebar__account">

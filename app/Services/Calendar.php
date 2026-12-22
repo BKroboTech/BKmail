@@ -8,14 +8,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 
 /**
- * Reads the first event of an invitation (.ics, text/calendar) for display only (SPEC §9E).
+ * Reads the first event of an invitation (.ics, text/calendar), for the card and "add to calendar" (SPEC §9E, §9I).
  * Nothing in the file is followed or executed; text is cut to a safe length.
  */
 final class Calendar
 {
     private const MAX_BYTES = 200_000;
 
-    /** @return array{title: string, start: int, end: int|null, allDay: bool, location: string, organizer: string}|null */
+    /** @return array{title: string, start: int, end: int|null, allDay: bool, location: string, organizer: string, uid: string, rrule: string, zone: string}|null */
     public static function parse(string $ics): ?array
     {
         if ($ics === '' || strlen($ics) > self::MAX_BYTES || stripos($ics, 'BEGIN:VEVENT') === false) {
@@ -70,6 +70,9 @@ final class Calendar
             'allDay' => $start['allDay'],
             'location' => self::text($props['LOCATION']['value'] ?? '', 200),
             'organizer' => self::text($who, 120),
+            'uid' => self::text($props['UID']['value'] ?? '', 250),
+            'rrule' => preg_match('/^[A-Z0-9=;,+\-]{1,300}$/i', trim($props['RRULE']['value'] ?? '')) === 1 ? trim($props['RRULE']['value']) : '',
+            'zone' => in_array($props['DTSTART']['params']['TZID'] ?? '', timezone_identifiers_list(), true) ? $props['DTSTART']['params']['TZID'] : 'UTC',
         ];
     }
 

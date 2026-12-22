@@ -87,6 +87,7 @@ final class MessageController extends MailController
                 'notice' => self::notice(),
                 'thread' => $this->thread($folder, $message),
                 'event' => $this->event($message),
+                'calendars' => CalendarController::writable(new \App\Services\CalendarStore(App::db()), (string) App::auth()->user($request)),
                 'labels' => (new LabelStore(App::db()))->all((string) App::auth()->user($request)),
                 'snoozeDelays' => Snooze::DELAYS,
                 'zip' => class_exists(\ZipArchive::class) && count($message->attachments) > 1,

@@ -30,6 +30,7 @@ if ($tab !== 'folders') {
     <p class="app-header__sub"><?= e($today) ?><?php if ($inboxUnread > 0 && $tab === 'inbox'): ?> · <b class="app-header__new"><?= e(t('inbox.new_count', ['count' => $inboxUnread])) ?></b><?php endif; ?></p>
   </div>
   <a class="icon-btn" href="<?= e($listUrl) ?>" aria-label="<?= e(t('inbox.refresh')) ?>" title="<?= e(t('inbox.refresh')) ?>" data-refresh><?= icon('refresh', 22) ?></a>
+  <a class="icon-btn app-header__settings" href="/settings" aria-label="<?= e(t('nav.settings')) ?>" title="<?= e(t('nav.settings')) ?>"><?= icon('settings', 22) ?></a>
 </header>
 
 <form class="search-form search-form--inline" method="get" action="/search" role="search">
