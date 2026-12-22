@@ -11,7 +11,15 @@
 /** @var int $outbox */
 $heading = $tab === 'starred' ? t('nav.starred') : $folder->label();
 ?>
-<header class="app-header">
+<?php
+if ($tab !== 'folders') {
+    $topTitle = $heading;
+    $topSub = e($today) . ($inboxUnread > 0 && $tab === 'inbox' ? ' · <b class="app-header__new">' . e(t('inbox.new_count', ['count' => $inboxUnread])) . '</b>' : '');
+    $topAction = '<a class="topbar__refresh" href="' . e($listUrl) . '" aria-label="' . e(t('inbox.refresh')) . '" title="' . e(t('inbox.refresh')) . '" data-refresh>' . icon('refresh', 18) . '</a>';
+    require __DIR__ . '/../partials/topbar.php';
+}
+?>
+<header class="app-header<?= $tab === 'folders' ? '' : ' app-header--wide' ?>">
   <?php if ($folder->role === 'inbox' && $tab === 'inbox'): ?>
     <?php $logoSize = 56; require __DIR__ . '/../partials/logo.php'; ?>
   <?php elseif ($tab === 'folders'): ?>

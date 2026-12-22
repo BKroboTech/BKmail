@@ -10,6 +10,7 @@ Verwenden Sie Ihre Mailadresse und Ihr Mailpasswort. Mit **Vertrauenswürdiges G
 - **Android:** in Chrome öffnen → Menü → **App installieren**.
 
 ## Nachrichten
+- Auf dem Smartphone finden Sie oben in Posteingang, Markiert und Ordner die Sprache (TR/EN/DE), das Design (Automatisch, Hell, Dunkel), Aktualisieren und die Schaltfläche **Einstellungen**.
 - Die orange Karte zeigt die Zahl ungelesener Nachrichten; Sie können Ungelesenes auflisten oder alles als gelesen markieren.
 - Tippen Sie auf **Auswählen**, um mehrere Nachrichten zu bearbeiten. Auf dem Smartphone können Sie auch eine Zeile wischen.
 - Gelöschte Nachrichten landen im Papierkorb. Das Löschen aus dem Papierkorb ist endgültig und fragt vorher nach.

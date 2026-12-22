@@ -7,6 +7,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.8.0] - 2026-12-22
+
+### Eklendi
+- Telefonda Gelen kutusu, Yıldızlı ve Klasörler için BKtiroid düzeninde ortak üst çubuk: dil seçici, Otomatik/Açık/Koyu tema düğmeleri, yenile (Klasörler'de Düzenle) ve "Ayarlar" düğmesi (SPEC 9H).
+
+### Değiştirildi
+- Telefonda tüm sayfalar aynı yükseklikten başlar (güvenli alan + 28 px).
+
 ## [1.7.4] - 2026-12-22
 
 ### Değiştirildi
