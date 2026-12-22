@@ -24,11 +24,11 @@
 
 <p align="center">
   <img src="docs/screenshots/inbox.png" alt="Gelen kutusu, açık tema" width="200">
-  <img src="docs/screenshots/message.png" alt="Mail okuma, açık tema" width="200">
+  <img src="docs/screenshots/calendar.png" alt="Takvim, açık tema" width="200">
   <img src="docs/screenshots/inbox-dark.png" alt="Gelen kutusu, koyu tema" width="200">
-  <img src="docs/screenshots/message-dark.png" alt="Mail okuma, koyu tema" width="200">
+  <img src="docs/screenshots/calendar-dark.png" alt="Takvim, koyu tema" width="200">
 </p>
-<p align="center"><sub>Ekran görüntülerindeki kişiler ve mailler tamamen uydurma örnek veridir.</sub></p>
+<p align="center"><sub>Ekran görüntülerindeki kişiler, mailler ve etkinlikler tamamen uydurma örnek veridir.</sub></p>
 
 ---
 
@@ -49,6 +49,7 @@ Reklam yok, abonelik yok, üyelik yok: **mailleriniz kendi posta sunucunuzda kal
 
 ### Size ne kazandırır?
 - 📱 **Telefonda gerçek uygulama hissi.** Ana ekrana eklenir, tam ekran açılır, çevrimdışı sayfası vardır.
+- 📅 **Takvim cebinizde.** iPhone (iCloud) ve Google takviminizle iki yönlü eşitlenir; maildeki daveti tek dokunuşla ekleyin.
 - 🔔 **Yeni mail bildirimi.** İsterseniz uygulama kapalıyken de haber verir (iPhone'da ana ekrana eklenmesi gerekir).
 - ↩️ **Gönderdiğiniz maili geri çekebilirsiniz.** Gönderme 5 saniye içinde geri alınır; zamanlanmış mailler Giden kutusunda 5 dakikaya kadar bekler.
 - 🔎 **Hızlı arama, otomatik taslak.** Yazdığınız kaybolmaz.
@@ -94,7 +95,7 @@ BKmail açık kaynaklı bir yazılımdır ve olduğu gibi sunulur (MIT). Posta s
 ### Sık sorulanlar
 **Maillerim nerede durur?** Kendi posta sunucunuzda. BKmail onları IMAP ile okur, kopyasını tutmaz.
 
-**Gmail / Outlook hesabımı ekleyebilir miyim?** Hayır. BKmail, kurulumda tanımladığınız tek posta sunucusu ve alan adları içindir.
+**Gmail / Outlook hesabımı ekleyebilir miyim?** Posta için hayır (yalnızca takvim için Google ve iCloud bağlanabilir). BKmail, kurulumda tanımladığınız tek posta sunucusu ve alan adları içindir.
 
 **Birden fazla kişi kullanabilir mi?** Evet. İzin verilen alan adındaki her posta kutusu kendi adresi ve şifresiyle girer.
 
@@ -123,6 +124,7 @@ No ads, no subscription, no sign-up: **your mail stays on your own mail server, 
 
 ### What do you get?
 - 📱 **A real app feel on your phone.** Add it to the home screen, it opens full screen and has an offline page.
+- 📅 **Your calendar with you.** Two-way sync with your iPhone (iCloud) and Google calendars; add an invitation from a mail with one tap.
 - 🔔 **New-mail notifications.** Even when the app is closed, if you allow it (on iPhone it must be on the home screen).
 - ↩️ **Take back what you sent.** 5-second undo; scheduled mail waits in the Outbox for up to 5 minutes.
 - 🔎 **Fast search, auto-saved drafts.** What you type is never lost.
@@ -168,7 +170,7 @@ Do not neglect to back up important correspondence. BKmail does not replace a ho
 ### FAQ
 **Where does my mail live?** On your own mail server. BKmail reads it over IMAP and keeps no copy.
 
-**Can I add my Gmail / Outlook account?** No. BKmail works with the one mail server and the domains you set during installation.
+**Can I add my Gmail / Outlook account?** Not for mail (only Google and iCloud calendars can be connected). BKmail works with the one mail server and the domains you set during installation.
 
 **Can several people use it?** Yes. Every mailbox on an allowed domain signs in with its own address and password.
 
@@ -197,6 +199,7 @@ Ihres Handys wie eine App läuft. Keine Werbung, kein Abo, keine Registrierung: 
 
 ### Was bringt es Ihnen?
 - 📱 **Echtes App-Gefühl am Handy.** Zum Home-Bildschirm hinzufügen, startet im Vollbild, mit Offline-Seite.
+- 📅 **Ihr Kalender dabei.** Synchronisiert in beide Richtungen mit iPhone (iCloud) und Google; Einladungen aus Mails mit einem Tipp übernehmen.
 - 🔔 **Benachrichtigung bei neuer Mail.** Auf Wunsch auch bei geschlossener App (auf dem iPhone muss sie auf dem Home-Bildschirm liegen).
 - ↩️ **Gesendetes zurückholen.** 5 Sekunden Rückgängig-Frist; geplante Mails warten im Postausgang bis zu 5 Minuten.
 - 🔎 **Schnelle Suche, automatisch gespeicherte Entwürfe.** Nichts geht verloren.
@@ -242,7 +245,7 @@ Sichern Sie wichtige Korrespondenz regelmäßig. BKmail ersetzt keinen Hosting- 
 ### Häufige Fragen
 **Wo liegen meine Mails?** Auf Ihrem eigenen Mailserver. BKmail liest sie per IMAP und behält keine Kopie.
 
-**Kann ich mein Gmail- / Outlook-Konto hinzufügen?** Nein. BKmail arbeitet mit dem einen Mailserver und den Domains, die Sie bei der Installation festlegen.
+**Kann ich mein Gmail- / Outlook-Konto hinzufügen?** Nicht für Mail (nur Google- und iCloud-Kalender lassen sich verbinden). BKmail arbeitet mit dem einen Mailserver und den Domains, die Sie bei der Installation festlegen.
 
 **Können mehrere Personen es nutzen?** Ja. Jedes Postfach einer erlaubten Domain meldet sich mit eigener Adresse und eigenem Passwort an.
 
