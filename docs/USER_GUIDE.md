@@ -30,7 +30,7 @@ Mail adresin ve mail şifrenle girersin. **Güvenilir cihaz** kutusunu işaretle
 Listenin üstündeki kutuya yaz. Arama posta sunucunda yapılır.
 
 ## Takvim
-Alttaki **Takvim** sekmesi (bilgisayarda sol sütun) ayı gösterir; güne dokununca etkinlikleri listelenir. Etkinlik ekleyebilir, düzenleyebilir, onaylayarak silebilirsin; tekrarlayan etkinlikler yalnızca okunur. Maildeki davet kartındaki **Takvime ekle** daveti bir kez ekler. Google Takvim’i bağlamak için: **[Google Takvim kurulumu](GOOGLE_CALENDAR.md)**. Ayarlar, üstteki **Ayarlar** düğmesinden açılır.
+Alttaki **Takvim** sekmesi (bilgisayarda sol sütun) ayı gösterir; güne dokununca etkinlikleri listelenir. Etkinlik ekleyebilir, düzenleyebilir, onaylayarak silebilirsin; tekrarlayan etkinlikler yalnızca okunur. Maildeki davet kartındaki **Takvime ekle** daveti bir kez ekler. iCloud (iPhone) takvimi için: **[iCloud Takvim kurulumu](ICLOUD_CALENDAR.md)**. Google Takvim’i bağlamak için: **[Google Takvim kurulumu](GOOGLE_CALENDAR.md)**. Ayarlar, üstteki **Ayarlar** düğmesinden açılır.
 
 ## Ayarlar
 Tema, dil, sayfa başına mail, oturum zaman aşımı, imza, resim izinleri. **Açık oturumlar** ekranında hatırlanan cihazları kaldırabilir, **Tüm oturumları kapat** ile her yerden çıkabilir ve son girişlere bakabilirsin.

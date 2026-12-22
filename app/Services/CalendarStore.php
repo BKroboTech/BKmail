@@ -34,10 +34,111 @@ final class CalendarStore
         ];
     }
 
-    /** @return list<string> mailboxes with a working Google connection */
+    /** Collection URLs are iCloud calendars, everything else is Google's id. */
+    public static function isICloud(string $calendarId): bool
+    {
+        return str_starts_with($calendarId, 'https://');
+    }
+
+    /** @return array{apple_id: string, needs_reconnect: bool, last_sync: int}|null */
+    public function icloud(string $email): ?array
+    {
+        $row = $this->db->first('SELECT * FROM ' . $this->db->table('icloud_accounts') . ' WHERE email = ?', [$email]);
+
+        return $row === null ? null : [
+            'apple_id' => Crypto::decrypt((string) $row['apple_id'], self::key()) ?? '',
+            'needs_reconnect' => (int) $row['needs_reconnect'] === 1,
+            'last_sync' => (int) $row['last_sync'],
+        ];
+    }
+
+    public function icloudClient(string $email): ICloudCalendar
+    {
+        $row = $this->db->first('SELECT * FROM ' . $this->db->table('icloud_accounts') . ' WHERE email = ? AND needs_reconnect = 0', [$email]);
+        $appleId = $row === null ? null : Crypto::decrypt((string) $row['apple_id'], self::key());
+        $password = $row === null ? null : Crypto::decrypt((string) $row['password'], self::key());
+        if ($appleId === null || $password === null) {
+            throw new CalendarException(CalendarException::AUTH);
+        }
+
+        return new ICloudCalendar($appleId, $password, $this, $email);
+    }
+
+    public function saveICloud(string $email, string $appleId, string $password): void
+    {
+        $this->db->execute(
+            'INSERT INTO ' . $this->db->table('icloud_accounts') . ' (email, apple_id, password) VALUES (?, ?, ?)'
+            . ' ON DUPLICATE KEY UPDATE apple_id = VALUES(apple_id), password = VALUES(password), needs_reconnect = 0',
+            [$email, self::seal($appleId), self::seal($password)]
+        );
+    }
+
+    public function icloudNeedsReconnect(string $email): void
+    {
+        $this->db->execute('UPDATE ' . $this->db->table('icloud_accounts') . ' SET needs_reconnect = 1 WHERE email = ?', [$email]);
+    }
+
+    public function icloudSynced(string $email): void
+    {
+        $this->db->execute('UPDATE ' . $this->db->table('icloud_accounts') . ' SET last_sync = ? WHERE email = ?', [Clock::now(), $email]);
+    }
+
+    public function disconnectICloud(string $email): void
+    {
+        $this->forget($email, true);
+        $this->db->execute('DELETE FROM ' . $this->db->table('icloud_accounts') . ' WHERE email = ?', [$email]);
+    }
+
+    /** Whether writing to and reading this calendar works at the moment. */
+    public function usable(string $email, string $calendarId): bool
+    {
+        $account = self::isICloud($calendarId) ? $this->icloud($email) : $this->account($email);
+
+        return $account !== null && !$account['needs_reconnect'] && ($account['connected'] ?? true);
+    }
+
+    public function calendarId(string $email, string $providerId): int
+    {
+        $row = $this->db->first('SELECT id FROM ' . $this->db->table('calendars') . ' WHERE email = ? AND google_id = ?', [$email, $providerId]);
+
+        return (int) ($row['id'] ?? 0);
+    }
+
+    public function saveObject(string $email, int $calendarId, string $eventId, string $href, string $etag, string $ics): void
+    {
+        $this->db->execute(
+            'INSERT INTO ' . $this->db->table('cal_objects') . ' (email, calendar_id, event_id, href, etag, ics) VALUES (?, ?, ?, ?, ?, ?)'
+            . ' ON DUPLICATE KEY UPDATE href = VALUES(href), etag = VALUES(etag), ics = VALUES(ics)',
+            [$email, $calendarId, $eventId, $href, $etag, $ics]
+        );
+    }
+
+    /** @return array{href: string, etag: string, ics: string}|null */
+    public function object(string $email, int $calendarId, string $eventId): ?array
+    {
+        $row = $this->db->first('SELECT href, etag, ics FROM ' . $this->db->table('cal_objects') . ' WHERE email = ? AND calendar_id = ? AND event_id = ?', [$email, $calendarId, $eventId]);
+
+        return $row === null ? null : ['href' => (string) $row['href'], 'etag' => (string) $row['etag'], 'ics' => (string) $row['ics']];
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function objects(string $email, int $calendarId): array
+    {
+        return $this->db->all('SELECT event_id, etag, ics FROM ' . $this->db->table('cal_objects') . ' WHERE email = ? AND calendar_id = ?', [$email, $calendarId]);
+    }
+
+    public function removeObject(string $email, int $calendarId, string $eventId): void
+    {
+        $this->db->execute('DELETE FROM ' . $this->db->table('cal_objects') . ' WHERE email = ? AND calendar_id = ? AND event_id = ?', [$email, $calendarId, $eventId]);
+    }
+
+    /** @return list<string> mailboxes with a working connection */
     public function connected(): array
     {
-        $rows = $this->db->all('SELECT email FROM ' . $this->db->table('cal_accounts') . ' WHERE refresh_token IS NOT NULL AND needs_reconnect = 0 ORDER BY last_sync');
+        $rows = $this->db->all(
+            'SELECT email FROM ' . $this->db->table('cal_accounts') . ' WHERE refresh_token IS NOT NULL AND needs_reconnect = 0'
+            . ' UNION SELECT email FROM ' . $this->db->table('icloud_accounts') . ' WHERE needs_reconnect = 0'
+        );
 
         return array_map(static fn (array $r): string => (string) $r['email'], $rows);
     }
@@ -87,8 +188,21 @@ final class CalendarStore
     /** Removes the local copy and the access data only; nothing at Google is touched. */
     public function disconnect(string $email): void
     {
-        foreach (['cal_events', 'calendars', 'cal_accounts'] as $table) {
-            $this->db->execute('DELETE FROM ' . $this->db->table($table) . ' WHERE email = ?', [$email]);
+        $this->forget($email, false);
+        $this->db->execute('DELETE FROM ' . $this->db->table('cal_accounts') . ' WHERE email = ?', [$email]);
+    }
+
+    private function forget(string $email, bool $icloud): void
+    {
+        $table = $this->db->table('calendars');
+        foreach ($this->db->all("SELECT id, google_id FROM {$table} WHERE email = ?", [$email]) as $row) {
+            if (self::isICloud((string) $row['google_id']) !== $icloud) {
+                continue;
+            }
+            foreach (['cal_events', 'cal_objects'] as $data) {
+                $this->db->execute('DELETE FROM ' . $this->db->table($data) . ' WHERE email = ? AND calendar_id = ?', [$email, $row['id']]);
+            }
+            $this->db->execute("DELETE FROM {$table} WHERE email = ? AND id = ?", [$email, $row['id']]);
         }
     }
 
@@ -116,10 +230,13 @@ final class CalendarStore
         }
         $table = $this->db->table('calendars');
         $known = [];
+        $icloud = self::isICloud((string) ($list[0]['id'] ?? ''));
         foreach ($this->db->all("SELECT id, google_id FROM {$table} WHERE email = ?", [$email]) as $row) {
             $known[(string) $row['google_id']] = (int) $row['id'];
+            if (self::isICloud((string) $row['google_id']) === $icloud) {
+                $this->db->execute("UPDATE {$table} SET missing = 1 WHERE id = ?", [$row['id']]);
+            }
         }
-        $this->db->execute("UPDATE {$table} SET missing = 1 WHERE email = ?", [$email]);
         foreach ($list as $item) {
             $id = (string) ($item['id'] ?? '');
             if ($id === '') {

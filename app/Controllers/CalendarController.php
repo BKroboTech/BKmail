@@ -16,7 +16,10 @@ use App\Models\Message;
 use App\Services\Calendar;
 use App\Services\CalendarStore;
 use App\Services\CalendarSync;
-use App\Services\GoogleException;
+use App\Services\GoogleCalendar;
+use App\Services\ICalendar;
+use App\Services\ICloudCalendar;
+use App\Services\CalendarException;
 use App\Services\MailStoreException;
 use DateTimeImmutable;
 
@@ -47,26 +50,31 @@ final class CalendarController extends MailController
         $last = $first->modify('last day of this month');
         $to = $last->modify('+' . (7 - (int) $last->format('N')) . ' days');
 
-        $account = $store->account($email);
+        $google = $store->account($email);
+        $icloud = $store->icloud($email);
+        $google = $google !== null && $google['connected'] ? $google : null;
         $problem = null;
-        if ($account !== null && $account['connected'] && !$account['needs_reconnect']) {
+        if ($google !== null || $icloud !== null) {
             $sync = new CalendarSync(App::db());
+            $stale = static fn (?array $a): bool => $a !== null && !$a['needs_reconnect'] && $a['last_sync'] < Clock::now() - self::SYNC_AFTER;
             try {
-                if ($request->query('refresh') === '1' || $account['last_sync'] < Clock::now() - self::SYNC_AFTER) {
+                if ($request->query('refresh') === '1' || $stale($google) || $stale($icloud)) {
                     $sync->run($email);
                 }
                 $sync->expand($email, $from->format('Y-m-d'), $to->format('Y-m-d'));
-            } catch (GoogleException $e) {
+            } catch (CalendarException $e) {
                 Logger::warning('Calendar sync failed', ['mailbox' => Logger::maskEmail($email), 'kind' => $e->kind]);
                 $problem = 'offline';
             }
-            $account = $store->account($email);
         }
+        $google = $store->account($email);
+        $icloud = $store->icloud($email);
 
         return Response::html(View::render('calendar/index', [
             'title' => t('calendar.title'),
             'tab' => 'calendar',
-            'account' => $account,
+            'connected' => ($google !== null && $google['connected']) || $icloud !== null,
+            'expired' => ($google['needs_reconnect'] ?? false) || ($icloud['needs_reconnect'] ?? false),
             'problem' => $problem,
             'notice' => Session::flash(self::FLASH),
             'month' => $month,
@@ -134,13 +142,16 @@ final class CalendarController extends MailController
 
         $sourceId = $event === null ? $values['calendar'] : (int) $event['calendar_id'];
         $source = $calendars[$sourceId];
+        if (CalendarStore::isICloud($source['google_id']) !== CalendarStore::isICloud($calendars[$values['calendar']]['google_id'])) {
+            return $this->editor($email, $id, $values, $etag, t('calendar.error.calendar'), 422);
+        }
         try {
-            $google = (new CalendarSync(App::db()))->client($email);
+            $google = (new CalendarSync(App::db()))->writer($email, $source['google_id']);
             if ($event === null) {
                 $store->apply($email, $sourceId, $google->insert($source['google_id'], self::body($values, null)));
             } else {
                 if ($etag !== (string) $event['etag']) {
-                    throw new GoogleException(GoogleException::CONFLICT);
+                    throw new CalendarException(CalendarException::CONFLICT);
                 }
                 $changes = self::body($values, self::values($event));
                 if ($changes !== []) {
@@ -153,15 +164,15 @@ final class CalendarController extends MailController
                     $store->apply($email, $values['calendar'], $item);
                 }
             }
-        } catch (GoogleException $e) {
-            if ($event !== null && $e->kind === GoogleException::CONFLICT) {
+        } catch (CalendarException $e) {
+            if ($event !== null && $e->kind === CalendarException::CONFLICT) {
                 return $this->conflict($email, $event, $values);
             }
-            if ($event !== null && $e->kind === GoogleException::MISSING) {
+            if ($event !== null && $e->kind === CalendarException::MISSING) {
                 return $this->gone($email, $event);
             }
 
-            return $this->editor($email, $id, $values, $etag, t($e->kind === GoogleException::AUTH ? 'calendar.reconnect' : 'calendar.error.google'), 502);
+            return $this->editor($email, $id, $values, $etag, t($e->kind === CalendarException::AUTH ? 'calendar.reconnect' : 'calendar.error.google'), 502);
         }
         Session::flash(self::FLASH, 'saved');
 
@@ -190,17 +201,17 @@ final class CalendarController extends MailController
         $etag = (string) $request->input('etag', '');
         try {
             if ($etag !== (string) $event['etag']) {
-                throw new GoogleException(GoogleException::CONFLICT);
+                throw new CalendarException(CalendarException::CONFLICT);
             }
-            (new CalendarSync(App::db()))->client($email)->delete($calendar['google_id'], (string) $event['event_id'], $etag);
-        } catch (GoogleException $e) {
-            if ($e->kind === GoogleException::CONFLICT) {
+            (new CalendarSync(App::db()))->writer($email, $calendar['google_id'])->delete($calendar['google_id'], (string) $event['event_id'], $etag);
+        } catch (CalendarException $e) {
+            if ($e->kind === CalendarException::CONFLICT) {
                 $fresh = $this->reread($email, $event);
 
                 return $fresh === null ? Response::redirect('/calendar') : $this->deletePage($fresh, t('calendar.conflict_delete'), 409);
             }
-            if ($e->kind !== GoogleException::MISSING) {
-                return $this->deletePage($event, t($e->kind === GoogleException::AUTH ? 'calendar.reconnect' : 'calendar.error.google'), 502);
+            if ($e->kind !== CalendarException::MISSING) {
+                return $this->deletePage($event, t($e->kind === CalendarException::AUTH ? 'calendar.reconnect' : 'calendar.error.google'), 502);
             }
         }
         $store->remove($email, (int) $event['calendar_id'], (string) $event['event_id']);
@@ -219,11 +230,13 @@ final class CalendarController extends MailController
         $calendar = self::writable($store, $email)[(int) $request->input('calendar', '0')] ?? null;
         $back = '/message?' . http_build_query(['folder' => $path, 'uid' => $uid]);
         $event = null;
+        $ics = '';
         try {
             foreach (App::mail()->folders() as $folder) {
                 if ($folder->path === $path && $folder->selectable && $uid > 0) {
                     $data = App::mail()->raw($path, $uid);
-                    $event = $data === null ? null : self::invitation(Message::fromRaw($uid, $data['raw'], $data['seen'], $data['flagged'], $data['date']));
+                    $ics = $data === null ? '' : self::invitationFile(Message::fromRaw($uid, $data['raw'], $data['seen'], $data['flagged'], $data['date']));
+                    $event = Calendar::parse($ics);
                 }
             }
         } catch (MailStoreException) {
@@ -236,17 +249,24 @@ final class CalendarController extends MailController
         }
         $ical = $event['uid'] !== '' ? $event['uid'] : sha1($event['title'] . '|' . $event['start']) . '@bkmail';
         try {
-            $google = (new CalendarSync(App::db()))->client($email);
-            if ($google->events($calendar['google_id'], ['iCalUID' => $ical])['items'] !== []) {
+            $client = (new CalendarSync(App::db()))->writer($email, $calendar['google_id']);
+            $icloud = $client instanceof ICloudCalendar;
+            if ($icloud ? $client->hasUid($calendar['google_id'], $ical) : ($client instanceof GoogleCalendar && $client->events($calendar['google_id'], ['iCalUID' => $ical])['items'] !== [])) {
                 Session::flash(self::NOTICE_FLASH, 'invite_exists:1');
 
                 return Response::redirect($back);
             }
-            $item = $google->import($calendar['google_id'], self::inviteBody($event, $ical));
+            if ($client instanceof ICloudCalendar) {
+                $item = $client->add($calendar['google_id'], ICalendar::invitation($ics, $ical));
+            } elseif ($client instanceof GoogleCalendar) {
+                $item = $client->import($calendar['google_id'], self::inviteBody($event, $ical));
+            } else {
+                throw new CalendarException(CalendarException::FAILED);
+            }
             $store->apply($email, $calendar['id'], $item);
             $store->setWindow($email, $calendar['id'], '');
             Session::flash(self::NOTICE_FLASH, 'invite_added:1');
-        } catch (GoogleException $e) {
+        } catch (CalendarException $e) {
             Logger::warning('Invitation not added', ['mailbox' => Logger::maskEmail($email), 'kind' => $e->kind]);
             Session::flash(self::NOTICE_FLASH, 'invite_failed:1');
         }
@@ -254,18 +274,15 @@ final class CalendarController extends MailController
         return Response::redirect($back);
     }
 
-    /** @return array<string, mixed>|null */
-    private static function invitation(Message $message): ?array
+    private static function invitationFile(Message $message): string
     {
         foreach ($message->attachments as $file) {
             if ($file->type === 'text/calendar' || str_ends_with(strtolower($file->name), '.ics')) {
-                $part = $message->part($file->part);
-
-                return $part !== null ? Calendar::parse($part->bytes()) : null;
+                return $message->part($file->part)?->bytes() ?? '';
             }
         }
 
-        return null;
+        return '';
     }
 
     /**
@@ -397,9 +414,9 @@ final class CalendarController extends MailController
         $calendar = $store->calendars($email)[(int) $event['calendar_id']] ?? null;
         if ($calendar !== null) {
             try {
-                $store->apply($email, (int) $event['calendar_id'], (new CalendarSync(App::db()))->client($email)->get($calendar['google_id'], (string) $event['event_id']));
-            } catch (GoogleException $e) {
-                if ($e->kind === GoogleException::MISSING) {
+                $store->apply($email, (int) $event['calendar_id'], (new CalendarSync(App::db()))->writer($email, $calendar['google_id'])->get($calendar['google_id'], (string) $event['event_id']));
+            } catch (CalendarException $e) {
+                if ($e->kind === CalendarException::MISSING) {
                     $store->remove($email, (int) $event['calendar_id'], (string) $event['event_id']);
                 }
             }
@@ -445,6 +462,9 @@ final class CalendarController extends MailController
         $readOnly = $event !== null && (self::readOnly($event) || !isset($calendars[(int) $event['calendar_id']]));
         if ($readOnly) {
             $calendars = $store->calendars($email);
+        } elseif ($event !== null) {
+            $icloud = CalendarStore::isICloud($calendars[(int) $event['calendar_id']]['google_id']);
+            $calendars = array_filter($calendars, static fn (array $c): bool => CalendarStore::isICloud($c['google_id']) === $icloud);
         }
 
         return Response::html(View::render('calendar/form', [
@@ -467,12 +487,11 @@ final class CalendarController extends MailController
     /** @return array<int, array<string, mixed>> */
     public static function writable(CalendarStore $store, string $email): array
     {
-        $account = $store->account($email);
-        if ($account === null || !$account['connected']) {
-            return [];
-        }
+        return array_filter($store->calendars($email), static function (array $c) use ($store, $email): bool {
+            $account = CalendarStore::isICloud($c['google_id']) ? $store->icloud($email) : $store->account($email);
 
-        return array_filter($store->calendars($email), static fn (array $c): bool => $c['writable'] && $c['selected']);
+            return $c['writable'] && $c['selected'] && $account !== null && ($account['connected'] ?? true);
+        });
     }
 
     private static function url(string $date): string

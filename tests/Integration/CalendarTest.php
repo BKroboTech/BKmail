@@ -17,7 +17,7 @@ use App\Http\Router;
 use App\Services\CalendarStore;
 use App\Services\CalendarSync;
 use App\Services\GoogleCalendar;
-use App\Services\GoogleException;
+use App\Services\CalendarException;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\CookieJar;
 use Tests\Support\FakeGoogle;
@@ -187,7 +187,7 @@ final class CalendarTest extends TestCase
             $this->google->fail = ['/calendars/test/events' => $answer];
             try {
                 $sync->run(self::ME);
-            } catch (GoogleException) {
+            } catch (CalendarException) {
             }
             self::assertNotNull($this->store->event(self::ME, $this->id('one')));
         }

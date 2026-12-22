@@ -24,11 +24,11 @@
 
 <p align="center">
   <img src="docs/screenshots/inbox.png" alt="Gelen kutusu, açık tema" width="200">
-  <img src="docs/screenshots/message.png" alt="Mail okuma, açık tema" width="200">
+  <img src="docs/screenshots/calendar.png" alt="Takvim, açık tema" width="200">
   <img src="docs/screenshots/inbox-dark.png" alt="Gelen kutusu, koyu tema" width="200">
-  <img src="docs/screenshots/message-dark.png" alt="Mail okuma, koyu tema" width="200">
+  <img src="docs/screenshots/calendar-dark.png" alt="Takvim, koyu tema" width="200">
 </p>
-<p align="center"><sub>Ekran görüntülerindeki kişiler ve mailler tamamen uydurma örnek veridir.</sub></p>
+<p align="center"><sub>Ekran görüntülerindeki kişiler, mailler ve etkinlikler tamamen uydurma örnek veridir.</sub></p>
 
 ---
 
@@ -49,6 +49,7 @@ Reklam yok, abonelik yok, üyelik yok: **mailleriniz kendi posta sunucunuzda kal
 
 ### Size ne kazandırır?
 - 📱 **Telefonda gerçek uygulama hissi.** Ana ekrana eklenir, tam ekran açılır, çevrimdışı sayfası vardır.
+- 📅 **Takvim cebinizde.** iPhone (iCloud) ve Google takviminizle iki yönlü eşitlenir; maildeki daveti tek dokunuşla ekleyin.
 - 🔔 **Yeni mail bildirimi.** İsterseniz uygulama kapalıyken de haber verir (iPhone'da ana ekrana eklenmesi gerekir).
 - ↩️ **Gönderdiğiniz maili geri çekebilirsiniz.** Gönderme 5 saniye içinde geri alınır; zamanlanmış mailler Giden kutusunda 5 dakikaya kadar bekler.
 - 🔎 **Hızlı arama, otomatik taslak.** Yazdığınız kaybolmaz.
@@ -67,6 +68,7 @@ Reklam yok, abonelik yok, üyelik yok: **mailleriniz kendi posta sunucunuzda kal
 - **Okuma:** konuşma görünümü, ek ZIP, takvim daveti özeti; mail HTML'i her zaman temizlenir ve sandbox'ta gösterilir.
 - **Bildirim:** Web Push, arka planda kontrol, gizlilik için yalnızca "Yeni mail" gösterme seçeneği.
 - **Arama** ve masaüstünde üç sütunlu görünüm, klavye kısayolları.
+- **Takvim:** iCloud (iPhone) ve Google Takvim ile iki yönlü eşitleme; ay görünümü, ekleme/düzenleme/silme, maildeki daveti takvime ekleme. Kurulum: [iCloud](docs/ICLOUD_CALENDAR.md) · [Google](docs/GOOGLE_CALENDAR.md).
 - PWA · Türkçe, English, Deutsch · açık / koyu tema · çevrimdışı sayfası.
 
 ### Kurulum (yaklaşık 20 dakika)
@@ -82,6 +84,7 @@ Ayrıntılar: **[Kurulum rehberi](docs/INSTALL.md)** · **[Kullanım kılavuzu](
 - Mail içeriği sunucuda veya tarayıcı önbelleğinde saklanmaz; BKmail yalnızca IMAP ile okur.
 - Mail şifresi yalnızca "arka planda kontrol" ya da "güvenilir cihaz" açıksa, şifreli olarak saklanır ve istediğiniz an silinir.
 - Dış resimler (takip pikselleri) siz izin verene kadar yüklenmez.
+- Takvim bağlarsanız etkinliklerin bir kopyası sunucunuzun veritabanında tutulur; erişim şifreleri ve anahtarları şifrelidir. "Bağlantıyı kes" kopyayı siler.
 - **Harici CDN, analitik veya izleme yok**; yazı tipleri ve kütüphaneler yerel.
 - Depoda kişisel veri, şifre veya gerçek mail içeriği yoktur.
 
@@ -92,7 +95,7 @@ BKmail açık kaynaklı bir yazılımdır ve olduğu gibi sunulur (MIT). Posta s
 ### Sık sorulanlar
 **Maillerim nerede durur?** Kendi posta sunucunuzda. BKmail onları IMAP ile okur, kopyasını tutmaz.
 
-**Gmail / Outlook hesabımı ekleyebilir miyim?** Hayır. BKmail, kurulumda tanımladığınız tek posta sunucusu ve alan adları içindir.
+**Gmail / Outlook hesabımı ekleyebilir miyim?** Posta için hayır (yalnızca takvim için Google ve iCloud bağlanabilir). BKmail, kurulumda tanımladığınız tek posta sunucusu ve alan adları içindir.
 
 **Birden fazla kişi kullanabilir mi?** Evet. İzin verilen alan adındaki her posta kutusu kendi adresi ve şifresiyle girer.
 
@@ -121,6 +124,7 @@ No ads, no subscription, no sign-up: **your mail stays on your own mail server, 
 
 ### What do you get?
 - 📱 **A real app feel on your phone.** Add it to the home screen, it opens full screen and has an offline page.
+- 📅 **Your calendar with you.** Two-way sync with your iPhone (iCloud) and Google calendars; add an invitation from a mail with one tap.
 - 🔔 **New-mail notifications.** Even when the app is closed, if you allow it (on iPhone it must be on the home screen).
 - ↩️ **Take back what you sent.** 5-second undo; scheduled mail waits in the Outbox for up to 5 minutes.
 - 🔎 **Fast search, auto-saved drafts.** What you type is never lost.
@@ -139,6 +143,7 @@ No ads, no subscription, no sign-up: **your mail stays on your own mail server, 
 - **Reading:** conversation view, attachment ZIP, calendar invitation card; mail HTML is always sanitized and shown in a sandbox.
 - **Notifications:** Web Push, background check, an option to show only "New mail" for privacy.
 - **Search** and a three-column desktop layout, keyboard shortcuts.
+- **Calendar:** two-way sync with iCloud (iPhone) and Google Calendar; month view, add/edit/delete, add an invitation from a mail. Setup: [iCloud](docs/ICLOUD_CALENDAR.en.md) · [Google](docs/GOOGLE_CALENDAR.en.md).
 - PWA · Türkçe, English, Deutsch · light / dark theme · offline page.
 
 ### Installation (about 20 minutes)
@@ -154,6 +159,7 @@ Details: **[Installation guide](docs/INSTALL.en.md)** · **[User guide](docs/USE
 - Mail content is not stored on the server or in the browser cache; BKmail only reads it over IMAP.
 - The mail password is stored (encrypted) only if you turn on "background check" or "trusted device", and you can delete it any time.
 - Remote images (tracking pixels) stay blocked until you allow them.
+- If you connect a calendar, a copy of its events is kept in your server's database; access passwords and keys are encrypted. "Disconnect" removes the copy.
 - **No CDN, analytics or tracking**; fonts and libraries are local.
 - The repository contains no personal data, passwords or real mail content.
 
@@ -164,7 +170,7 @@ Do not neglect to back up important correspondence. BKmail does not replace a ho
 ### FAQ
 **Where does my mail live?** On your own mail server. BKmail reads it over IMAP and keeps no copy.
 
-**Can I add my Gmail / Outlook account?** No. BKmail works with the one mail server and the domains you set during installation.
+**Can I add my Gmail / Outlook account?** Not for mail (only Google and iCloud calendars can be connected). BKmail works with the one mail server and the domains you set during installation.
 
 **Can several people use it?** Yes. Every mailbox on an allowed domain signs in with its own address and password.
 
@@ -193,6 +199,7 @@ Ihres Handys wie eine App läuft. Keine Werbung, kein Abo, keine Registrierung: 
 
 ### Was bringt es Ihnen?
 - 📱 **Echtes App-Gefühl am Handy.** Zum Home-Bildschirm hinzufügen, startet im Vollbild, mit Offline-Seite.
+- 📅 **Ihr Kalender dabei.** Synchronisiert in beide Richtungen mit iPhone (iCloud) und Google; Einladungen aus Mails mit einem Tipp übernehmen.
 - 🔔 **Benachrichtigung bei neuer Mail.** Auf Wunsch auch bei geschlossener App (auf dem iPhone muss sie auf dem Home-Bildschirm liegen).
 - ↩️ **Gesendetes zurückholen.** 5 Sekunden Rückgängig-Frist; geplante Mails warten im Postausgang bis zu 5 Minuten.
 - 🔎 **Schnelle Suche, automatisch gespeicherte Entwürfe.** Nichts geht verloren.
@@ -211,6 +218,7 @@ Ihres Handys wie eine App läuft. Keine Werbung, kein Abo, keine Registrierung: 
 - **Lesen:** Konversationsansicht, Anhang-ZIP, Terminkarte; Mail-HTML wird immer bereinigt und in einer Sandbox angezeigt.
 - **Benachrichtigung:** Web Push, Prüfung im Hintergrund, auf Wunsch nur „Neue Mail“ anzeigen.
 - **Suche** und dreispaltiges Desktop-Layout, Tastenkürzel.
+- **Kalender:** Synchronisierung in beide Richtungen mit iCloud (iPhone) und Google Kalender; Monatsansicht, hinzufügen/bearbeiten/löschen, Einladung aus einer Mail übernehmen. Einrichtung: [iCloud](docs/ICLOUD_CALENDAR.de.md) · [Google](docs/GOOGLE_CALENDAR.de.md).
 - PWA · Türkçe, English, Deutsch · helles / dunkles Design · Offline-Seite.
 
 ### Installation (etwa 20 Minuten)
@@ -226,6 +234,7 @@ Details: **[Installationsanleitung](docs/INSTALL.de.md)** · **[Bedienungsanleit
 - Mail-Inhalte werden weder auf dem Server noch im Browser-Cache gespeichert; BKmail liest sie nur per IMAP.
 - Das Mail-Passwort wird nur verschlüsselt gespeichert, wenn „Prüfung im Hintergrund“ oder „vertrauenswürdiges Gerät“ aktiv ist, und kann jederzeit gelöscht werden.
 - Externe Bilder (Tracking-Pixel) bleiben gesperrt, bis Sie sie erlauben.
+- Wenn Sie einen Kalender verbinden, liegt eine Kopie der Termine in der Datenbank Ihres Servers; Passwörter und Schlüssel sind verschlüsselt. „Verbindung trennen“ entfernt die Kopie.
 - **Kein CDN, keine Analyse, kein Tracking**; Schriften und Bibliotheken sind lokal.
 - Das Repository enthält keine persönlichen Daten, Passwörter oder echten Mail-Inhalte.
 
@@ -236,7 +245,7 @@ Sichern Sie wichtige Korrespondenz regelmäßig. BKmail ersetzt keinen Hosting- 
 ### Häufige Fragen
 **Wo liegen meine Mails?** Auf Ihrem eigenen Mailserver. BKmail liest sie per IMAP und behält keine Kopie.
 
-**Kann ich mein Gmail- / Outlook-Konto hinzufügen?** Nein. BKmail arbeitet mit dem einen Mailserver und den Domains, die Sie bei der Installation festlegen.
+**Kann ich mein Gmail- / Outlook-Konto hinzufügen?** Nicht für Mail (nur Google- und iCloud-Kalender lassen sich verbinden). BKmail arbeitet mit dem einen Mailserver und den Domains, die Sie bei der Installation festlegen.
 
 **Können mehrere Personen es nutzen?** Ja. Jedes Postfach einer erlaubten Domain meldet sich mit eigener Adresse und eigenem Passwort an.
 
