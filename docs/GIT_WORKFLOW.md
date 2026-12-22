@@ -95,7 +95,7 @@ Release metni `CHANGELOG.md`'deki ilgili bölümden üretilir. Başlık: `<Proje
 
 ## Her depoda bulunması gerekenler
 
-`README.md` (+ `README.en.md`, `README.de.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog, Türkçe),
+`README.md` (tek dosya, TR/EN/DE bölümleri), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog, Türkçe),
 `VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md` (her biri TR/EN/DE), `.gitignore`, `.gitleaks.toml`,
 `.github/workflows/ci.yml` ve `release.yml`.
 
@@ -122,9 +122,31 @@ GitHub **Releases** sayfasında yalnızca **en son sürüm** durur. Yeni sürüm
 (`gh release delete vX.Y.Z --yes`). **Tag'ler ve git geçmişi silinmez**; `--cleanup-tag` kullanılmaz.
 Sürüm kontrol listesinin son adımı budur.
 
+## README şablonu (tüm projelerde aynı)
+
+Tek dosya: `README.md`. TR, EN ve DE içerik aynı dosyada, üç bölümde durur (`## Türkçe`, `## English`, `## Deutsch`); ayrı `README.en.md` / `README.de.md` olmaz.
+Örnek: BKtiroid ve BKmail README'si.
+
+**Başlık bloğu (ortalı):** uygulama ikonu (`icon-512.png`, genişlik 160) · proje adı (`h1`) · üç dilli alt başlık · `by BKroboTech` ·
+tek cümlelik vaat (TR kalın, EN küçük) · rozetler (sürüm, lisans, PHP, dil) · dil bağlantıları (`#türkçe · #english · #deutsch`) ·
+**4 ekran görüntüsü** (2 açık, 2 koyu tema; genişlik 200; dosyalar `docs/screenshots/`) · "uydurma örnek veri" notu.
+
+**Her dil bölümünün sırası (başlıklar aynı):**
+1. Giriş: sorun ve çözüm, 2–3 paragraf; sonda kalın "<Proje> bunu çözer."
+2. `### Kimler için?`
+3. `### Size ne kazandırır?` (emojili maddeler, sonda "gerçek ihtiyaçtan doğdu" notu)
+4. `### Özellikler`
+5. `### Kurulum` (süre tahmini ile; gereksinimler ve belge bağlantıları)
+6. `### Gizlilik`
+7. `### Sorumluluk notu`
+8. `### Sık sorulanlar`
+
+Dil bölümlerinden sonra sırayla: `İletişim / Contact / Kontakt`, `Geliştirme / Development`, `Geliştirici / Developer`, `Lisans / License`.
+Ekran görüntüleri yalnızca uydurma örnek veriyle alınır. Başlık adları: TR "Kimler için? / Size ne kazandırır? / Özellikler / Kurulum / Gizlilik / Sorumluluk notu / Sık sorulanlar".
+
 ## README alt bölümleri (tüm projelerde aynı)
 
-README'nin sonu her projede şu üç bölümle biter, başlıklar üç dillidir ve TR/EN/DE README'lerin üçünde de aynıdır:
+README'nin sonu her projede şu üç bölümle biter, başlıklar üç dillidir:
 
 1. `## İletişim / Contact / Kontakt`: başlıksız 2 sütunlu tablo; satırlar: 🐞 Hata ve öneri → GitHub Issues,
    🔐 Güvenlik açığı → `SECURITY.md`, ✉️ Diğer her şey → resmî e-posta adresi. Altında projeye uygun tek satırlık

@@ -95,7 +95,7 @@ The release text is generated from the matching `CHANGELOG.md` section. Title: `
 
 ## Every repository must contain
 
-`README.md` (+ `README.en.md`, `README.de.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog),
+`README.md` (single file, TR/EN/DE sections), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog),
 `VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md` (each in TR/EN/DE), `.gitignore`, `.gitleaks.toml`,
 `.github/workflows/ci.yml` and `release.yml`.
 
@@ -122,9 +122,31 @@ The GitHub **Releases** page shows **only the latest version**. When a new versi
 (`gh release delete vX.Y.Z --yes`). **Tags and git history stay**; never use `--cleanup-tag`.
 This is the last step of the release checklist.
 
+## README template (identical in every project)
+
+One file: `README.md`. The TR, EN and DE text live in the same file as three sections (`## Türkçe`, `## English`, `## Deutsch`); there is no separate `README.en.md` / `README.de.md`.
+Example: the BKtiroid and BKmail READMEs.
+
+**Header block (centered):** app icon (`icon-512.png`, width 160) · project name (`h1`) · trilingual subtitle · `by BKroboTech` ·
+one-sentence promise (TR bold, EN small) · badges (release, license, PHP, language) · language links (`#türkçe · #english · #deutsch`) ·
+**4 screenshots** (2 light, 2 dark theme; width 200; files in `docs/screenshots/`) · a "made-up sample data" note.
+
+**Order inside each language section (same headings):**
+1. Intro: the problem and the solution, 2–3 paragraphs; ends with a bold "<Project> fixes that."
+2. `### Who is it for?`
+3. `### What do you get?` (emoji bullets, ends with a "born from a real need" note)
+4. `### Features`
+5. `### Installation` (with a time estimate; requirements and document links)
+6. `### Privacy`
+7. `### Disclaimer`
+8. `### FAQ`
+
+After the language sections, in order: `İletişim / Contact / Kontakt`, `Geliştirme / Development`, `Geliştirici / Developer`, `Lisans / License`.
+Screenshots use made-up sample data only. Turkish heading names: "Kimler için? / Size ne kazandırır? / Özellikler / Kurulum / Gizlilik / Sorumluluk notu / Sık sorulanlar".
+
 ## README closing sections (identical in every project)
 
-Every README ends with these three sections. Headings are trilingual and identical in the TR, EN and DE READMEs:
+Every README ends with these three sections. Headings are trilingual:
 
 1. `## İletişim / Contact / Kontakt`: a 2-column table without a header; rows: 🐞 Bugs and ideas → GitHub Issues,
    🔐 Security → `SECURITY.md`, ✉️ Everything else → the official e-mail address. Below it a one-line trilingual notice

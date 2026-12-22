@@ -7,6 +7,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.7.4] - 2026-12-22
+
+### Değiştirildi
+- README tek dosyada, BKtiroid düzeninde yeniden yazıldı: başlık bloğu, 2 açık + 2 koyu tema ekran görüntüsü; her dilde Kimler için? / Size ne kazandırır? / Özellikler / Kurulum / Gizlilik / Sorumluluk notu / Sık sorulanlar.
+- `README.en.md` ve `README.de.md` kaldırıldı (içerik `README.md` içinde).
+- `docs/GIT_WORKFLOW*`: README şablonu standardı eklendi.
+
 ## [1.7.3] - 2026-12-22
 
 ### Değiştirildi
