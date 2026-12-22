@@ -7,7 +7,13 @@ use App\Services\FolderPaths;
 
 $icons = ['inbox' => 'inbox', 'drafts' => 'edit', 'sent' => 'send', 'archive' => 'archive', 'junk' => 'alert', 'trash' => 'trash'];
 ?>
-<header class="app-header app-header--plain">
+<?php
+$topTitle = t('nav.folders');
+$topSub = e($email);
+$topAction = '<a class="chip chip--soft" href="' . ($edit ? '/folders' : '/folders?edit=1') . '">' . e(t($edit ? 'folders.done' : 'folders.edit')) . '</a>';
+require __DIR__ . '/../partials/topbar.php';
+?>
+<header class="app-header app-header--plain app-header--wide">
   <div class="app-header__text">
     <h1 class="app-header__title"><?= e(t('nav.folders')) ?></h1>
     <p class="app-header__sub"><?= e($email) ?></p>
