@@ -95,7 +95,7 @@ Der Release-Text wird aus dem passenden Abschnitt von `CHANGELOG.md` erzeugt. Ti
 
 ## Jedes Repository enthält
 
-`README.md` (+ `README.en.md`, `README.de.md`), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog),
+`README.md` (eine Datei, TR/EN/DE-Abschnitte), `LICENSE`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog),
 `VERSION`, `docs/INSTALL*.md`, `docs/USER_GUIDE*.md` (jeweils TR/EN/DE), `.gitignore`, `.gitleaks.toml`,
 `.github/workflows/ci.yml` und `release.yml`.
 
@@ -122,9 +122,31 @@ Auf der GitHub-Seite **Releases** steht **nur die neueste Version**. Wird eine n
 (`gh release delete vX.Y.Z --yes`). **Tags und Git-Verlauf bleiben**; `--cleanup-tag` wird nie verwendet.
 Das ist der letzte Schritt der Release-Checkliste.
 
+## README-Vorlage (in jedem Projekt gleich)
+
+Eine Datei: `README.md`. Der türkische, englische und deutsche Text stehen in derselben Datei in drei Abschnitten (`## Türkçe`, `## English`, `## Deutsch`); es gibt keine getrennten `README.en.md` / `README.de.md`.
+Beispiel: die READMEs von BKtiroid und BKmail.
+
+**Kopfblock (zentriert):** App-Symbol (`icon-512.png`, Breite 160) · Projektname (`h1`) · dreisprachiger Untertitel · `by BKroboTech` ·
+Ein-Satz-Versprechen (TR fett, EN klein) · Badges (Release, Lizenz, PHP, Sprache) · Sprachlinks (`#türkçe · #english · #deutsch`) ·
+**4 Screenshots** (2 helles, 2 dunkles Design; Breite 200; Dateien in `docs/screenshots/`) · Hinweis auf erfundene Beispieldaten.
+
+**Reihenfolge in jedem Sprachabschnitt (gleiche Überschriften):**
+1. Einleitung: Problem und Lösung, 2–3 Absätze; endet mit einem fetten „<Projekt> löst das.“
+2. `### Für wen?`
+3. `### Was bringt es Ihnen?` (Emoji-Punkte, Schluss mit Hinweis „aus echtem Bedarf entstanden“)
+4. `### Funktionen`
+5. `### Installation` (mit Zeitschätzung; Voraussetzungen und Dokument-Links)
+6. `### Datenschutz`
+7. `### Haftungshinweis`
+8. `### Häufige Fragen`
+
+Nach den Sprachabschnitten der Reihe nach: `İletişim / Contact / Kontakt`, `Geliştirme / Development`, `Geliştirici / Developer`, `Lisans / License`.
+Screenshots entstehen nur mit erfundenen Beispieldaten. Türkische Überschriften: „Kimler için? / Size ne kazandırır? / Özellikler / Kurulum / Gizlilik / Sorumluluk notu / Sık sorulanlar“.
+
 ## Abschluss der README (in jedem Projekt gleich)
 
-Jede README endet mit diesen drei Abschnitten. Die Überschriften sind dreisprachig und in der TR-, EN- und DE-README identisch:
+Jede README endet mit diesen drei Abschnitten. Die Überschriften sind dreisprachig:
 
 1. `## İletişim / Contact / Kontakt`: zweispaltige Tabelle ohne Kopfzeile; Zeilen: 🐞 Fehler und Ideen → GitHub Issues,
    🔐 Sicherheit → `SECURITY.md`, ✉️ Alles andere → offizielle E-Mail-Adresse. Darunter ein dreisprachiger Einzeiler,
