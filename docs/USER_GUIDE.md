@@ -10,6 +10,7 @@ Mail adresin ve mail şifrenle girersin. **Güvenilir cihaz** kutusunu işaretle
 - **Android:** Chrome'da aç → menü → **Uygulamayı yükle**.
 
 ## Mailler
+- Telefonda Gelen kutusu, Yıldızlı ve Klasörler'in üstünde dil (TR/EN/DE) ve tema (Otomatik, Açık, Koyu) seçimi, yenile ve **Ayarlar** düğmesi bulunur.
 - Turuncu kart okunmamış sayısını gösterir; **Okunmamışlar** listeyi süzer, **Tümü okundu** hepsini işaretler.
 - Birden çok mail için **Seç**'e dokun. Telefonda satırı kaydırarak da işlem yapabilirsin.
 - Silinen mail Çöp'e gider. Çöp'te silmek kalıcıdır ve önce onay ister.

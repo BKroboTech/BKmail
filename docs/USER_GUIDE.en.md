@@ -10,6 +10,7 @@ Use your mail address and mail password. **Trusted device** means you are not as
 - **Android:** open it in Chrome → menu → **Install app**.
 
 ## Messages
+- On a phone, the top of Inbox, Starred and Folders has the language (TR/EN/DE) and theme (Automatic, Light, Dark) controls, refresh and a **Settings** button.
 - The orange card shows the unread count; you can list unread mail or mark everything as read.
 - Tap **Select** to act on several messages. On a phone you can also swipe a row.
 - Deleted mail goes to Trash. Deleting from Trash is permanent and asks first.
