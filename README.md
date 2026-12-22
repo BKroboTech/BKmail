@@ -67,6 +67,7 @@ Reklam yok, abonelik yok, üyelik yok: **mailleriniz kendi posta sunucunuzda kal
 - **Okuma:** konuşma görünümü, ek ZIP, takvim daveti özeti; mail HTML'i her zaman temizlenir ve sandbox'ta gösterilir.
 - **Bildirim:** Web Push, arka planda kontrol, gizlilik için yalnızca "Yeni mail" gösterme seçeneği.
 - **Arama** ve masaüstünde üç sütunlu görünüm, klavye kısayolları.
+- **Takvim:** iCloud (iPhone) ve Google Takvim ile iki yönlü eşitleme; ay görünümü, ekleme/düzenleme/silme, maildeki daveti takvime ekleme. Kurulum: [iCloud](docs/ICLOUD_CALENDAR.md) · [Google](docs/GOOGLE_CALENDAR.md).
 - PWA · Türkçe, English, Deutsch · açık / koyu tema · çevrimdışı sayfası.
 
 ### Kurulum (yaklaşık 20 dakika)
@@ -82,6 +83,7 @@ Ayrıntılar: **[Kurulum rehberi](docs/INSTALL.md)** · **[Kullanım kılavuzu](
 - Mail içeriği sunucuda veya tarayıcı önbelleğinde saklanmaz; BKmail yalnızca IMAP ile okur.
 - Mail şifresi yalnızca "arka planda kontrol" ya da "güvenilir cihaz" açıksa, şifreli olarak saklanır ve istediğiniz an silinir.
 - Dış resimler (takip pikselleri) siz izin verene kadar yüklenmez.
+- Takvim bağlarsanız etkinliklerin bir kopyası sunucunuzun veritabanında tutulur; erişim şifreleri ve anahtarları şifrelidir. "Bağlantıyı kes" kopyayı siler.
 - **Harici CDN, analitik veya izleme yok**; yazı tipleri ve kütüphaneler yerel.
 - Depoda kişisel veri, şifre veya gerçek mail içeriği yoktur.
 
@@ -139,6 +141,7 @@ No ads, no subscription, no sign-up: **your mail stays on your own mail server, 
 - **Reading:** conversation view, attachment ZIP, calendar invitation card; mail HTML is always sanitized and shown in a sandbox.
 - **Notifications:** Web Push, background check, an option to show only "New mail" for privacy.
 - **Search** and a three-column desktop layout, keyboard shortcuts.
+- **Calendar:** two-way sync with iCloud (iPhone) and Google Calendar; month view, add/edit/delete, add an invitation from a mail. Setup: [iCloud](docs/ICLOUD_CALENDAR.en.md) · [Google](docs/GOOGLE_CALENDAR.en.md).
 - PWA · Türkçe, English, Deutsch · light / dark theme · offline page.
 
 ### Installation (about 20 minutes)
@@ -154,6 +157,7 @@ Details: **[Installation guide](docs/INSTALL.en.md)** · **[User guide](docs/USE
 - Mail content is not stored on the server or in the browser cache; BKmail only reads it over IMAP.
 - The mail password is stored (encrypted) only if you turn on "background check" or "trusted device", and you can delete it any time.
 - Remote images (tracking pixels) stay blocked until you allow them.
+- If you connect a calendar, a copy of its events is kept in your server's database; access passwords and keys are encrypted. "Disconnect" removes the copy.
 - **No CDN, analytics or tracking**; fonts and libraries are local.
 - The repository contains no personal data, passwords or real mail content.
 
@@ -211,6 +215,7 @@ Ihres Handys wie eine App läuft. Keine Werbung, kein Abo, keine Registrierung: 
 - **Lesen:** Konversationsansicht, Anhang-ZIP, Terminkarte; Mail-HTML wird immer bereinigt und in einer Sandbox angezeigt.
 - **Benachrichtigung:** Web Push, Prüfung im Hintergrund, auf Wunsch nur „Neue Mail“ anzeigen.
 - **Suche** und dreispaltiges Desktop-Layout, Tastenkürzel.
+- **Kalender:** Synchronisierung in beide Richtungen mit iCloud (iPhone) und Google Kalender; Monatsansicht, hinzufügen/bearbeiten/löschen, Einladung aus einer Mail übernehmen. Einrichtung: [iCloud](docs/ICLOUD_CALENDAR.de.md) · [Google](docs/GOOGLE_CALENDAR.de.md).
 - PWA · Türkçe, English, Deutsch · helles / dunkles Design · Offline-Seite.
 
 ### Installation (etwa 20 Minuten)
@@ -226,6 +231,7 @@ Details: **[Installationsanleitung](docs/INSTALL.de.md)** · **[Bedienungsanleit
 - Mail-Inhalte werden weder auf dem Server noch im Browser-Cache gespeichert; BKmail liest sie nur per IMAP.
 - Das Mail-Passwort wird nur verschlüsselt gespeichert, wenn „Prüfung im Hintergrund“ oder „vertrauenswürdiges Gerät“ aktiv ist, und kann jederzeit gelöscht werden.
 - Externe Bilder (Tracking-Pixel) bleiben gesperrt, bis Sie sie erlauben.
+- Wenn Sie einen Kalender verbinden, liegt eine Kopie der Termine in der Datenbank Ihres Servers; Passwörter und Schlüssel sind verschlüsselt. „Verbindung trennen“ entfernt die Kopie.
 - **Kein CDN, keine Analyse, kein Tracking**; Schriften und Bibliotheken sind lokal.
 - Das Repository enthält keine persönlichen Daten, Passwörter oder echten Mail-Inhalte.
 
