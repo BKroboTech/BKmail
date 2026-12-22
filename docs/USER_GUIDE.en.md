@@ -30,7 +30,7 @@ Use your mail address and mail password. **Trusted device** means you are not as
 Type in the box above the list. The search runs on your mail server.
 
 ## Calendar
-The **Calendar** tab at the bottom (the left column on a computer) shows the month; tap a day to list its events. You can add, edit and, after confirming, delete events; repeating events are read-only. **Add to calendar** on an invitation adds it once. To connect Google Calendar see **[Google Calendar setup](GOOGLE_CALENDAR.en.md)**. Settings open from the **Settings** button at the top.
+The **Calendar** tab at the bottom (the left column on a computer) shows the month; tap a day to list its events. You can add, edit and, after confirming, delete events; repeating events are read-only. **Add to calendar** on an invitation adds it once. For the iCloud (iPhone) calendar see **[iCloud Calendar setup](ICLOUD_CALENDAR.en.md)**. To connect Google Calendar see **[Google Calendar setup](GOOGLE_CALENDAR.en.md)**. Settings open from the **Settings** button at the top.
 
 ## Settings
 Theme, language, messages per page, session timeout, signature, image permissions. The sessions screen lets you remove remembered devices, sign out everywhere and review recent sign-ins.

@@ -10,7 +10,7 @@ use Closure;
  * Minimal Google OAuth and Calendar API v3 client (SPEC §9I). The transport can be
  * replaced, so tests never reach Google.
  */
-final class GoogleCalendar
+final class GoogleCalendar implements CalendarClient
 {
     public const SCOPES = 'https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events';
     private const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -55,7 +55,7 @@ final class GoogleCalendar
         }
         $error = is_array($data) ? (string) ($data['error'] ?? '') : '';
 
-        throw new GoogleException($error === 'invalid_grant' ? GoogleException::AUTH : GoogleException::FAILED, $response['status']);
+        throw new CalendarException($error === 'invalid_grant' ? CalendarException::AUTH : CalendarException::FAILED, $response['status']);
     }
 
     public function __construct(private string $accessToken)
@@ -143,7 +143,7 @@ final class GoogleCalendar
         for ($i = 0; $i < self::MAX_PAGES; $i++) {
             $data = $this->call('GET', $path . '?' . http_build_query($query + ($page === '' ? [] : ['pageToken' => $page])));
             if (!is_array($data['items'] ?? null)) {
-                throw new GoogleException(GoogleException::FAILED);
+                throw new CalendarException(CalendarException::FAILED);
             }
             foreach ($data['items'] as $item) {
                 $items[] = $item;
@@ -154,7 +154,7 @@ final class GoogleCalendar
             }
         }
 
-        throw new GoogleException(GoogleException::FAILED);
+        throw new CalendarException(CalendarException::FAILED);
     }
 
     /**
@@ -180,15 +180,15 @@ final class GoogleCalendar
             if (is_array($data)) {
                 return $data;
             }
-            throw new GoogleException(GoogleException::FAILED, $status);
+            throw new CalendarException(CalendarException::FAILED, $status);
         }
 
-        throw new GoogleException(match ($status) {
-            401 => GoogleException::AUTH,
-            404 => GoogleException::MISSING,
-            410 => GoogleException::GONE,
-            412 => GoogleException::CONFLICT,
-            default => GoogleException::FAILED,
+        throw new CalendarException(match ($status) {
+            401 => CalendarException::AUTH,
+            404 => CalendarException::MISSING,
+            410 => CalendarException::GONE,
+            412 => CalendarException::CONFLICT,
+            default => CalendarException::FAILED,
         }, $status);
     }
 

@@ -438,6 +438,14 @@ GitHub yayını ve canlı güncelleme tüm sürümler bitince yapılır.
 
 **Veri ve güvenlik:** yeni tablolar `bkm_cal_accounts`, `bkm_calendars`, `bkm_cal_events` (mevcut tablolar değişmez); her kayıt posta kutusuna bağlıdır. Gizli anahtar ve belirteçler `Crypto` ile şifreli; loga ve ekrana yazılmaz. "Bağlantıyı kes" yalnızca yerel kopyayı ve erişim bilgisini siler. Saat dilimi ve yaz saati `DateTimeZone` ile. Testler sahte Google yanıtlarıyla; gerçek hesapta ilk deneme yalnızca "BKmail Test" takviminde.
 
+### iCloud bağlantısı (v1.10.0)
+
+Ayarlar → Takvim hesapları'nda Google ile aynı ekran: Apple hesabı e-postası ve **uygulamaya özel şifre** (account.apple.com → Oturum Açma ve Güvenlik → Uygulamaya Özel Şifreler; iki adımlı doğrulama gerekir). Normal Apple şifresi istenmez. Bağlantı CalDAV iledir (`https://caldav.icloud.com`; Apple bu adresi resmî belgelerinde yayımlamaz, değişirse bağlantı hata verir). Kimlik bilgisi yalnızca `https` ve `icloud.com` adreslerine gönderilir. 401 yanıtında "yeniden bağlan" uyarısı.
+
+**Eşitleme** Google ile aynı kurallardadır: `sync-token` ile yalnızca değişenler (RFC 6578), yanıt eksiksiz gelmeden uygulanmaz, düzenleme ve silme `If-Match` ile. Tekrarlayan etkinliklerin günleri BKmail'de RRULE/EXDATE/RECURRENCE-ID'den hesaplanır (salt okunur); desteklenmeyen kuralda yalnızca ilk tarih görünür. Düzenlemede yalnızca değişen satırlar yazılır; alarm, katılımcı ve bilinmeyen alanlar korunur; değişen saat UTC yazılır. Davet iCloud'a eklenirken `METHOD`, `ORGANIZER`, `ATTENDEE` çıkarılır (sunucu kimseye yanıt göndermesin). Bir etkinlik Google ile iCloud arasında taşınmaz.
+
+**Veri:** yeni tablolar `bkm_icloud_accounts`, `bkm_cal_objects` (ham .ics). Yeni kütüphane yok. Testler sahte CalDAV yanıtlarıyla; gerçek hesapta ilk deneme yalnızca "BKmail Test" takviminde.
+
 ## 10. Tasarım dili
 
 **BKtiroid ile birebir aynı tema.** Renkler, yazı tipi, köşe yuvarlaklıkları ve gölgeler BKtiroid'in `public/assets/css/tokens.css` dosyasından alınır; BKmail'in `tokens.css` dosyası bunun kopyası olarak başlar. Açık ve koyu tema var: varsayılan "sistem temasını izle", kullanıcı ayarlardan sabitleyebilir (`<html data-theme="light|dark">`).
@@ -561,6 +569,7 @@ SemVer, **v0.0.0'dan başlar**. Sürüm tek yerde: kökteki `VERSION` dosyası (
 | **v1.7.0** | Güvenilir cihazlar: kayan 30 gün, cihaza ad verme, son girişlerde yeni cihaz kaydı (Bölüm 9G). |
 | **v1.8.0** | Ortak telefon üst çubuğu ve sayfa hizası (Bölüm 9H). |
 | **v1.9.0** | Takvim ve Google Takvim eşitlemesi (Bölüm 9I). |
+| **v1.10.0** | iCloud Takvim (CalDAV) eşitlemesi (Bölüm 9I). |
 
 
 Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılmaz.

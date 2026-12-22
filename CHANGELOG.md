@@ -7,6 +7,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) esas alınır
 
 ## [Yayınlanmamış]
 
+## [1.10.0] - 2026-12-22
+
+### Eklendi
+- iCloud Takvim ile iki yönlü eşitleme (CalDAV). Ayarlar → Takvim hesapları: Apple hesabı e-postası ve uygulamaya özel şifre; Google ile aynı takvim seçimi, "Şimdi eşitle" ve "Bağlantıyı kes" (SPEC 9I).
+- Kurulum rehberi: `docs/ICLOUD_CALENDAR.md` (TR/EN/DE).
+
+### Değiştirildi
+- Yeni veritabanı tabloları (`010_icloud`); mevcut tablolar değişmedi.
+
 ## [1.9.0] - 2026-12-22
 
 ### Eklendi
