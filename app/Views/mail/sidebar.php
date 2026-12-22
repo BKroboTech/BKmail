@@ -20,6 +20,7 @@ $icons = ['inbox' => 'inbox', 'drafts' => 'edit', 'sent' => 'send', 'archive' =>
       <li class="sidebar__item"><a class="sidebar__link" href="/starred"><?= icon('star', 20) ?><span class="sidebar__name"><?= e(t('nav.starred')) ?></span></a></li>
     <?php endif; ?>
   <?php endforeach; ?>
+  <li class="sidebar__item"><a class="sidebar__link" href="/calendar"><?= icon('calendar', 20) ?><span class="sidebar__name"><?= e(t('nav.calendar')) ?></span></a></li>
 </ul>
 <?php if ($quota !== null): ?>
   <span hidden data-quota><?= e(t('desk.quota', ['used' => format_bytes($quota['used'] * 1024), 'limit' => format_bytes($quota['limit'] * 1024)])) ?></span>

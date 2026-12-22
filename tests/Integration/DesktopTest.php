@@ -130,6 +130,8 @@ final class DesktopTest extends TestCase
     public function testSidebarListsFoldersWithUnreadCounts(): void
     {
         $html = $this->send('GET', '/mail/sidebar')->body();
+        // The loaded folder list replaces the static one, so it must keep the calendar link.
+        self::assertStringContainsString('href="/calendar"', $html);
         self::assertStringContainsString('Gelen kutusu', $html);
         self::assertStringContainsString('href="/starred"', $html);
         self::assertStringContainsString('<span class="sidebar__count">1', $html);
