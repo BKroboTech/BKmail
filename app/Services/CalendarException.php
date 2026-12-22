@@ -7,7 +7,7 @@ namespace App\Services;
 use RuntimeException;
 
 /** A failed Google call. Carries only a kind and a status: never tokens or response bodies. */
-final class GoogleException extends RuntimeException
+final class CalendarException extends RuntimeException
 {
     public const AUTH = 'auth';       // the grant expired or was revoked: reconnect
     public const CONFLICT = 'conflict'; // changed at Google since it was read (412)

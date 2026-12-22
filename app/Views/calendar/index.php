@@ -1,5 +1,6 @@
 <?php
-/** @var array{client_id: string, connected: bool, needs_reconnect: bool, expires_at: int, last_sync: int}|null $account */
+/** @var bool $connected */
+/** @var bool $expired */
 /** @var string|null $problem */
 /** @var string|null $notice */
 /** @var string $month */
@@ -36,9 +37,9 @@ require __DIR__ . '/../partials/topbar.php';
 <?php if ($notice !== null): ?>
   <p class="toast" role="status" data-toast><?= e(t('calendar.done.' . $notice)) ?></p>
 <?php endif; ?>
-<?php if ($account === null || !$account['connected']): ?>
+<?php if (!$connected): ?>
   <p class="alert alert--warn"><?= e(t('calendar.not_connected')) ?> <a href="/settings/calendar"><?= e(t('calendar.accounts')) ?></a></p>
-<?php elseif ($account['needs_reconnect']): ?>
+<?php elseif ($expired): ?>
   <p class="alert alert--error" role="alert"><?= e(t('calendar.reconnect')) ?> <a href="/settings/calendar"><?= e(t('calendar.account.reconnect')) ?></a></p>
 <?php elseif ($problem !== null): ?>
   <p class="alert alert--warn" role="status"><?= e(t('calendar.stale')) ?></p>

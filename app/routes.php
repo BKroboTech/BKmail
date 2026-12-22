@@ -113,6 +113,8 @@ return static function (Router $r): void {
     $r->post('/settings/calendar/client', [CalendarAccountController::class, 'client']);
     $r->get('/settings/calendar/connect', [CalendarAccountController::class, 'connect']);
     $r->get('/calendar/google/finish', [CalendarAccountController::class, 'finish']);
+    $r->post('/settings/calendar/icloud', [CalendarAccountController::class, 'icloud']);
+    $r->post('/settings/calendar/icloud/disconnect', [CalendarAccountController::class, 'icloudDisconnect']);
     $r->post('/settings/calendar/calendars', [CalendarAccountController::class, 'calendars']);
     $r->post('/settings/calendar/sync', [CalendarAccountController::class, 'sync']);
     $r->post('/settings/calendar/disconnect', [CalendarAccountController::class, 'disconnect']);

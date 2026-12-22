@@ -13,9 +13,10 @@ use App\Http\Session;
 use App\Services\CalendarStore;
 use App\Services\CalendarSync;
 use App\Services\GoogleCalendar;
-use App\Services\GoogleException;
+use App\Services\ICloudCalendar;
+use App\Services\CalendarException;
 
-/** Settings → Calendar accounts: the Google connection of one mailbox (SPEC §9I). */
+/** Settings → Calendar accounts: the Google and iCloud connections of one mailbox (SPEC §9I). */
 final class CalendarAccountController
 {
     public const CALLBACK = '/calendar/google/callback';
@@ -103,15 +104,58 @@ final class CalendarAccountController
                 'grant_type' => 'authorization_code',
             ]);
             if ($token['refresh'] === '') {
-                throw new GoogleException(GoogleException::FAILED);
+                throw new CalendarException(CalendarException::FAILED);
             }
             $store->saveToken($email, $token);
             (new CalendarSync(App::db()))->run($email, true);
             Session::flash(self::FLASH, 'connected');
-        } catch (GoogleException $e) {
+        } catch (CalendarException $e) {
             Logger::warning('Google connection failed', ['mailbox' => Logger::maskEmail($email), 'kind' => $e->kind]);
             Session::flash(self::FLASH, 'failed');
         }
+
+        return Response::redirect('/settings/calendar');
+    }
+
+    /** POST /settings/calendar/icloud — Apple Account e-mail and an app-specific password. */
+    public function icloud(Request $request): Response
+    {
+        $email = self::email($request);
+        $store = new CalendarStore(App::db());
+        $appleId = trim((string) $request->input('apple_id', ''));
+        $password = strtolower(trim((string) $request->input('app_password', '')));
+        // Only the app-specific form is taken, so the Apple password itself is never stored.
+        if (filter_var($appleId, FILTER_VALIDATE_EMAIL) === false || preg_match('/^[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}$/', $password) !== 1) {
+            return $this->page($request, t('calendar.icloud.invalid'), 422);
+        }
+        try {
+            $list = (new ICloudCalendar($appleId, $password, $store, $email))->calendars();
+        } catch (CalendarException $e) {
+            Logger::warning('iCloud connection failed', ['mailbox' => Logger::maskEmail($email), 'kind' => $e->kind]);
+
+            return $this->page($request, t($e->kind === CalendarException::AUTH ? 'calendar.icloud.refused' : 'calendar.icloud.failed'), 422);
+        }
+        $previous = $store->icloud($email);
+        if ($previous !== null && $previous['apple_id'] !== $appleId) {
+            $store->disconnectICloud($email);
+        }
+        $store->saveICloud($email, $appleId, $password);
+        $store->saveCalendars($email, $list);
+        try {
+            (new CalendarSync(App::db()))->run($email);
+            Session::flash(self::FLASH, 'icloud_connected');
+        } catch (CalendarException) {
+            Session::flash(self::FLASH, 'sync_failed');
+        }
+
+        return Response::redirect('/settings/calendar');
+    }
+
+    /** POST /settings/calendar/icloud/disconnect */
+    public function icloudDisconnect(Request $request): Response
+    {
+        (new CalendarStore(App::db()))->disconnectICloud(self::email($request));
+        Session::flash(self::FLASH, 'disconnected');
 
         return Response::redirect('/settings/calendar');
     }
@@ -131,7 +175,7 @@ final class CalendarAccountController
         try {
             (new CalendarSync(App::db()))->run(self::email($request), true);
             Session::flash(self::FLASH, 'synced');
-        } catch (GoogleException) {
+        } catch (CalendarException) {
             Session::flash(self::FLASH, 'sync_failed');
         }
 
@@ -155,6 +199,7 @@ final class CalendarAccountController
         return Response::html(View::render('settings/calendar', [
             'title' => t('calendar.accounts'), 'tab' => 'settings', 'saved' => null,
             'account' => $store->account($email),
+            'icloud' => $store->icloud($email),
             'calendars' => $store->calendars($email),
             'redirectUri' => self::redirectUri($request),
             'notice' => Session::flash(self::FLASH),
