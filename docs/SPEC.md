@@ -424,6 +424,20 @@ VAPID anahtarları kurulumda (veya v1.1 güncellemesinde) üretilip `config.php`
 
 **Sayfa başlangıcı** (768 px altı): `calc(var(--space-5) + var(--space-2) + env(safe-area-inset-top))`; `.shell` (56 → 28 px) ve `.container` (20 → 28 px). `.auth` ve 768 px üstü değişmez.
 
+## 9I. Takvim (v1.9.0 Google; v1.10.0 iCloud — geliştirici talebi, Aralık 2026)
+
+GitHub yayını ve canlı güncelleme tüm sürümler bitince yapılır.
+
+**Gezinme:** alt menü Gelen · Klasörler · (+) · Yıldızlı · Takvim; boyutu, yeri ve biçimi değişmez. Ayarlar üst çubuktan açılır (768–1023 px'te sayfa başlığındaki Ayarlar düğmesinden); Ayarlar sayfalarında sekme seçili görünmez. 1024 px üstünde sol sütunda Takvim bağlantısı.
+
+**Ekran (`/calendar`):** ortak üst çubuk; ay görünümü (pazartesi başlar, bugün turuncu, etkinlikli günde takvim renginde nokta), önceki/sonraki ay, "Bugün"; güne dokununca etkinlik listesi. Ekle / düzenle / sil: başlık, tarih, saat veya tüm gün, yer, not, takvim; silmeden önce onay. Tekrarlayan etkinlikler salt okunur. Davet kartında "Takvime ekle"; aynı iCalUID ikinci kez eklenmez (mevcut .ics okuyucusu kullanılır, yeni kütüphane yok).
+
+**Google bağlantısı:** Ayarlar → Takvim hesapları. Her posta kutusu kendi Google Cloud istemci kimliğini ve gizli anahtarını girer. OAuth web sunucusu akışı (`access_type=offline`, `prompt=consent`, `state`), yönlendirme adresi `https://<site>/calendar/google/callback`. İzinler yalnızca `calendar.calendarlist.readonly` ve `calendar.events`. Takvim seçimi, "Şimdi eşitle", son eşitleme, "Bağlantıyı kes". Yenileme `invalid_grant` verirse "Yeniden bağlan" uyarısı. Kurulum belgesi TR/EN/DE (yayın durumu "In production"; "Testing" durumunda anahtar 7 günde düşer).
+
+**Eşitleme:** asıl kayıt Google'dadır. Ekleme/düzenleme/silme doğrudan Google'a yazılır, başarılıysa kopya güncellenir (çevrimdışı kuyruk yok). Takvim açılınca ve arka plan göreviyle `syncToken` ile yalnızca değişenler alınır. Kopyadan yalnızca "iptal edildi" diye gelen ya da kullanıcının sildiği etkinlik kaldırılır. 410 yanıtında tam eşitleme ayrı hazırlanır, eksiksiz bitmeden eski kopyanın yerine geçmez. Düzenleme `PATCH` + `If-Match`: 412'de üzerine yazılmaz, kullanıcıya sorulur; değişmeyen alanlar (alarm, katılımcı vb.) gönderilmez.
+
+**Veri ve güvenlik:** yeni tablolar `bkm_cal_accounts`, `bkm_calendars`, `bkm_cal_events` (mevcut tablolar değişmez); her kayıt posta kutusuna bağlıdır. Gizli anahtar ve belirteçler `Crypto` ile şifreli; loga ve ekrana yazılmaz. "Bağlantıyı kes" yalnızca yerel kopyayı ve erişim bilgisini siler. Saat dilimi ve yaz saati `DateTimeZone` ile. Testler sahte Google yanıtlarıyla; gerçek hesapta ilk deneme yalnızca "BKmail Test" takviminde.
+
 ## 10. Tasarım dili
 
 **BKtiroid ile birebir aynı tema.** Renkler, yazı tipi, köşe yuvarlaklıkları ve gölgeler BKtiroid'in `public/assets/css/tokens.css` dosyasından alınır; BKmail'in `tokens.css` dosyası bunun kopyası olarak başlar. Açık ve koyu tema var: varsayılan "sistem temasını izle", kullanıcı ayarlardan sabitleyebilir (`<html data-theme="light|dark">`).
@@ -546,6 +560,7 @@ SemVer, **v0.0.0'dan başlar**. Sürüm tek yerde: kökteki `VERSION` dosyası (
 | **v1.6.0** | Çoklu hesap: oturuma hesap ekle, hesaplar arasında geç (Bölüm 9F). |
 | **v1.7.0** | Güvenilir cihazlar: kayan 30 gün, cihaza ad verme, son girişlerde yeni cihaz kaydı (Bölüm 9G). |
 | **v1.8.0** | Ortak telefon üst çubuğu ve sayfa hizası (Bölüm 9H). |
+| **v1.9.0** | Takvim ve Google Takvim eşitlemesi (Bölüm 9I). |
 
 
 Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılmaz.
@@ -569,7 +584,7 @@ Sonraki fikirler (Bölüm 16) yeni bir faz olarak bu tabloya eklenmeden yapılma
 
 ## 16. Kapsam dışı (şimdilik)
 
-Kart görünümü · iki adımlı doğrulama · resim proxy'si · takvim · PGP şifreleme · sunucu tarafı Sieve filtreleri · yapay zekâ özetleri. Bunlar için kod modüler bırakılır; eklenmeden önce bu plana yeni bir bölüm yazılır.
+Kart görünümü · iki adımlı doğrulama · resim proxy'si · PGP şifreleme · sunucu tarafı Sieve filtreleri · yapay zekâ özetleri. Bunlar için kod modüler bırakılır; eklenmeden önce bu plana yeni bir bölüm yazılır.
 
 ---
 

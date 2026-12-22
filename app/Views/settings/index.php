@@ -99,6 +99,7 @@ if ($devices > 0) {
   <?= $row('/settings/templates', t('templates.title'), $templates > 0 ? (string) $templates : '') ?>
   <?= $row('/settings/labels', t('labels.title'), $labelCount > 0 ? (string) $labelCount : '') ?>
   <?= $row('/settings/contacts', t('contacts.title'), $contactCount > 0 ? (string) $contactCount : '') ?>
+  <?= $row('/settings/calendar', t('calendar.accounts'), '') ?>
   <?= $row('/settings/autoreply', t('autoreply.title'), $autoReply ? t('settings.on') : '') ?>
   <?= $row('/settings/signature', t('settings.signature'), $signature) ?>
   <?= $row('/settings/images', t('settings.images'), $senders > 0 ? (string) $senders : '') ?>

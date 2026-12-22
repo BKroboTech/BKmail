@@ -29,6 +29,9 @@ Verwenden Sie Ihre Mailadresse und Ihr Mailpasswort. Mit **Vertrauenswürdiges G
 ## Suche
 Tippen Sie in das Feld über der Liste. Die Suche läuft auf Ihrem Mailserver.
 
+## Kalender
+Der Reiter **Kalender** unten (am Computer die linke Spalte) zeigt den Monat; ein Tipp auf einen Tag listet seine Termine. Sie können Termine hinzufügen, bearbeiten und nach Bestätigung löschen; Serientermine sind nur lesbar. **Zum Kalender hinzufügen** bei einer Einladung fügt sie einmal hinzu. Google Kalender verbinden: **[Google-Kalender einrichten](GOOGLE_CALENDAR.de.md)**. Die Einstellungen öffnen Sie über die Schaltfläche **Einstellungen** oben.
+
 ## Einstellungen
 Design, Sprache, Nachrichten pro Seite, Sitzungs-Zeitlimit, Signatur, Bilderfreigaben. In der Sitzungsansicht entfernen Sie gespeicherte Geräte, melden sich überall ab und prüfen die letzten Anmeldungen.
 

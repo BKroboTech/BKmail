@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Controllers\CalendarAccountController;
 use App\Http\Cookies;
 use App\Http\Csrf;
 use App\Http\Request;
@@ -42,6 +43,13 @@ final class Kernel
         App::resetAuth();
         SessionManager::resetRequest();
         Cookies::drain();
+        // Google's redirect comes from another site without the Strict cookies; starting a
+        // session here would replace the signed-in one (SPEC §9I).
+        if ($request->path() === CalendarAccountController::CALLBACK && !$request->isPost()) {
+            $this->applyLocale($request);
+
+            return SecurityHeaders::apply(CalendarAccountController::bounce($request), $request->isHttps());
+        }
         try {
             Session::start($request->isHttps());
             try {
