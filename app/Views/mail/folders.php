@@ -19,6 +19,7 @@ require __DIR__ . '/../partials/topbar.php';
     <p class="app-header__sub"><?= e($email) ?></p>
   </div>
   <a class="chip chip--soft" href="<?= $edit ? '/folders' : '/folders?edit=1' ?>"><?= e(t($edit ? 'folders.done' : 'folders.edit')) ?></a>
+  <a class="icon-btn app-header__settings" href="/settings" aria-label="<?= e(t('nav.settings')) ?>" title="<?= e(t('nav.settings')) ?>"><?= icon('settings', 22) ?></a>
 </header>
 <?php if ($notice !== null): ?>
   <p class="toast" role="status" data-toast><?= e(t('mail.done.' . $notice['key'], ['name' => $notice['name'], 'count' => $notice['count']])) ?></p>

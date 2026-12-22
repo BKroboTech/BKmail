@@ -56,6 +56,7 @@ final class Background
             }
         }
         $this->outbox->purge();
+        (new CalendarSync($this->db))->runAll($deadline);
 
         return $result;
     }

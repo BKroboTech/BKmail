@@ -1,11 +1,11 @@
 <?php
-/** @var string $tab inbox | folders | compose | starred | settings */
+/** @var string $tab inbox | folders | compose | starred | calendar | settings (no item selected) */
 $items = [
     'inbox' => ['/', 'inbox'],
     'folders' => ['/folders', 'folder'],
     'compose' => ['/compose', 'plus'],
     'starred' => ['/starred', 'star'],
-    'settings' => ['/settings', 'settings'],
+    'calendar' => ['/calendar', 'calendar'],
 ];
 ?>
 <nav class="tabbar" aria-label="<?= e(t('nav.label')) ?>">
